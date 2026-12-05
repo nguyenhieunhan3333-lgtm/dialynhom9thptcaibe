@@ -807,7 +807,55 @@
                     </div>
                 </div>
             </div>
-
+<!-- BẢNG CHỈNH SỬA CÂU HỎI & 4 ĐÁP ÁN -->
+<div id="edit-q-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+  <div class="bg-[#ECE8E1] text-[#0F1923] w-full max-w-lg rounded-lg p-5 space-y-3 border-2 border-[#FF4655] max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-black/15 pb-2">
+      <h4 class="font-display font-bold text-xl uppercase text-[#FF4655]">CHỈNH SỬA CÂU HỎI</h4>
+      <button type="button" onclick="closeEditModal()" class="text-xl font-bold px-2">&times;</button>
+    </div>
+    <input type="hidden" id="edit-q-index" />
+    <div>
+      <label class="block text-xs font-bold uppercase mb-1">Nội dung câu hỏi:</label>
+      <textarea id="edit-q-text" rows="2" class="w-full p-2 bg-white border border-gray-300 rounded text-sm"></textarea>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div>
+        <label class="block text-xs font-bold uppercase mb-1">Đáp án A:</label>
+        <input id="edit-q-a" type="text" class="w-full p-2 bg-white border border-gray-300 rounded text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase mb-1">Đáp án B:</label>
+        <input id="edit-q-b" type="text" class="w-full p-2 bg-white border border-gray-300 rounded text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase mb-1">Đáp án C:</label>
+        <input id="edit-q-c" type="text" class="w-full p-2 bg-white border border-gray-300 rounded text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase mb-1">Đáp án D:</label>
+        <input id="edit-q-d" type="text" class="w-full p-2 bg-white border border-gray-300 rounded text-sm" />
+      </div>
+    </div>
+    <div>
+      <label class="block text-xs font-bold uppercase mb-1">Đáp án đúng:</label>
+      <select id="edit-q-correct" class="w-full p-2 bg-white border border-gray-300 rounded text-sm font-bold">
+        <option value="0">Đáp án A</option>
+        <option value="1">Đáp án B</option>
+        <option value="2">Đáp án C</option>
+        <option value="3">Đáp án D</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-bold uppercase mb-1">Giải thích chi tiết:</label>
+      <textarea id="edit-q-explain" rows="2" class="w-full p-2 bg-white border border-gray-300 rounded text-sm"></textarea>
+    </div>
+    <div class="flex gap-2 pt-2">
+      <button type="button" onclick="saveEditedQuestion()" class="flex-1 py-2.5 bg-[#FF4655] hover:bg-[#E03947] text-white font-bold uppercase text-sm rounded">LƯU THAY ĐỔI</button>
+      <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 bg-gray-400 text-white font-bold uppercase text-sm rounded">HỦY</button>
+    </div>
+  </div>
+</div>
             <!-- TAB 3: CHỈNH SỬA SÁCH GIÁO KHOA 31 BÀI -->
             <div id="admin-panel-textbook" class="hidden bg-white border border-val-dark/15 p-6 val-cut-sm shadow-sm space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-200 pb-4">
