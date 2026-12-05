@@ -2769,11 +2769,93 @@
                         <div class="font-bold text-val-dark mt-0.5">${q.q}</div>
                         <div class="text-emerald-700 font-semibold mt-1">&rarr; Đáp án đúng: ${q.opts[q.a]}</div>
                     </div>
+                    <button type="button" onclick="openEditModal('${q.id}')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold uppercase rounded mr-1">Sửa</button>
                     <button type="button" onclick="adminDeleteCustomQuestion('${q.id}')" class="px-2.5 py-1 bg-val-red text-white font-mono text-[11px] shrink-0 cursor-pointer">Xóa</button>
                 </div>
             `).join('');
         }
+function openEditModal(qId) {
+  const list = systemConfig.customQuestions || [];
+  const q = list.find(item => item.id === qId);
+  if (!q) return;
 
+  const opts = q.options || [q.a || '', q.b || '', q.c || '', q.d || ''];
+  const labels = ['A', 'B', 'C', 'D'];
+  const ansIdx = typeof q.answer === 'number' ? q.answer : Math.max(0, labels.indexOf(q.correct));
+
+  document.getElementById('edit-q-index').value = qId;
+  document.getElementById('edit-q-text').value = q.question || q.q || '';
+  document.getElementById('edit-q-a').value = opts[0] || '';
+  document.getElementById('edit-q-b').value = opts[1] || '';
+  document.getElementById('edit-q-c').value = opts[2] || '';
+  document.getElementById('edit-q-d').value = opts[3] || '';
+  document.getElementById('edit-q-correct').value = String(ansIdx);
+  document.getElementById('edit-q-explain').value = q.explanation || q.explain || q.exp || '';
+
+  document.getElementById('edit-q-modal').classList.remove('hidden');
+}
+
+function closeEditModal() {
+  document.getElementById('edit-q-modal').classList.add('hidden');
+}
+
+function saveEditedQuestion() {
+  const qId = document.getElementById('edit-q-index').value;
+  const list = systemConfig.customQuestions || [];
+  const q = list.find(item => item.id === qId);
+  if (!q) return;
+
+  const newText = document.getElementById('edit-q-text').value.trim();
+  const newOpts = [
+    document.getElementById('edit-q-a').value.trim(),
+    document.getElementById('edit-q-b').value.trim(),
+    document.getElementById('edit-q-c').value.trim(),
+    document.getElementById('edit-q-d').value.trim()
+  ];
+  const newAnsIdx = parseInt(document.getElementById('edit-q-correct').value, 10);
+  const newExplain = document.getElementById('edit-q-explain').value.trim();
+  const labels = ['A', 'B', 'C', 'D'];
+
+  if (!newText || newOpts.some(o => !o)) {
+    alert('Vui lòng nhập đầy đủ nội dung câu hỏi và cả 4 đáp án A, B, C, D!');
+    return;
+  }
+
+  if (q.question !== undefined) q.question = newText;
+  else q.q = newText;
+
+  if (Array.isArray(q.options)) {
+    q.options = newOpts;
+  } else {
+    q.a = newOpts[0];
+    q.b = newOpts[1];
+    q.c = newOpts[2];
+    q.d = newOpts[3];
+  }
+
+  if (typeof q.answer === 'number') q.answer = newAnsIdx;
+  else q.correct = labels[newAnsIdx];
+
+  if (q.explanation !== undefined) q.explanation = newExplain;
+  else if (q.explain !== undefined) q.explain = newExplain;
+  else q.exp = newExplain;
+
+  if (typeof TOPICS !== 'undefined' && Array.isArray(TOPICS)) {
+    TOPICS.forEach(t => {
+      if (Array.isArray(t.questions)) {
+        const tq = t.questions.find(item => item.id === qId);
+        if (tq) Object.assign(tq, JSON.parse(JSON.stringify(q)));
+      }
+    });
+  }
+
+  if (typeof saveSystemConfig === 'function') saveSystemConfig();
+  if (typeof renderPracticeTopics === 'function') renderPracticeTopics();
+  if (typeof renderAdminCustomQuestions === 'function') renderAdminCustomQuestions();
+
+  closeEditModal();
+  alert('Đã cập nhật câu hỏi và 4 đáp án thành công!');
+}
         function initAdminTextbookEditor() {
             const sel = document.getElementById('admin-lesson-select');
             if (!sel) return;
