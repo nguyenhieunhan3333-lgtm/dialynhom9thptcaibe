@@ -2751,111 +2751,7 @@
             renderAdminCustomQuestions();
         }
 
-        function renderAdminCustomQuestions() {
-            const listEl = document.getElementById('admin-custom-q-list');
-            const countEl = document.getElementById('admin-custom-q-count');
-            const list = systemConfig.customQuestions || [];
-            countEl.textContent = `${list.length} câu`;
 
-            if (list.length === 0) {
-                listEl.innerHTML = `<div class="p-6 text-center bg-val-light border border-dashed border-gray-300 text-xs text-gray-500">Chưa có câu hỏi bổ sung nào. Hãy dùng biểu mẫu bên trái để thêm câu hỏi mới vào kho đề thi!</div>`;
-                return;
-            }
-
-            listEl.innerHTML = list.map(q => `
-                <div class="p-3.5 bg-val-light border-l-4 border-val-gold flex items-start justify-between gap-3 text-xs">
-                    <div>
-                        <div class="font-mono text-[10px] text-gray-500 uppercase">${q.topicTitle} • ${q.level}</div>
-                        <div class="font-bold text-val-dark mt-0.5">${q.q}</div>
-                        <div class="text-emerald-700 font-semibold mt-1">&rarr; Đáp án đúng: ${q.opts[q.a]}</div>
-                    </div>
-                    <button type="button" onclick="openEditModal('${q.id}')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold uppercase rounded mr-1">Sửa</button>
-                    <button type="button" onclick="adminDeleteCustomQuestion('${q.id}')" class="px-2.5 py-1 bg-val-red text-white font-mono text-[11px] shrink-0 cursor-pointer">Xóa</button>
-                </div>
-            `).join('');
-        }
-function openEditModal(qId) {
-  const list = systemConfig.customQuestions || [];
-  const q = list.find(item => item.id === qId);
-  if (!q) return;
-
-  const opts = q.options || [q.a || '', q.b || '', q.c || '', q.d || ''];
-  const labels = ['A', 'B', 'C', 'D'];
-  const ansIdx = typeof q.answer === 'number' ? q.answer : Math.max(0, labels.indexOf(q.correct));
-
-  document.getElementById('edit-q-index').value = qId;
-  document.getElementById('edit-q-text').value = q.question || q.q || '';
-  document.getElementById('edit-q-a').value = opts[0] || '';
-  document.getElementById('edit-q-b').value = opts[1] || '';
-  document.getElementById('edit-q-c').value = opts[2] || '';
-  document.getElementById('edit-q-d').value = opts[3] || '';
-  document.getElementById('edit-q-correct').value = String(ansIdx);
-  document.getElementById('edit-q-explain').value = q.explanation || q.explain || q.exp || '';
-
-  document.getElementById('edit-q-modal').classList.remove('hidden');
-}
-
-function closeEditModal() {
-  document.getElementById('edit-q-modal').classList.add('hidden');
-}
-
-function saveEditedQuestion() {
-  const qId = document.getElementById('edit-q-index').value;
-  const list = systemConfig.customQuestions || [];
-  const q = list.find(item => item.id === qId);
-  if (!q) return;
-
-  const newText = document.getElementById('edit-q-text').value.trim();
-  const newOpts = [
-    document.getElementById('edit-q-a').value.trim(),
-    document.getElementById('edit-q-b').value.trim(),
-    document.getElementById('edit-q-c').value.trim(),
-    document.getElementById('edit-q-d').value.trim()
-  ];
-  const newAnsIdx = parseInt(document.getElementById('edit-q-correct').value, 10);
-  const newExplain = document.getElementById('edit-q-explain').value.trim();
-  const labels = ['A', 'B', 'C', 'D'];
-
-  if (!newText || newOpts.some(o => !o)) {
-    alert('Vui lòng nhập đầy đủ nội dung câu hỏi và cả 4 đáp án A, B, C, D!');
-    return;
-  }
-
-  if (q.question !== undefined) q.question = newText;
-  else q.q = newText;
-
-  if (Array.isArray(q.options)) {
-    q.options = newOpts;
-  } else {
-    q.a = newOpts[0];
-    q.b = newOpts[1];
-    q.c = newOpts[2];
-    q.d = newOpts[3];
-  }
-
-  if (typeof q.answer === 'number') q.answer = newAnsIdx;
-  else q.correct = labels[newAnsIdx];
-
-  if (q.explanation !== undefined) q.explanation = newExplain;
-  else if (q.explain !== undefined) q.explain = newExplain;
-  else q.exp = newExplain;
-
-  if (typeof TOPICS !== 'undefined' && Array.isArray(TOPICS)) {
-    TOPICS.forEach(t => {
-      if (Array.isArray(t.questions)) {
-        const tq = t.questions.find(item => item.id === qId);
-        if (tq) Object.assign(tq, JSON.parse(JSON.stringify(q)));
-      }
-    });
-  }
-
-  if (typeof saveSystemConfig === 'function') saveSystemConfig();
-  if (typeof renderPracticeTopics === 'function') renderPracticeTopics();
-  if (typeof renderAdminCustomQuestions === 'function') renderAdminCustomQuestions();
-
-  closeEditModal();
-  alert('Đã cập nhật câu hỏi và 4 đáp án thành công!');
-}
         function initAdminTextbookEditor() {
             const sel = document.getElementById('admin-lesson-select');
             if (!sel) return;
@@ -2873,7 +2769,104 @@ function saveEditedQuestion() {
             document.getElementById('admin-lesson-summary').value = lesson.summary;
             document.getElementById('admin-lesson-sec0').value = lesson.sections[0]?.content || '';
         }
+function renderAdminCustomQuestions() {
+  const listEl = document.getElementById('admin-custom-q-list');
+  const countEl = document.getElementById('admin-custom-q-count');
+  if (!listEl || typeof QUIZ_TOPICS === 'undefined') return;
 
+  const allQuestions = [];
+  QUIZ_TOPICS.forEach((topic, tIdx) => {
+    (topic.questions || []).forEach((q, qIdx) => {
+      allQuestions.push({ topicTitle: topic.title || topic.name || `Chuyên đề ${tIdx + 1}`, tIdx, qIdx, q });
+    });
+  });
+
+  if (countEl) countEl.textContent = `${allQuestions.length} câu có sẵn`;
+
+  listEl.innerHTML = allQuestions.map((item, idx) => {
+    const q = item.q;
+    const text = q.question || q.q || '';
+    const opts = q.options || [q.a, q.b, q.c, q.d];
+    const labels = ['A', 'B', 'C', 'D'];
+    const ansIdx = typeof q.answer === 'number' ? q.answer : labels.indexOf(q.correct);
+    return `
+      <div class="p-3 bg-white border border-gray-300 rounded mb-2">
+        <div class="text-[11px] font-bold text-[#FF4655] uppercase">${item.topicTitle}</div>
+        <div class="text-sm font-bold text-[#0F1923] mt-0.5">Câu ${idx + 1}: ${text}</div>
+        <div class="text-xs text-emerald-700 font-semibold mt-1">Đáp án đúng: ${labels[ansIdx] || ''}. ${opts[ansIdx] || ''}</div>
+        <div class="flex justify-end mt-2">
+          <button type="button" onclick="openEditBankModal(${item.tIdx}, ${item.qIdx})" class="px-3 py-1 bg-amber-500 text-white text-xs font-bold uppercase rounded">Sửa câu này</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+let editingTarget = { tIdx: -1, qIdx: -1 };
+
+function openEditBankModal(tIdx, qIdx) {
+  const q = QUIZ_TOPICS[tIdx]?.questions?.[qIdx];
+  if (!q) return;
+  editingTarget = { tIdx, qIdx };
+
+  const opts = q.options || [q.a || '', q.b || '', q.c || '', q.d || ''];
+  const labels = ['A', 'B', 'C', 'D'];
+  const ansIdx = typeof q.answer === 'number' ? q.answer : Math.max(0, labels.indexOf(q.correct));
+
+  document.getElementById('edit-q-text').value = q.question || q.q || '';
+  document.getElementById('edit-q-a').value = opts[0] || '';
+  document.getElementById('edit-q-b').value = opts[1] || '';
+  document.getElementById('edit-q-c').value = opts[2] || '';
+  document.getElementById('edit-q-d').value = opts[3] || '';
+  document.getElementById('edit-q-correct').value = String(ansIdx);
+  document.getElementById('edit-q-explain').value = q.explanation || q.explain || q.exp || '';
+
+  document.getElementById('edit-q-modal').classList.remove('hidden');
+}
+
+function closeEditModal() {
+  document.getElementById('edit-q-modal').classList.add('hidden');
+}
+
+function saveEditedQuestion() {
+  const { tIdx, qIdx } = editingTarget;
+  const q = QUIZ_TOPICS[tIdx]?.questions?.[qIdx];
+  if (!q) return;
+
+  const newText = document.getElementById('edit-q-text').value.trim();
+  const newOpts = [
+    document.getElementById('edit-q-a').value.trim(),
+    document.getElementById('edit-q-b').value.trim(),
+    document.getElementById('edit-q-c').value.trim(),
+    document.getElementById('edit-q-d').value.trim()
+  ];
+  const newAnsIdx = parseInt(document.getElementById('edit-q-correct').value, 10);
+  const newExplain = document.getElementById('edit-q-explain').value.trim();
+  const labels = ['A', 'B', 'C', 'D'];
+
+  if (q.question !== undefined) q.question = newText; else q.q = newText;
+  if (Array.isArray(q.options)) q.options = newOpts;
+  else { q.a = newOpts[0]; q.b = newOpts[1]; q.c = newOpts[2]; q.d = newOpts[3]; }
+  if (typeof q.answer === 'number') q.answer = newAnsIdx; else q.correct = labels[newAnsIdx];
+  if (q.explanation !== undefined) q.explanation = newExplain;
+  else if (q.explain !== undefined) q.explain = newExplain;
+  else q.exp = newExplain;
+
+  localStorage.setItem('geo11_edited_topics', JSON.stringify(QUIZ_TOPICS));
+
+  if (typeof renderPracticeTopics === 'function') renderPracticeTopics();
+  renderAdminCustomQuestions();
+  closeEditModal();
+  alert('Đã lưu chỉnh sửa câu hỏi có sẵn!');
+}
+
+(function loadEditedTopics() {
+  const saved = localStorage.getItem('geo11_edited_topics');
+  if (saved && typeof QUIZ_TOPICS !== 'undefined') {
+    const parsed = JSON.parse(saved);
+    parsed.forEach((t, i) => { if (QUIZ_TOPICS[i] && t.questions) QUIZ_TOPICS[i].questions = t.questions; });
+  }
+})();
         function adminSaveLessonEdit() {
             const id = Number(document.getElementById('admin-lesson-select').value) || 1;
             const lesson = TEXTBOOK_LESSONS.find(l => l.id === id);
