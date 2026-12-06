@@ -1985,50 +1985,6 @@ const REAL_WORLD_STATS = {
   'việt nam': { name: 'Việt Nam', code: 'VNM', area: '331.344 km²', pop: '100,3 triệu người (2023)', gdp: '430 tỉ USD', density: '303 người/km²', note: 'Nước đang phát triển năng động ở Đông Nam Á, đang đẩy mạnh công nghiệp hóa.' }
 };
 
-async function askSageRealData(customQuery) {
-  const inputEl = document.getElementById('sage-data-input');
-  const outEl = document.getElementById('sage-data-result');
-  const q = (customQuery || (inputEl ? inputEl.value : '')).trim().toLowerCase();
-  if (!q || !outEl) return;
-  if (inputEl && customQuery) inputEl.value = customQuery;
-
-  outEl.classList.remove('hidden');
-  outEl.innerHTML = `<div class="text-val-cyan font-mono text-xs animate-pulse">&gt; SAGE ĐANG TRUY XUẤT DỮ LIỆU THỰC TẾ...</div>`;
-
-  // Tìm quốc gia khớp trong kho SGK + gọi thêm World Bank API
-  const matchedKey = Object.keys(REAL_WORLD_STATS).find(k => q.includes(k));
-  if (matchedKey) {
-    const d = REAL_WORLD_STATS[matchedKey];
-    let livePop = '';
-    try {
-      const res = await fetch(`https://api.worldbank.org/v2/country/${d.code}/indicator/SP.POP.TOTL?format=json&per_page=1`);
-      const json = await res.json();
-      if (json[1] && json[1][0] && json[1][0].value) {
-        livePop = `<div class="text-[11px] text-val-cyan mt-1">● Cập nhật trực tiếp World Bank (${json[1][0].date}): <b>${Number(json[1][0].value).toLocaleString('vi-VN')} người</b></div>`;
-      }
-    } catch (e) {}
-
-    outEl.innerHTML = `
-      <div class="border border-val-sage/40 bg-[#0E2926]/60 p-3.5 rounded space-y-2 text-left">
-        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-          <span class="font-display font-bold text-base text-val-sage uppercase">${d.name}</span>
-          <span class="text-[10px] font-mono px-2 py-0.5 bg-val-sage/20 text-val-sage">NGUỒN: SGK 11 &amp; WORLD BANK</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-gray-200">
-          <div>• <b>Diện tích:</b> ${d.area}</div>
-          <div>• <b>Dân số:</b> ${d.pop}</div>
-          <div>• <b>Quy mô GDP:</b> ${d.gdp}</div>
-          <div>• <b>Mật độ dân số:</b> ${d.density}</div>
-        </div>
-        ${livePop}
-        <div class="text-xs text-gray-300 italic pt-1 border-t border-white/10">💡 <b>Ghi chú Địa lí 11:</b> ${d.note}</div>
-      </div>`;
-   } else {
-    outEl.innerHTML = `<div class="text-xs text-amber-400 font-mono">⚠ Chưa nhận diện được quốc gia. Hãy thử gõ: <b>"Dân số Mỹ"</b>, <b>"GDP Trung Quốc"</b>, <b>"Diện tích Qatar"</b>, <b>"Nhật Bản"</b>, <b>"Nga"</b> hoặc <b>"Việt Nam"</b>.</div>`;
-  }
-}
-
-function initSageModule() {
   const sel = document.getElementById('sage-essay-select');
   if (!sel) return;
   sel.innerHTML = SAGE_ESSAYS.map(e => `<option value="${e.id}">${e.title}</option>`).join('');
@@ -2057,7 +2013,129 @@ function initSageModule() {
     parentBox.insertBefore(box, parentBox.firstChild);
   }
 }
-            
+      const VI_TO_EN_COUNTRY = {
+  'mỹ': 'United States', 'hoa kỳ': 'United States', 'trung quốc': 'China', 'nhật bản': 'Japan', 'nhật': 'Japan',
+  'nga': 'Russia', 'liên bang nga': 'Russia', 'việt nam': 'Vietnam', 'hàn quốc': 'South Korea', 'triều tiên': 'North Korea',
+  'pháp': 'France', 'đức': 'Germany', 'anh': 'United Kingdom', 'ý': 'Italy', 'italia': 'Italy',
+  'tây ban nha': 'Spain', 'bồ đào nha': 'Portugal', 'hà lan': 'Netherlands', 'bỉ': 'Belgium', 'thụy sĩ': 'Switzerland',
+  'thụy điển': 'Sweden', 'na uy': 'Norway', 'phần lan': 'Finland', 'đan mạch': 'Denmark', 'ba lan': 'Poland',
+  'ấn độ': 'India', 'thái lan': 'Thailand', 'singapore': 'Singapore', 'malaysia': 'Malaysia', 'indonesia': 'Indonesia',
+  'philippines': 'Philippines', 'lào': 'Laos', 'campuchia': 'Cambodia', 'myanmar': 'Myanmar', 'brunei': 'Brunei',
+  'úc': 'Australia', 'australia': 'Australia', 'new zealand': 'New Zealand', 'canada': 'Canada', 'mexico': 'Mexico',
+  'brazil': 'Brazil', 'bra-xin': 'Brazil', 'argentina': 'Argentina', 'chile': 'Chile', 'peru': 'Peru', 'cuba': 'Cuba',
+  'ai cập': 'Egypt', 'nam phi': 'South Africa', 'nigeria': 'Nigeria', 'maroc': 'Morocco', 'algeria': 'Algeria',
+  'ả rập xê út': 'Saudi Arabia', 'saudi arabia': 'Saudi Arabia', 'uae': 'United Arab Emirates', 'tiểu vương quốc ả rập': 'United Arab Emirates',
+  'qatar': 'Qatar', 'quatar': 'Qatar', 'iran': 'Iran', 'iraq': 'Iraq', 'israel': 'Israel', 'thổ nhĩ kỳ': 'Turkey',
+  'ukraina': 'Ukraine', 'ukraine': 'Ukraine', 'hy lạp': 'Greece', 'áo': 'Austria', 'séc': 'Czechia', 'hungary': 'Hungary',
+  'mông cổ': 'Mongolia', 'kazakhstan': 'Kazakhstan', 'pakistan': 'Pakistan', 'bangladesh': 'Bangladesh', 'đài loan': 'Taiwan'
+};
+
+async function askSageRealData(customQuery) {
+  const inputEl = document.getElementById('sage-data-input');
+  const outEl = document.getElementById('sage-data-result');
+  const rawQ = (customQuery || (inputEl ? inputEl.value : '')).trim();
+  const q = rawQ.toLowerCase();
+  if (!q || !outEl) return;
+  if (inputEl && customQuery) inputEl.value = customQuery;
+
+  outEl.classList.remove('hidden');
+  outEl.innerHTML = `<div class="text-val-cyan font-mono text-xs animate-pulse">&gt; SAGE ĐANG QUÉT DỮ LIỆU TOÀN CẦU (WORLD BANK &amp; REST COUNTRIES)...</div>`;
+
+  let cleanName = q
+    .replace(/dân số|gdp|diện tích|mật độ|thủ đô|thông tin|của|nước|quốc gia|tại|ở|là bao nhiêu|bao nhiêu|\?/g, '')
+    .trim();
+  if (!cleanName) cleanName = q;
+
+  const sgkKey = Object.keys(REAL_WORLD_STATS).find(k => q.includes(k));
+  const sgkData = sgkKey ? REAL_WORLD_STATS[sgkKey] : null;
+
+  const viMatch = Object.keys(VI_TO_EN_COUNTRY).find(k => cleanName === k || cleanName.includes(k));
+  const searchEn = viMatch ? VI_TO_EN_COUNTRY[viMatch] : cleanName;
+
+  try {
+    let res = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(searchEn)}`);
+    if (!res.ok) {
+      res = await fetch(`https://restcountries.com/v3.1/translation/${encodeURIComponent(cleanName)}`);
+    }
+    if (!res.ok) throw new Error('Không tìm thấy quốc gia');
+
+    const countries = await res.json();
+    const c = countries.find(item => item.name.common.toLowerCase() === searchEn.toLowerCase()) || countries[0];
+
+    const iso3 = c.cca3;
+    const areaNum = c.area || 0;
+    const popNum = c.population || 0;
+    const densityNum = areaNum > 0 ? (popNum / areaNum).toFixed(1) : 'N/A';
+    const capital = c.capital ? c.capital.join(', ') : 'Không có';
+    const region = c.subregion || c.region || 'Thế giới';
+    const flagEmoji = c.flag || '🌍';
+
+    let wbGdpHtml = 'Đang cập nhật';
+    let wbPopHtml = `${popNum.toLocaleString('vi-VN')} người`;
+    try {
+      const [gdpRes, popRes] = await Promise.all([
+        fetch(`https://api.worldbank.org/v2/country/${iso3}/indicator/NY.GDP.MKTP.CD?format=json&per_page=1`),
+        fetch(`https://api.worldbank.org/v2/country/${iso3}/indicator/SP.POP.TOTL?format=json&per_page=1`)
+      ]);
+      const [gdpJson, popJson] = await Promise.all([gdpRes.json(), popRes.json()]);
+      if (gdpJson[1] && gdpJson[1][0] && gdpJson[1][0].value) {
+        const gdpBillion = (gdpJson[1][0].value / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+        wbGdpHtml = `${gdpBillion} tỉ USD (${gdpJson[1][0].date})`;
+      }
+      if (popJson[1] && popJson[1][0] && popJson[1][0].value) {
+        wbPopHtml = `${Number(popJson[1][0].value).toLocaleString('vi-VN')} người (${popJson[1][0].date})`;
+      }
+    } catch (e) {}
+
+    outEl.innerHTML = `
+      <div class="border border-val-sage/40 bg-[#0E2926]/60 p-3.5 rounded space-y-2 text-left">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-1.5">
+          <span class="font-display font-bold text-base text-val-sage uppercase">${flagEmoji} ${c.name.common} (${iso3})</span>
+          <span class="text-[10px] font-mono px-2 py-0.5 bg-val-sage/20 text-val-sage">KHU VỰC: ${region.toUpperCase()}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-gray-200">
+          <div>• <b>Thủ đô:</b> ${capital}</div>
+          <div>• <b>Diện tích:</b> ${areaNum.toLocaleString('vi-VN')} km²</div>
+          <div>• <b>Dân số (World Bank):</b> ${wbPopHtml}</div>
+          <div>• <b>Quy mô GDP (World Bank):</b> ${wbGdpHtml}</div>
+          <div>• <b>Mật độ dân số:</b> ${Number(densityNum).toLocaleString('vi-VN')} người/km²</div>
+          ${sgkData ? `<div>• <b>Số liệu SGK 11:</b> GDP ${sgkData.gdp}</div>` : ''}
+        </div>
+        ${sgkData ? `<div class="text-xs text-gray-300 italic pt-1 border-t border-white/10">💡 <b>Trọng tâm Địa lí 11:</b> ${sgkData.note}</div>` : ''}
+      </div>`;
+  } catch (err) {
+    outEl.innerHTML = `<div class="text-xs text-amber-400 font-mono">⚠ Không tìm thấy quốc gia "<b>${rawQ}</b>". Hãy kiểm tra lại chính tả (VD: <b>Pháp</b>, <b>Đức</b>, <b>Hàn Quốc</b>, <b>Ấn Độ</b>, <b>Brazil</b>, <b>Ai Cập</b>, <b>Canada</b>...).</div>`;
+  }
+}
+      function initSageModule() {
+  const sel = document.getElementById('sage-essay-select');
+  if (!sel) return;
+  sel.innerHTML = SAGE_ESSAYS.map(e => `<option value="${e.id}">${e.title}</option>`).join('');
+  loadSageEssayPrompt();
+
+  const parentBox = sel.parentElement;
+  if (parentBox && !document.getElementById('sage-data-box')) {
+    const box = document.createElement('div');
+    box.id = 'sage-data-box';
+    box.className = 'mb-6 p-4 border border-val-sage/40 bg-[#0B141D] space-y-3';
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs uppercase tracking-wider text-val-sage font-bold">⚡ TRA CỨU SỐ LIỆU THỰC TẾ (WORLD BANK &amp; SGK 11)</span>
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+          <button type="button" onclick="askSageRealData('Dân số Mỹ')" class="px-2 py-0.5 bg-white/5 hover:bg-val-sage/20 border border-white/10 text-gray-300">Dân số Mỹ</button>
+          <button type="button" onclick="askSageRealData('GDP Trung Quốc')" class="px-2 py-0.5 bg-white/5 hover:bg-val-sage/20 border border-white/10 text-gray-300">GDP Trung Quốc</button>
+          <button type="button" onclick="askSageRealData('Diện tích Qatar')" class="px-2 py-0.5 bg-white/5 hover:bg-val-sage/20 border border-white/10 text-gray-300">Diện tích Qatar</button>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <input id="sage-data-input" type="text" onkeydown="if(event.key==='Enter') askSageRealData()" placeholder="Hỏi số liệu thực tế: VD dân số Pháp, GDP Hàn Quốc, diện tích Brazil..." class="flex-1 bg-[#111821] border border-white/15 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-val-sage" />
+        <button type="button" onclick="askSageRealData()" class="px-4 py-2 bg-val-sage text-[#0F1923] font-display font-bold text-xs sm:text-sm uppercase tracking-wider hover:opacity-90">TRA CỨU</button>
+      </div>
+      <div id="sage-data-result" class="hidden"></div>
+    `;
+    parentBox.insertBefore(box, parentBox.firstChild);
+  }
+}
         function loadSageEssayPrompt() {
             const id = document.getElementById('sage-essay-select').value;
             const essay = SAGE_ESSAYS.find(e => e.id === id) || SAGE_ESSAYS[0];
