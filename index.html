@@ -1985,34 +1985,7 @@ const REAL_WORLD_STATS = {
   'việt nam': { name: 'Việt Nam', code: 'VNM', area: '331.344 km²', pop: '100,3 triệu người (2023)', gdp: '430 tỉ USD', density: '303 người/km²', note: 'Nước đang phát triển năng động ở Đông Nam Á, đang đẩy mạnh công nghiệp hóa.' }
 };
 
-  const sel = document.getElementById('sage-essay-select');
-  if (!sel) return;
-  sel.innerHTML = SAGE_ESSAYS.map(e => `<option value="${e.id}">${e.title}</option>`).join('');
-  loadSageEssayPrompt();
-
-  const parentBox = sel.parentElement;
-  if (parentBox && !document.getElementById('sage-data-box')) {
-    const box = document.createElement('div');
-    box.id = 'sage-data-box';
-    box.className = 'mb-6 p-4 border border-val-sage/40 bg-[#0B141D] space-y-3';
-    box.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="font-mono text-xs uppercase tracking-wider text-val-sage font-bold">⚡ TRA CỨU SỐ LIỆU THỰC TẾ (WORLD BANK &amp; SGK 11)</span>
-        <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
-          <button type="button" onclick="askSageRealData('Dân số Mỹ')" class="px-2 py-0.5 bg-white/5 hover:bg-val-sage/20 border border-white/10 text-gray-300">Dân số Mỹ</button>
-          <button type="button" onclick="askSageRealData('GDP Trung Quốc')" class="px-2 py-0.5 bg-white/5 hover:bg-val-sage/20 border border-white/10 text-gray-300">GDP Trung Quốc</button>
-          <button type="button" onclick="askSageRealData('Diện tích Qatar')" class="px-2 py-0.5 bg-white/5 hover:bg-val-sage/20 border border-white/10 text-gray-300">Diện tích Qatar</button>
-        </div>
-      </div>
-      <div class="flex gap-2">
-        <input id="sage-data-input" type="text" onkeydown="if(event.key==='Enter') askSageRealData()" placeholder="Hỏi số liệu thực tế: VD dân số Mỹ, GDP Trung Quốc, diện tích Qatar..." class="flex-1 bg-[#111821] border border-white/15 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-val-sage" />
-        <button type="button" onclick="askSageRealData()" class="px-4 py-2 bg-val-sage text-[#0F1923] font-display font-bold text-xs sm:text-sm uppercase tracking-wider hover:opacity-90">TRA CỨU</button>
-      </div>
-      <div id="sage-data-result" class="hidden"></div>
-    `;
-    parentBox.insertBefore(box, parentBox.firstChild);
-  }
-}
+ 
       const VI_TO_EN_COUNTRY = {
   'mỹ': 'United States', 'hoa kỳ': 'United States', 'trung quốc': 'China', 'nhật bản': 'Japan', 'nhật': 'Japan',
   'nga': 'Russia', 'liên bang nga': 'Russia', 'việt nam': 'Vietnam', 'hàn quốc': 'South Korea', 'triều tiên': 'North Korea',
