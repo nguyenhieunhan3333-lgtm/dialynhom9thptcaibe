@@ -1973,8 +1973,90 @@
                 sample: '• Thuận lợi: Nguồn nhân lực dồi dào tri thức, cần cù, kỉ luật lao động nghiêm ngặt, tinh thần trách nhiệm cao là động lực quyết định giúp Nhật Bản phát triển thần kì dù nghèo tài nguyên.\n• Khó khăn: Tốc độ già hóa dân số rất nhanh, tỉ suất sinh thấp dẫn đến thiếu hụt lao động trẻ và gia tăng chi phí phúc lợi xã hội.'
             }
         ];
+// KHO SỐ LIỆU THỰC TẾ ĐỊA LÍ 11 (SGK + WORLD BANK API)
+const REAL_WORLD_STATS = {
+  'hoa kỳ': { name: 'Hoa Kỳ (Mỹ)', code: 'USA', area: '9.833.517 km²', pop: '334,9 triệu người (2023)', gdp: '27.360 tỉ USD (Số 1 thế giới)', density: '34 người/km²', note: 'Nền kinh tế lớn nhất thế giới, tỉ trọng dịch vụ chiếm >80% GDP.' },
+  'mỹ': { name: 'Hoa Kỳ (Mỹ)', code: 'USA', area: '9.833.517 km²', pop: '334,9 triệu người (2023)', gdp: '27.360 tỉ USD (Số 1 thế giới)', density: '34 người/km²', note: 'Nền kinh tế lớn nhất thế giới, tỉ trọng dịch vụ chiếm >80% GDP.' },
+  'trung quốc': { name: 'Trung Quốc', code: 'CHN', area: '9.596.961 km²', pop: '1.410,7 triệu người (2023)', gdp: '17.795 tỉ USD (Số 2 thế giới)', density: '147 người/km²', note: 'Công xưởng thế giới, tốc độ tăng trưởng GDP cao hàng đầu.' },
+  'qatar': { name: 'Qatar (Tây Nam Á)', code: 'QAT', area: '11.586 km²', pop: '2,72 triệu người (2023)', gdp: '213 tỉ USD (GDP/người ~78.600 USD)', density: '235 người/km²', note: 'Quốc gia giàu có bậc nhất Tây Nam Á nhờ trữ lượng khí tự nhiên và dầu mỏ lớn.' },
+  'quatar': { name: 'Qatar (Tây Nam Á)', code: 'QAT', area: '11.586 km²', pop: '2,72 triệu người (2023)', gdp: '213 tỉ USD (GDP/người ~78.600 USD)', density: '235 người/km²', note: 'Quốc gia giàu có bậc nhất Tây Nam Á nhờ trữ lượng khí tự nhiên và dầu mỏ lớn.' },
+  'nhật bản': { name: 'Nhật Bản', code: 'JPN', area: '377.975 km²', pop: '124,5 triệu người (2023)', gdp: '4.213 tỉ USD (Top 4 thế giới)', density: '329 người/km²', note: 'Cơ cấu dân số già, công nghiệp chế tạo - robot - điện tử hàng đầu thế giới.' },
+  'nga': { name: 'Liên bang Nga', code: 'RUS', area: '17.098.246 km² (Lớn nhất thế giới)', pop: '143,8 triệu người (2023)', gdp: '2.021 tỉ USD', density: '8,4 người/km²', note: 'Diện tích lớn nhất thế giới trải dài 2 châu lục Á - Âu, giàu tài nguyên khoáng sản.' },
+  'việt nam': { name: 'Việt Nam', code: 'VNM', area: '331.344 km²', pop: '100,3 triệu người (2023)', gdp: '430 tỉ USD', density: '303 người/km²', note: 'Nước đang phát triển năng động ở Đông Nam Á, đang đẩy mạnh công nghiệp hóa.' }
+};
 
-        function initSageModule() {
+async function askSageRealData(customQuery) {
+  const inputEl = document.getElementById('sage-data-input');
+  const outEl = document.getElementById('sage-data-result');
+  const q = (customQuery || (inputEl ? inputEl.value : '')).trim().toLowerCase();
+  if (!q || !outEl) return;
+  if (inputEl && customQuery) inputEl.value = customQuery;
+
+  outEl.classList.remove('hidden');
+  outEl.innerHTML = `<div class="text-val-cyan font-mono text-xs animate-pulse">&gt; SAGE ĐANG TRUY XUẤT DỮ LIỆU THỰC TẾ...</div>`;
+
+  // Tìm quốc gia khớp trong kho SGK + gọi thêm World Bank API
+  const matchedKey = Object.keys(REAL_WORLD_STATS).find(k => q.includes(k));
+  if (matchedKey) {
+    const d = REAL_WORLD_STATS[matchedKey];
+    let livePop = '';
+    try {
+      const res = await fetch(`https://api.worldbank.org/v2/country/${d.code}/indicator/SP.POP.TOTL?format=json&per_page=1`);
+      const json = await res.json();
+      if (json[1] && json[1][0] && json[1][0].value) {
+        livePop = `<div class="text-[11px] text-val-cyan mt-1">● Cập nhật trực tiếp World Bank (${json[1][0].date}): <b>${Number(json[1][0].value).toLocaleString('vi-VN')} người</b></div>`;
+      }
+    } catch (e) {}
+
+    outEl.innerHTML = `
+      <div class="border border-val-sage/40 bg-[#0E2926]/60 p-3.5 rounded space-y-2 text-left">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span class="font-display font-bold text-base text-val-sage uppercase">${d.name}</span>
+          <span class="text-[10px] font-mono px-2 py-0.5 bg-val-sage/20 text-val-sage">NGUỒN: SGK 11 &amp; WORLD BANK</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-gray-200">
+          <div>• <b>Diện tích:</b> ${d.area}</div>
+          <div>• <b>Dân số:</b> ${d.pop}</div>
+          <div>• <b>Quy mô GDP:</b> ${d.gdp}</div>
+          <div>• <b>Mật độ dân số:</b> ${d.density}</div>
+        </div>
+        ${livePop}
+        <div class="text-xs text-gray-300 italic pt-1 border-t border-white/10">💡 <b>Ghi chú Địa lí 11:</b> ${d.note}</div>
+      </div>`;
+   } else {
+    outEl.innerHTML = `<div class="text-xs text-amber-400 font-mono">⚠ Chưa nhận diện được quốc gia. Hãy thử gõ: <b>"Dân số Mỹ"</b>, <b>"GDP Trung Quốc"</b>, <b>"Diện tích Qatar"</b>, <b>"Nhật Bản"</b>, <b>"Nga"</b> hoặc <b>"Việt Nam"</b>.</div>`;
+  }
+}
+
+function initSageModule() {
+  const sel = document.getElementById('sage-essay-select');
+  if (!sel) return;
+  sel.innerHTML = SAGE_ESSAYS.map(e => `<option value="${e.id}">${e.title}</option>`).join('');
+  loadSageEssayPrompt();
+
+  const parentBox = sel.parentElement;
+  if (parentBox && !document.getElementById('sage-data-box')) {
+    const box = document.createElement('div');
+    box.id = 'sage-data-box';
+    box.className = 'mb-6 p-4 border border-val-sage/40 bg-[#0B141D] space-y-3';
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs uppercase tracking-wider text-val-sage font-bold">⚡ TRA CỨU SỐ LIỆU THỰC TẾ (WORLD BANK &amp; SGK 11)</span>
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+          <button type="button" onclick="askSageRealData('Dân số Mỹ')" class="px-2 py-0.5 bg-white/5 hover:bg-val-sage/20 border border-white/10 text-gray-300">Dân số Mỹ</button>
+          <button type="button" onclick="askSageRealData('GDP Trung Quốc')" class="px-2 py-0.5 bg-white/5 hover:bg-val-sage/20 border border-white/10 text-gray-300">GDP Trung Quốc</button>
+          <button type="button" onclick="askSageRealData('Diện tích Qatar')" class="px-2 py-0.5 bg-white/5 hover:bg-val-sage/20 border border-white/10 text-gray-300">Diện tích Qatar</button>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <input id="sage-data-input" type="text" onkeydown="if(event.key==='Enter') askSageRealData()" placeholder="Hỏi số liệu thực tế: VD dân số Mỹ, GDP Trung Quốc, diện tích Qatar..." class="flex-1 bg-[#111821] border border-white/15 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-val-sage" />
+        <button type="button" onclick="askSageRealData()" class="px-4 py-2 bg-val-sage text-[#0F1923] font-display font-bold text-xs sm:text-sm uppercase tracking-wider hover:opacity-90">TRA CỨU</button>
+      </div>
+      <div id="sage-data-result" class="hidden"></div>
+    `;
+    parentBox.insertBefore(box, parentBox.firstChild);
+  }
+}
             const sel = document.getElementById('sage-essay-select');
             if (!sel) return;
             sel.innerHTML = SAGE_ESSAYS.map(e => `<option value="${e.id}">${e.title}</option>`).join('');
