@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+như<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -2771,7 +2771,7 @@ async function askSageRealData(customQuery) {
                 userData.username = rawUsername;
                 userData.password = rawPassword;
                 userData.role = 'student';
-                userData.studentId = generateStudentId();
+                                userData.studentId = typeof generateStudentId === 'function' ? generateStudentId() : 'HV-' + Math.floor(100000 + Math.random() * 900000);
                 userData.loginTime = timeStr;
 
                 db[normalizedKey] = { ...userData };
@@ -2786,7 +2786,10 @@ async function askSageRealData(customQuery) {
 
                 closeLoginModal();
                 renderPracticeTopics();
-                renderProfileDashboard();
+                                const profView = document.getElementById('view-profile');
+                if (profView && !profView.classList.contains('hidden')) {
+                    renderProfileDashboard();
+                }
                 return;
             }
 
