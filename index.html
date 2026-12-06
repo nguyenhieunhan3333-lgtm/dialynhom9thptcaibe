@@ -2315,28 +2315,96 @@ async function askSageRealData(customQuery) {
                     return l.id >= 22 && l.id <= 31;
                 });
 
-                let extraIdx = fullList.length + 1;
-                while (fullList.length < 53) {
-                    const lesson = relevantLessons[(fullList.length) % relevantLessons.length];
-                    const kd = lesson.keyData[(fullList.length) % lesson.keyData.length];
-                    const otherLessons = TEXTBOOK_LESSONS.filter(x => x.id !== lesson.id);
-                    const d1 = otherLessons[(fullList.length * 3) % otherLessons.length].keyData[0].value;
-                    const d2 = otherLessons[(fullList.length * 5 + 1) % otherLessons.length].keyData[0].value;
-                    const d3 = otherLessons[(fullList.length * 7 + 2) % otherLessons.length].keyData[0].value;
+                  let extraIdx = fullList.length + 1;
 
-                    fullList.push({
-                        id: `${topic.id}_q_${extraIdx}`,
-                        topicId: topic.id,
-                        topicTitle: topic.title,
-                        q: `[Tra cứu ${lesson.title.split(':')[0]}] Theo nội dung SGK Địa lí 11, thông tin chính xác về "${kd.label}" là gì?`,
-                        opts: [kd.value, d1, d2, d3],
-                        a: 0,
-                        exp: `Căn cứ kiến thức trọng tâm ${lesson.title}: ${kd.label} là "${kd.value}". ${lesson.summary}`,
-                        level: 'Vận dụng SGK'
-                    });
-                    extraIdx++;
-                }
-                topic.questions = fullList;
+  // Hàm phân loại ngữ nghĩa dữ liệu để ghép đáp án nhiễu cùng hệ quy chiếu
+  const classifyData = (val) => {
+    const v = String(val).trim();
+    if (/(\d+[.,]?\d*\s*(%|tỉ|triệu|nghìn|km²|usd|người|lần|năm))/i.test(v)) return 'STAT'; // Số liệu / Tỉ trọng
+    if (/(19\d{2}|20\d{2}|thế kỉ|giai đoạn|tháng\s*\d+)/i.test(v)) return 'TIME'; // Mốc thời gian
+    if (v.split(' ').length <= 5 && /^[A-ZĐÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸỴ]/.test(v)) return 'ENTITY'; // Tên riêng / Tổ chức
+    return 'DESC'; // Đặc điểm / Nhận định địa lí
+  };
+
+  // Danh sách nhãn quá chung chung cần loại bỏ để không sinh câu hỏi cụt lủn
+  const VAGUE_LABELS = ['vị thế khu vực', 'khái quát', 'đặc điểm chung', 'thuận lợi', 'khó khăn', 'ý nghĩa', 'vai trò', 'tình hình phát triển'];
+
+  // Gom toàn bộ kho dữ liệu từ các bài khác và phân nhóm theo loại
+  const otherLessons = TEXTBOOK_LESSONS.filter(l => !relevantLessons.some(rl => rl.id === l.id));
+  const poolByType = { STAT: [], TIME: [], ENTITY: [], DESC: [] };
+  otherLessons.forEach(l => {
+    (l.keyData || []).forEach(item => {
+      const val = String(item.value || '').trim();
+      if (val.length >= 4 && val.length <= 95) {
+        poolByType[classifyData(val)].push(val);
+      }
+    });
+  });
+
+  // Lọc ra các cặp dữ liệu chất lượng, đủ ngữ cảnh trong các bài thuộc chủ đề hiện tại
+  const validCandidates = [];
+  relevantLessons.forEach(lesson => {
+    const cleanLessonName = lesson.title.replace(/^Bài\s*\d+\s*:\s*/i, '').trim();
+    (lesson.keyData || []).forEach(kd => {
+      const label = String(kd.label || '').trim();
+      const val = String(kd.value || '').trim();
+      if (
+        label.length >= 6 &&
+        val.length >= 4 &&
+        val.length <= 95 &&
+        !VAGUE_LABELS.includes(label.toLowerCase())
+      ) {
+        validCandidates.push({ lesson, cleanLessonName, label, val, type: classifyData(val) });
+      }
+    });
+  });
+
+  // Xáo trộn danh sách ứng viên để câu hỏi đa dạng, không lặp khuôn
+  const shuffledCandidates = validCandidates.sort(() => Math.random() - 0.5);
+
+  for (let i = 0; i < shuffledCandidates.length && fullList.length < 53; i++) {
+    const cand = shuffledCandidates[i];
+    // Chỉ lấy đáp án nhiễu cùng nhóm ngữ nghĩa và khác đáp án đúng
+    const sameTypePool = [...new Set(poolByType[cand.type])].filter(
+      v => v.toLowerCase() !== cand.val.toLowerCase()
+    );
+    if (sameTypePool.length < 3) continue;
+
+    // Bốc ngẫu nhiên 3 đáp án nhiễu cùng loại
+    const distractors = sameTypePool.sort(() => Math.random() - 0.5).slice(0, 3);
+
+    // Đảo ngẫu nhiên vị trí đáp án đúng (A, B, C hoặc D) thay vì luôn nằm ở A
+    const allOpts = [cand.val, ...distractors];
+    const correctIdx = Math.floor(Math.random() * 4);
+    [allOpts[0], allOpts[correctIdx]] = [allOpts[correctIdx], allOpts[0]];
+
+    // Sinh câu hỏi sắc sảo, đúng văn phong đề thi Địa lí theo từng dạng dữ liệu
+    const shortLesson = cand.lesson.title.split(':')[0].trim();
+    let smartQuestion = '';
+    if (cand.type === 'STAT') {
+      smartQuestion = `[${shortLesson} - ${cand.cleanLessonName}] Theo số liệu SGK Địa lí 11, chỉ tiêu "${cand.label}" đạt mức nào sau đây?`;
+    } else if (cand.type === 'TIME') {
+      smartQuestion = `[${shortLesson} - ${cand.cleanLessonName}] Mốc thời gian nào sau đây gắn liền với "${cand.label}"?`;
+    } else if (cand.type === 'ENTITY') {
+      smartQuestion = `[${shortLesson} - ${cand.cleanLessonName}] Đối tượng/tổ chức nào sau đây tương ứng với nội dung "${cand.label}"?`;
+    } else {
+      smartQuestion = `[${shortLesson} - ${cand.cleanLessonName}] Nhận định nào sau đây phản ánh đúng đặc điểm về "${cand.label}"?`;
+    }
+
+    fullList.push({
+      id: `${topic.id}_q_${extraIdx}`,
+      topicId: topic.id,
+      topicTitle: topic.title,
+      q: smartQuestion,
+      opts: allOpts,
+      a: correctIdx,
+      exp: `Căn cứ kiến thức trọng tâm ${cand.lesson.title}: ${cand.label} — ${cand.val}.`,
+      level: cand.type === 'STAT' ? 'Thông hiểu số liệu' : 'Vận dụng SGK'
+    });
+    extraIdx++;
+  }
+
+  topic.questions = fullList;
             });
         }
         buildFullQuestionBank();
