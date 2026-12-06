@@ -249,7 +249,17 @@
             <p class="text-xs text-gray-300 mt-2 mb-5 leading-relaxed">
                 Đăng nhập bằng <strong class="text-white">Tên đăng nhập</strong> và <strong class="text-white">Mật khẩu</strong> để lưu điểm Rank RR, đồng bộ tiến độ hoặc truy cập quyền quản trị Admin.
             </p>
-
+            <!-- Thanh chuyển chế độ Đăng nhập / Đăng ký -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-[#0B1219] border border-white/10 rounded-lg mb-5">
+                <button type="button" id="tab-auth-login" onclick="switchAuthMode('login')"
+                    class="py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider bg-val-red text-white transition-all">
+                    Đăng nhập
+                </button>
+                <button type="button" id="tab-auth-register" onclick="switchAuthMode('register')"
+                    class="py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all">
+                    Đăng ký mới
+                </button>
+            </div>
             <form id="login-form" novalidate class="space-y-4">
                 <!-- Ô thứ 1: Tên đăng nhập -->
                 <div>
@@ -2671,7 +2681,6 @@ async function askSageRealData(customQuery) {
                 navigateToView('arena');
             }
         }
-
         document.getElementById('login-username').addEventListener('input', () => {
             document.getElementById('login-username-error').classList.add('hidden');
         });
@@ -2679,46 +2688,116 @@ async function askSageRealData(customQuery) {
             document.getElementById('login-password-error').classList.add('hidden');
         });
 
+        let currentAuthMode = 'login';
+
+        function switchAuthMode(mode) {
+            currentAuthMode = mode;
+            const tabLogin = document.getElementById('tab-auth-login');
+            const tabReg = document.getElementById('tab-auth-register');
+            const form = document.getElementById('login-form');
+            const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+            const userInput = document.getElementById('login-username');
+            const passInput = document.getElementById('login-password');
+            const userErr = document.getElementById('login-username-error');
+            const passErr = document.getElementById('login-password-error');
+
+            if (userErr) userErr.classList.add('hidden');
+            if (passErr) passErr.classList.add('hidden');
+
+            if (mode === 'register') {
+                if (tabReg) tabReg.className = 'py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider bg-val-red text-white transition-all';
+                if (tabLogin) tabLogin.className = 'py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all';
+                if (userInput) userInput.placeholder = 'Tạo tên đăng nhập mới (VD: nam11a1)...';
+                if (passInput) passInput.placeholder = 'Tạo mật khẩu (tối thiểu 4 ký tự)...';
+                if (submitBtn) submitBtn.innerHTML = '<span>HOÀN TẤT ĐĂNG KÝ</span> <i data-lucide="user-plus" class="w-4 h-4"></i>';
+            } else {
+                if (tabLogin) tabLogin.className = 'py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider bg-val-red text-white transition-all';
+                if (tabReg) tabReg.className = 'py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all';
+                if (userInput) userInput.placeholder = 'Nhập tên đăng nhập (VD: admin hoặc tên học sinh)...';
+                if (passInput) passInput.placeholder = 'Nhập mật khẩu...';
+                if (submitBtn) submitBtn.innerHTML = '<span>XÁC NHẬN ĐĂNG NHẬP</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>';
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
         document.getElementById('login-form').addEventListener('submit', function(e) {
             e.preventDefault();
             const rawUsername = document.getElementById('login-username').value.trim();
             const rawPassword = document.getElementById('login-password').value;
-            const remember = document.getElementById('login-remember').checked;
+            const remember = document.getElementById('login-remember') ? document.getElementById('login-remember').checked : true;
 
             const userErr = document.getElementById('login-username-error');
             const passErr = document.getElementById('login-password-error');
-            const passErrText = document.getElementById('login-password-error-text');
+            const userErrText = userErr ? userErr.querySelector('span') : null;
+            const passErrText = passErr ? passErr.querySelector('span') : null;
+
+            if (userErr) userErr.classList.add('hidden');
+            if (passErr) passErr.classList.add('hidden');
 
             let isValid = true;
-            if (rawUsername.length < 2) {
-                userErr.classList.remove('hidden');
+            if (rawUsername.length < 3) {
+                if (userErrText) userErrText.textContent = 'Tên đăng nhập phải có ít nhất 3 ký tự.';
+                if (userErr) userErr.classList.remove('hidden');
                 isValid = false;
             }
-            if (rawPassword.length < 3) {
-                passErrText.textContent = 'Vui lòng nhập mật khẩu (tối thiểu 3 ký tự).';
-                passErr.classList.remove('hidden');
+            const minPassLen = currentAuthMode === 'register' ? 4 : 3;
+            if (rawPassword.length < minPassLen) {
+                if (passErrText) passErrText.textContent = `Mật khẩu phải có ít nhất ${minPassLen} ký tự.`;
+                if (passErr) passErr.classList.remove('hidden');
                 isValid = false;
             }
             if (!isValid) return;
 
             const normalizedKey = rawUsername.toLowerCase();
             const now = new Date();
-            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} - ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-            // Kiểm tra tài khoản Admin toàn quyền
-            if (normalizedKey === 'admin') {
-                if (rawPassword !== systemConfig.adminPassword) {
-                    passErrText.textContent = 'Sai mật khẩu tài khoản Admin!';
-                    passErr.classList.remove('hidden');
+            let db = {};
+            try {
+                db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
+            } catch (err) {
+                db = {};
+            }
+
+            // CHẾ ĐỘ 1: ĐĂNG KÝ TÀI KHOẢN MỚI
+            if (currentAuthMode === 'register') {
+                if (normalizedKey === 'admin' || db[normalizedKey]) {
+                    if (userErrText) userErrText.textContent = 'Tên đăng nhập này đã tồn tại! Vui lòng chọn tên khác.';
+                    if (userErr) userErr.classList.remove('hidden');
                     return;
                 }
 
-                let existingAdmin = null;
-                try {
-                    const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
-                    if (db['admin']) existingAdmin = db['admin'];
-                } catch (err) {}
+                userData = createDefaultUserData();
+                userData.username = rawUsername;
+                userData.password = rawPassword;
+                userData.role = 'student';
+                userData.studentId = generateStudentId();
+                userData.loginTime = timeStr;
 
+                db[normalizedKey] = { ...userData };
+                localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
+
+                if (remember) {
+                    saveUserData();
+                } else {
+                    localStorage.removeItem(STORAGE_KEY);
+                    updateAllUserUI();
+                }
+
+                closeLoginModal();
+                renderPracticeTopics();
+                renderProfileDashboard();
+                return;
+            }
+
+            // CHẾ ĐỘ 2: ĐĂNG NHẬP TÀI KHOẢN HIỆN CÓ
+            if (normalizedKey === 'admin') {
+                if (rawPassword !== systemConfig.adminPassword) {
+                    if (passErrText) passErrText.textContent = 'Sai mật khẩu quản trị Admin!';
+                    if (passErr) passErr.classList.remove('hidden');
+                    return;
+                }
+                const existingAdmin = db['admin'] || null;
                 userData = existingAdmin ? { ...createDefaultUserData(), ...existingAdmin } : createDefaultUserData();
                 userData.username = 'admin';
                 userData.password = systemConfig.adminPassword;
@@ -2726,30 +2805,20 @@ async function askSageRealData(customQuery) {
                 userData.studentId = 'ADMIN-ROOT-01';
                 userData.loginTime = timeStr;
             } else {
-                // Tài khoản học sinh thông thường
-                let db = {};
-                try {
-                    db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
-                } catch (err) {}
-
-                if (db[normalizedKey]) {
-                    if (db[normalizedKey].password && db[normalizedKey].password !== rawPassword) {
-                        passErrText.textContent = 'Sai mật khẩu cho tên đăng nhập này!';
-                        passErr.classList.remove('hidden');
-                        return;
-                    }
-                    userData = { ...createDefaultUserData(), ...db[normalizedKey] };
-                    userData.password = rawPassword;
-                    userData.role = 'student';
-                    userData.loginTime = timeStr;
-                } else {
-                    userData = createDefaultUserData();
-                    userData.username = rawUsername;
-                    userData.password = rawPassword;
-                    userData.role = 'student';
-                    userData.studentId = generateAccountIdentifier(rawUsername, 'student');
-                    userData.loginTime = timeStr;
+                if (!db[normalizedKey]) {
+                    if (userErrText) userErrText.textContent = 'Tài khoản chưa tồn tại! Hãy bấm "Đăng ký mới" ở trên.';
+                    if (userErr) userErr.classList.remove('hidden');
+                    return;
                 }
+                if (db[normalizedKey].password !== rawPassword) {
+                    if (passErrText) passErrText.textContent = 'Mật khẩu không chính xác!';
+                    if (passErr) passErr.classList.remove('hidden');
+                    return;
+                }
+                userData = { ...createDefaultUserData(), ...db[normalizedKey] };
+                userData.password = rawPassword;
+                userData.role = 'student';
+                userData.loginTime = timeStr;
             }
 
             if (remember) {
@@ -2768,7 +2837,7 @@ async function askSageRealData(customQuery) {
                 renderProfileDashboard();
             }
         });
-
+        
         function logoutStudentAccount() {
             openTacticalModal(
                 'ĐĂNG XUẤT HỆ THỐNG',
