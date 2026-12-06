@@ -2057,12 +2057,7 @@ function initSageModule() {
     parentBox.insertBefore(box, parentBox.firstChild);
   }
 }
-            const sel = document.getElementById('sage-essay-select');
-            if (!sel) return;
-            sel.innerHTML = SAGE_ESSAYS.map(e => `<option value="${e.id}">${e.title}</option>`).join('');
-            loadSageEssayPrompt();
-        }
-
+            
         function loadSageEssayPrompt() {
             const id = document.getElementById('sage-essay-select').value;
             const essay = SAGE_ESSAYS.find(e => e.id === id) || SAGE_ESSAYS[0];
