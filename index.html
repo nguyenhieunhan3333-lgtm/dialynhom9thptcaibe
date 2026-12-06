@@ -3259,6 +3259,12 @@ function saveEditedQuestion() {
         let timerInterval = null;
 
         function selectArenaSubMode(mode) {
+                      if (mode !== 'practice' && !userData.username) {
+                if (typeof switchAuthMode === 'function') switchAuthMode('login');
+                openLoginModal();
+                return;
+            }
+          
             const pPanel = document.getElementById('submode-practice-panel');
             const rPanel = document.getElementById('submode-ranked-panel');
             const pBtn = document.getElementById('btn-mode-practice');
