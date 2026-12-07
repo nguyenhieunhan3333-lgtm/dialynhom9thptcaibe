@@ -4291,6 +4291,107 @@ function saveEditedQuestion() {
                 addChartDataRow('', '');
             }
         });
+        // ============================================================
+// ĐỒNG BỘ FIREBASE CHO ADMIN & BẢNG XẾP HẠNG RANK RR
+// ============================================================
+const FIREBASE_DB_URL = "https://nhan-11111d-default-rtdb.firebaseio.com/accounts.json";
+
+// 1. Tự động bắt sự kiện lưu localStorage để đẩy tài khoản lên Firebase
+const _origSetItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function(key, value) {
+  _origSetItem(key, value);
+  if (key === ACCOUNTS_DB_KEY || key === STORAGE_KEY) {
+    pushAccountsToFirebase();
+  }
+};
+
+async function pushAccountsToFirebase() {
+  try {
+    const rawDB = localStorage.getItem(ACCOUNTS_DB_KEY);
+    const localAccounts = rawDB ? JSON.parse(rawDB) : {};
+    if (Object.keys(localAccounts).length === 0) return;
+
+    const res = await fetch(FIREBASE_DB_URL);
+    const cloudAccounts = (await res.json()) || {};
+    const merged = { ...cloudAccounts, ...localAccounts };
+
+    await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(merged)
+    });
+    renderGlobalLeaderboard(merged);
+  } catch (err) {
+    console.error("Lỗi đẩy dữ liệu Firebase:", err);
+  }
+}
+
+// 2. Kéo toàn bộ tài khoản từ Firebase về cho Admin & BXH
+async function syncFromFirebase(manual = false) {
+  try {
+    const res = await fetch(FIREBASE_DB_URL);
+    const cloudAccounts = await res.json();
+    if (cloudAccounts && typeof cloudAccounts === "object") {
+      const rawLocal = localStorage.getItem(ACCOUNTS_DB_KEY);
+      const localAccounts = rawLocal ? JSON.parse(rawLocal) : {};
+      const merged = { ...localAccounts, ...cloudAccounts };
+
+      _origSetItem(ACCOUNTS_DB_KEY, JSON.stringify(merged));
+      renderGlobalLeaderboard(merged);
+
+      if (typeof renderAdminAccounts === "function") renderAdminAccounts();
+      if (typeof renderAdminPanel === "function") renderAdminPanel();
+    }
+    if (manual) alert("Đã cập nhật dữ liệu mới nhất từ hệ thống!");
+  } catch (err) {
+    console.error("Lỗi tải dữ liệu Firebase:", err);
+  }
+}
+
+// 3. Hiển thị Bảng Xếp Hạng Rank RR dùng đúng RANK_TIERS của web
+function renderGlobalLeaderboard(accountsObj) {
+  const tbody = document.getElementById("global-rr-leaderboard");
+  if (!tbody) return;
+
+  const list = Object.entries(accountsObj || {})
+    .map(([uname, info]) => ({
+      username: info.username || uname,
+      rr: Number(info.rr ?? info.points ?? 0),
+      answered: Number(info.answered ?? info.totalAnswered ?? (Array.isArray(info.history) ? info.history.length : 0))
+    }))
+    .filter(u => u.username.toLowerCase() !== "admin")
+    .sort((a, b) => b.rr - a.rr);
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-400">Chưa có đặc vụ nào ghi danh trên bảng xếp hạng.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map((u, i) => {
+    let tier = RANK_TIERS[0];
+    for (const t of RANK_TIERS) {
+      if (u.rr >= t.minRR) tier = t;
+    }
+    const medal = i === 0 ? "👑 #1" : i === 1 ? "🥈 #2" : i === 2 ? "🥉 #3" : `#${i + 1}`;
+    const rowHighlight = i === 0 ? "bg-yellow-500/5" : "";
+
+    return `
+      <tr class="hover:bg-white/5 transition ${rowHighlight}">
+        <td class="py-3.5 px-4 font-bold ${i === 0 ? 'text-val-gold text-base' : 'text-gray-300'}">${medal}</td>
+        <td class="py-3.5 px-4 text-white font-bold uppercase">${u.username}</td>
+        <td class="py-3.5 px-4 font-bold ${tier.color}">${tier.name}</td>
+        <td class="py-3.5 px-4 text-right text-val-gold font-bold">${u.rr} RR</td>
+        <td class="py-3.5 px-4 text-right text-gray-300">${u.answered} câu</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// Tự động đồng bộ khi vừa mở web và định kỳ mỗi 15 giây
+document.addEventListener("DOMContentLoaded", () => {
+  syncFromFirebase(false);
+  setInterval(() => syncFromFirebase(false), 15000);
+});
    </script>
 </body>
 </html>
