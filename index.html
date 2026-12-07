@@ -3417,13 +3417,13 @@ function saveEditedQuestion() {
             if (mode === 'practice') {
                 pPanel.classList.remove('hidden');
                 rPanel.classList.add('hidden');
-            if pBtn.className = 'val-btn px-5 py-3.5 bg-val-red text-white font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 shadow-lg cursor-pointer';
-            if rBtn.className = 'val-btn px-5 py-3.5 bg-val-panel hover:bg-white/10 text-val-light border border-white/15 font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 cursor-pointer';
+            if (pBtn) pBtn.className = 'val-btn px-5 py-3.5 bg-val-red text-white font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 shadow-lg cursor-pointer';
+            if (rBtn) rBtn.className = 'val-btn px-5 py-3.5 bg-val-panel hover:bg-white/10 text-val-light border border-white/15 font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 cursor-pointer';
             } else {
                 pPanel.classList.add('hidden');
                 rPanel.classList.remove('hidden');
-            if rBtn.className = 'val-btn px-5 py-3.5 bg-val-red text-white font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 shadow-lg cursor-pointer';
-            if pBtn.className = 'val-btn px-5 py-3.5 bg-val-panel hover:bg-white/10 text-val-light border border-white/15 font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 cursor-pointer';
+            if (rBtn) rBtn.className = 'val-btn px-5 py-3.5 bg-val-red text-white font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 shadow-lg cursor-pointer';
+            if (pBtn) pBtn.className = 'val-btn px-5 py-3.5 bg-val-panel hover:bg-white/10 text-val-light border border-white/15 font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 cursor-pointer';
             }
             updateAllUserUI();
         }
