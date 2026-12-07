@@ -1502,6 +1502,110 @@ như<!DOCTYPE html>
                 <div class="text-xs font-mono text-purple-400 uppercase tracking-widest mb-1">06 // CHART &amp; DATA INTERPRETATION LAB</div>
                 <h2 class="font-anton text-3xl sm:text-4xl uppercase tracking-wide text-white">CẨM NANG <span class="text-purple-400">BIỂU ĐỒ &amp; BẢNG SỐ LIỆU</span></h2>
                 <p class="text-gray-300 text-sm mt-1">Tra cứu dấu hiệu nhận biết 5 dạng biểu đồ Địa lí kinh tế - xã hội và cấu trúc câu nhận xét bảng số liệu đạt điểm tối đa.</p>
+           <!-- BỘ CÔNG CỤ PHÂN TÍCH BIỂU ĐỒ & BẢNG SỐ LIỆU TỰ ĐỘNG -->
+            <div class="bg-[#131D27] border border-white/15 border-t-4 border-val-cyan p-5 sm:p-6 val-cut shadow-xl text-white space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div>
+                        <span class="text-[11px] font-mono text-val-cyan uppercase tracking-widest">// LAB PHÂN TÍCH SỐ LIỆU ĐỊA LÍ 11</span>
+                        <h3 class="font-display font-extrabold text-xl sm:text-2xl uppercase tracking-wide mt-0.5">MÁY PHÂN TÍCH BẢNG SỐ LIỆU &amp; NHẬN DIỆN BIỂU ĐỒ</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="loadChartSample('gdp')" class="px-3 py-1.5 bg-white/10 hover:bg-val-cyan hover:text-val-dark text-xs font-mono font-bold uppercase transition-all">
+                            + Mẫu 1: Cơ cấu GDP
+                        </button>
+                        <button type="button" onclick="loadChartSample('trade')" class="px-3 py-1.5 bg-white/10 hover:bg-val-gold hover:text-val-dark text-xs font-mono font-bold uppercase transition-all">
+                            + Mẫu 2: Xuất nhập khẩu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thiết lập đề bài & Đơn vị -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-mono text-gray-300 uppercase mb-1.5">1. Yêu cầu đề bài thể hiện gì?</label>
+                        <select id="chart-goal-select" class="w-full bg-[#1B2734] border border-white/20 px-3 py-2.5 text-sm text-white focus:border-val-cyan focus:outline-none">
+                            <option value="auto">Tự động nhận diện theo bảng số liệu</option>
+                            <option value="structure_single">Cơ cấu / Tỉ trọng (1 hoặc 2 năm)</option>
+                            <option value="structure_series">Chuyển dịch / Thay đổi cơ cấu (≥ 3 năm)</option>
+                            <option value="growth">Tốc độ tăng trưởng (lấy năm đầu = 100%)</option>
+                            <option value="compare">Quy mô / So sánh giá trị tuyệt đối</option>
+                            <option value="combo">Kết hợp 2 đại lượng khác đơn vị</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono text-gray-300 uppercase mb-1.5">2. Tên bảng số liệu / Đối tượng</label>
+                        <input type="text" id="chart-title-input" placeholder="VD: Cơ cấu GDP Hoa Kỳ giai đoạn 2010 - 2022" class="w-full bg-[#1B2734] border border-white/20 px-3 py-2.5 text-sm text-white focus:border-val-cyan focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono text-gray-300 uppercase mb-1.5">3. Đơn vị tính</label>
+                        <input type="text" id="chart-unit-input" placeholder="VD: %, tỉ USD, triệu người..." value="%" class="w-full bg-[#1B2734] border border-white/20 px-3 py-2.5 text-sm text-white focus:border-val-cyan focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Nhập chuỗi năm & các dòng số liệu -->
+                <div class="space-y-3 bg-[#0B1219] p-4 border border-white/10">
+                    <div>
+                        <label class="block text-[11px] font-mono text-val-gold uppercase mb-1.5">Các mốc thời gian / Năm (cách nhau bởi dấu phẩy):</label>
+                        <input type="text" id="chart-years-input" value="2010, 2015, 2020, 2022" placeholder="VD: 2010, 2015, 2020, 2022" class="w-full bg-[#1B2734] border border-white/20 px-3 py-2 text-sm font-mono text-white focus:border-val-gold focus:outline-none">
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <span class="text-[11px] font-mono text-gray-300 uppercase">Các chỉ tiêu / Đối tượng số liệu:</span>
+                        <button type="button" onclick="addChartDataRow()" class="px-3 py-1 bg-val-sage/20 border border-val-sage text-val-sage hover:bg-val-sage hover:text-val-dark text-xs font-bold uppercase transition-all">
+                            + Thêm dòng chỉ tiêu
+                        </button>
+                    </div>
+
+                    <div id="chart-rows-container" class="space-y-2.5">
+                        <!-- Các dòng nhập liệu sẽ được render bằng JS -->
+                    </div>
+                </div>
+
+                <!-- Nút chạy phân tích -->
+                <div class="flex flex-wrap gap-3">
+                    <button type="button" onclick="runGeoDataAnalysis()" class="flex-1 sm:flex-none px-6 py-3 bg-val-red hover:bg-val-redHover text-white font-display font-bold uppercase tracking-wider text-sm flex items-center justify-center gap-2 transition-all shadow-lg">
+                        <i data-lucide="cpu" class="w-4 h-4"></i> PHÂN TÍCH &amp; XUẤT NHẬN XÉT CHUẨN
+                    </button>
+                    <button type="button" onclick="resetChartLab()" class="px-4 py-3 bg-white/10 hover:bg-white/20 text-gray-300 text-xs font-mono uppercase">
+                        Xóa làm lại
+                    </button>
+                </div>
+
+                <!-- Khu vực hiển thị kết quả phân tích -->
+                <div id="chart-analysis-output" class="hidden space-y-5 pt-4 border-t border-white/15">
+                    <!-- 1. Chốt dạng biểu đồ -->
+                    <div class="bg-[#1B2734] border-l-4 border-val-gold p-4">
+                        <div class="text-[11px] font-mono text-val-gold uppercase tracking-wider">DẠNG BIỂU ĐỒ THÍCH HỢP NHẤT</div>
+                        <div id="out-chart-type" class="font-display font-extrabold text-xl text-white mt-1"></div>
+                        <p id="out-chart-reason" class="text-xs text-gray-300 mt-1.5 leading-relaxed"></p>
+                    </div>
+
+                    <!-- 2. Biểu đồ trực quan -->
+                    <div class="bg-[#0B1219] border border-white/10 p-4">
+                        <div class="text-[11px] font-mono text-val-cyan uppercase tracking-wider mb-3">MÔ PHỎNG BIỂU ĐỒ TRỰC QUAN</div>
+                        <div id="out-chart-visual" class="space-y-4"></div>
+                    </div>
+
+                    <!-- 3. Bảng tính toán tốc độ tăng trưởng & chênh lệch -->
+                    <div class="bg-[#0B1219] border border-white/10 p-4 overflow-x-auto">
+                        <div class="text-[11px] font-mono text-val-sage uppercase tracking-wider mb-2">BẢNG XỬ LÝ SỐ LIỆU (CHÊNH LỆCH &amp; TỐC ĐỘ TĂNG TRƯỞNG)</div>
+                        <table class="w-full text-left border-collapse text-xs font-mono">
+                            <thead id="out-calc-thead" class="bg-white/10 text-gray-200 uppercase"></thead>
+                            <tbody id="out-calc-tbody" class="divide-y divide-white/10 text-gray-300"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- 4. Đoạn văn nhận xét mẫu -->
+                    <div class="bg-[#1B2734] border border-val-cyan/40 p-4 relative">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-mono text-val-cyan uppercase tracking-wider">BÀI NHẬN XÉT HOÀN CHỈNH (CHUẨN BAREM ĐIỂM)</span>
+                            <button type="button" onclick="copyChartCommentary()" class="px-3 py-1 bg-val-cyan text-val-dark font-bold text-[11px] uppercase hover:opacity-90 transition-all">
+                                Copy nhận xét
+                            </button>
+                        </div>
+                        <div id="out-chart-commentary" class="text-sm text-gray-100 leading-relaxed whitespace-pre-line"></div>
+                    </div>
+                </div>
             </div>
 
             <!-- 5 Chart Types Interactive Cards -->
@@ -3934,6 +4038,226 @@ function saveEditedQuestion() {
             updateAllUserUI();
             lucide.createIcons();
         });
-    </script>
+      // =========================================================================
+        // MODULE LAB PHÂN TÍCH BIỂU ĐỒ & BẢNG SỐ LIỆU ĐỊA LÍ 11
+        // =========================================================================
+        const CHART_BAR_COLORS = ['bg-val-red', 'bg-val-cyan', 'bg-val-gold', 'bg-val-sage', 'bg-purple-500'];
+
+        function addChartDataRow(name = '', values = '') {
+            const container = document.getElementById('chart-rows-container');
+            if (!container) return;
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'chart-data-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-[#131D27] p-2.5 border border-white/10';
+            rowDiv.innerHTML = `
+                <div class="sm:col-span-4">
+                    <input type="text" class="row-label w-full bg-[#1B2734] border border-white/15 px-2.5 py-1.5 text-xs text-white focus:border-val-cyan focus:outline-none" placeholder="Tên chỉ tiêu (VD: Nông nghiệp)" value="${name}">
+                </div>
+                <div class="sm:col-span-7">
+                    <input type="text" class="row-values w-full bg-[#1B2734] border border-white/15 px-2.5 py-1.5 text-xs font-mono text-white focus:border-val-cyan focus:outline-none" placeholder="Số liệu từng năm cách nhau dấu phẩy (VD: 1.2, 1.1, 1.0, 0.9)" value="${values}">
+                </div>
+                <div class="sm:col-span-1 text-right">
+                    <button type="button" onclick="this.closest('.chart-data-row').remove()" class="px-2.5 py-1.5 bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white text-xs font-bold">✕</button>
+                </div>
+            `;
+            container.appendChild(rowDiv);
+        }
+
+        function loadChartSample(type) {
+            const titleEl = document.getElementById('chart-title-input');
+            const unitEl = document.getElementById('chart-unit-input');
+            const yearsEl = document.getElementById('chart-years-input');
+            const goalEl = document.getElementById('chart-goal-select');
+            const container = document.getElementById('chart-rows-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (type === 'gdp') {
+                goalEl.value = 'structure_series';
+                titleEl.value = 'Cơ cấu GDP của Hoa Kỳ giai đoạn 2010 - 2022';
+                unitEl.value = '%';
+                yearsEl.value = '2010, 2015, 2020, 2022';
+                addChartDataRow('Nông, lâm, thủy sản', '1.2, 1.1, 1.0, 0.9');
+                addChartDataRow('Công nghiệp và xây dựng', '19.4, 18.5, 17.8, 18.4');
+                addChartDataRow('Dịch vụ (và thuế SP)', '79.4, 80.4, 81.2, 80.7');
+            } else {
+                goalEl.value = 'compare';
+                titleEl.value = 'Trị giá xuất khẩu, nhập khẩu của Nhật Bản giai đoạn 2015 - 2022';
+                unitEl.value = 'tỉ USD';
+                yearsEl.value = '2015, 2018, 2020, 2022';
+                addChartDataRow('Xuất khẩu', '624.9, 738.2, 641.3, 746.9');
+                addChartDataRow('Nhập khẩu', '648.0, 748.5, 635.4, 897.2');
+            }
+            runGeoDataAnalysis();
+        }
+
+        function resetChartLab() {
+            document.getElementById('chart-title-input').value = '';
+            document.getElementById('chart-unit-input').value = '%';
+            document.getElementById('chart-years-input').value = '2015, 2020, 2023';
+            const container = document.getElementById('chart-rows-container');
+            container.innerHTML = '';
+            addChartDataRow('', '');
+            addChartDataRow('', '');
+            document.getElementById('chart-analysis-output').classList.add('hidden');
+        }
+
+        function runGeoDataAnalysis() {
+            const goal = document.getElementById('chart-goal-select').value;
+            const title = document.getElementById('chart-title-input').value.trim() || 'Bảng số liệu Địa lí';
+            const unit = document.getElementById('chart-unit-input').value.trim() || 'đơn vị';
+            const years = document.getElementById('chart-years-input').value.split(',').map(y => y.trim()).filter(Boolean);
+
+            const rowEls = document.querySelectorAll('.chart-data-row');
+            const series = [];
+            rowEls.forEach(row => {
+                const label = row.querySelector('.row-label').value.trim();
+                const vals = row.querySelector('.row-values').value.split(',').map(v => parseFloat(v.trim().replace(',', '.')));
+                if (label && vals.some(n => !isNaN(n))) {
+                    series.push({ label, vals });
+                }
+            });
+
+            if (years.length < 2 || series.length === 0) {
+                alert('Vui lòng nhập ít nhất 2 mốc năm và 1 dòng số liệu hợp lệ!');
+                return;
+            }
+
+            // 1. Xác định dạng biểu đồ chuẩn
+            let chartType = 'BIỂU ĐỒ CỘT GHÉP (HOẶC CỘT ĐƠN)';
+            let chartReason = 'Dùng để so sánh quy mô, sản lượng hoặc giá trị tuyệt đối của các đối tượng qua các năm.';
+            const isPercent = unit === '%' || unit.toLowerCase().includes('tỉ trọng') || unit.toLowerCase().includes('cơ cấu');
+
+            if (goal === 'structure_single' || (goal === 'auto' && isPercent && years.length <= 2)) {
+                chartType = 'BIỂU ĐỒ TRÒN';
+                chartReason = 'Thể hiện cơ cấu, tỉ trọng thành phần (tổng = 100%) tại 1 hoặc 2 mốc thời gian.';
+            } else if (goal === 'structure_series' || (goal === 'auto' && isPercent && years.length >= 3)) {
+                chartType = 'BIỂU ĐỒ MIỀN (HOẶC CỘT CHỒNG 100%)';
+                chartReason = 'Đề bài có chuỗi thời gian từ 3 năm trở lên và số liệu dạng cơ cấu/tỉ trọng (%), thể hiện rõ sự chuyển dịch cơ cấu.';
+            } else if (goal === 'growth' || (goal === 'auto' && years.length >= 4 && series.length >= 2)) {
+                chartType = 'BIỂU ĐỒ ĐƯỜNG (ĐỒ THỊ)';
+                chartReason = 'Thể hiện động thái phát triển, xu hướng tăng/giảm hoặc tốc độ tăng trưởng qua nhiều năm liên tục.';
+            } else if (goal === 'combo') {
+                chartType = 'BIỂU ĐỒ KẾT HỢP (CỘT VÀ ĐƯỜNG)';
+                chartReason = 'Thể hiện đồng thời 2 đại lượng có đơn vị tính khác nhau trên cùng một trục thời gian.';
+            }
+
+            document.getElementById('out-chart-type').textContent = chartType;
+            document.getElementById('out-chart-reason').textContent = 'Lý do chọn: ' + chartReason;
+
+            // 2. Vẽ biểu đồ trực quan
+            const visualEl = document.getElementById('out-chart-visual');
+            const allNums = series.flatMap(s => s.vals.filter(n => !isNaN(n)));
+            const maxVal = Math.max(...allNums, 1);
+            let visualHtml = '';
+
+            years.forEach((yr, yIdx) => {
+                visualHtml += `<div class="space-y-1.5">
+                    <div class="text-xs font-mono font-bold text-gray-300">Năm ${yr}</div>`;
+                series.forEach((s, sIdx) => {
+                    const val = !isNaN(s.vals[yIdx]) ? s.vals[yIdx] : 0;
+                    const pct = Math.min(100, Math.round((val / maxVal) * 100));
+                    const color = CHART_BAR_COLORS[sIdx % CHART_BAR_COLORS.length];
+                    visualHtml += `
+                        <div class="flex items-center gap-2 text-xs">
+                            <div class="w-28 sm:w-40 truncate text-gray-400" title="${s.label}">${s.label}</div>
+                            <div class="flex-1 bg-white/5 h-5 overflow-hidden relative">
+                                <div class="${color} h-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                            <div class="w-20 text-right font-mono font-bold text-white">${val} ${unit}</div>
+                        </div>`;
+                });
+                visualHtml += `</div>`;
+            });
+            visualEl.innerHTML = visualHtml;
+
+            // 3. Bảng tính toán & 4. Tạo đoạn văn nhận xét
+            const firstYr = years[0];
+            const lastYr = years[years.length - 1];
+            document.getElementById('out-calc-thead').innerHTML = `
+                <tr>
+                    <th class="p-2">Chỉ tiêu</th>
+                    <th class="p-2">${firstYr}</th>
+                    <th class="p-2">${lastYr}</th>
+                    <th class="p-2">Chênh lệch</th>
+                    <th class="p-2">Tăng trưởng</th>
+                </tr>`;
+
+            let tbodyHtml = '';
+            const detailLines = [];
+            let maxGrowthItem = { label: '', rate: -Infinity };
+
+            series.forEach(s => {
+                const vStart = s.vals[0];
+                const vEnd = s.vals[Math.min(years.length - 1, s.vals.length - 1)];
+                if (isNaN(vStart) || isNaN(vEnd)) return;
+
+                const diff = +(vEnd - vStart).toFixed(2);
+                const growthPct = vStart !== 0 ? +((vEnd / vStart) * 100).toFixed(1) : 0;
+                const times = vStart !== 0 ? +(vEnd / vStart).toFixed(2) : 0;
+                const trendWord = diff > 0 ? 'tăng' : (diff < 0 ? 'giảm' : 'không đổi');
+                const absDiff = Math.abs(diff);
+
+                if (growthPct > maxGrowthItem.rate) {
+                    maxGrowthItem = { label: s.label, rate: growthPct, times };
+                }
+
+                // Kiểm tra biến động liên tục hay không liên tục
+                let isContinuous = true;
+                for (let i = 1; i < Math.min(years.length, s.vals.length); i++) {
+                    if (diff > 0 && s.vals[i] < s.vals[i - 1]) isContinuous = false;
+                    if (diff < 0 && s.vals[i] > s.vals[i - 1]) isContinuous = false;
+                }
+                const continuityText = diff === 0 ? '' : (isContinuous ? ' liên tục' : ' (nhưng có biến động qua các năm)');
+
+                tbodyHtml += `
+                    <tr>
+                        <td class="p-2 font-bold text-white">${s.label}</td>
+                        <td class="p-2">${vStart}</td>
+                        <td class="p-2">${vEnd}</td>
+                        <td class="p-2 ${diff >= 0 ? 'text-val-sage' : 'text-val-red'}">${diff >= 0 ? '+' + diff : diff} ${unit}</td>
+                        <td class="p-2 text-val-cyan">${growthPct}% (${times} lần)</td>
+                    </tr>`;
+
+                if (isPercent) {
+                    detailLines.push(`- Tỉ trọng ${s.label} ${trendWord}${continuityText} ${absDiff}% (từ ${vStart}% năm ${firstYr} ${diff >= 0 ? 'lên' : 'xuống'} ${vEnd}% năm ${lastYr}).`);
+                } else {
+                    detailLines.push(`- ${s.label} ${trendWord}${continuityText} ${absDiff} ${unit} (từ ${vStart} ${unit} năm ${firstYr} ${diff >= 0 ? 'lên' : 'xuống'} ${vEnd} ${unit} năm ${lastYr}), đạt tốc độ tăng trưởng ${growthPct}% (gấp ${times} lần).`);
+                }
+            });
+
+            document.getElementById('out-calc-tbody').innerHTML = tbodyHtml;
+
+            const commentary = `Qua bảng số liệu "${title}" giai đoạn ${firstYr} - ${lastYr}, ta có nhận xét sau:\n\n` +
+                `1. Khái quát chung:\n` +
+                `Trong giai đoạn ${firstYr} - ${lastYr}, các chỉ tiêu có sự thay đổi rõ rệt${!isPercent && maxGrowthItem.label ? `; trong đó ${maxGrowthItem.label} có tốc độ tăng trưởng nhanh nhất (đạt ${maxGrowthItem.rate}%, gấp ${maxGrowthItem.times} lần)` : ''}.\n\n` +
+                `2. Chi tiết từng đối tượng:\n` +
+                detailLines.join('\n') + `\n\n` +
+                `3. Kết luận:\n` +
+                (isPercent
+                    ? `Cơ cấu đang có sự chuyển dịch theo hướng tích cực, phản ánh đúng xu thế phát triển hiện đại.`
+                    : `Quy mô và tốc độ tăng trưởng của các chỉ tiêu nhìn chung có xu hướng mở rộng trong giai đoạn ${firstYr} - ${lastYr}.`);
+
+            document.getElementById('out-chart-commentary').textContent = commentary;
+            const outBox = document.getElementById('chart-analysis-output');
+            outBox.classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function copyChartCommentary() {
+            const text = document.getElementById('out-chart-commentary').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Đã copy đoạn nhận xét vào bộ nhớ tạm!');
+            });
+        }
+
+        // Khởi tạo sẵn 2 dòng trống khi mở trang
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('chart-rows-container');
+            if (container && container.children.length === 0) {
+                addChartDataRow('', '');
+                addChartDataRow('', '');
+            }
+        });
+   
 </body>
 </html>
