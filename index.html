@@ -976,7 +976,36 @@
                         </div>
                     </div>
                 </div>
-
+<!-- BẢNG XẾP HẠNG RANK RR TOÀN HỆ THỐNG -->
+<div class="bg-val-card border border-white/10 p-6 mb-8">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4 mb-5">
+    <div>
+      <div class="text-[11px] font-mono text-val-red uppercase tracking-widest">// TACTICAL LEADERBOARD • ĐỒNG BỘ THỜI GIAN THỰC</div>
+      <h2 class="font-display font-bold text-2xl text-white uppercase tracking-wide mt-0.5">
+        BẢNG XẾP HẠNG <span class="text-val-gold">RANK RR</span>
+      </h2>
+    </div>
+    <button onclick="syncFromFirebase(true)" class="px-3.5 py-2 bg-white/5 hover:bg-val-red text-xs font-mono text-white uppercase border border-white/10 transition cursor-pointer">
+      ↻ Làm mới BXH
+    </button>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-white/10 text-[11px] font-mono text-gray-400 uppercase">
+          <th class="py-3 px-4">Hạng</th>
+          <th class="py-3 px-4">Đặc vụ (Học sinh)</th>
+          <th class="py-3 px-4">Bậc Rank</th>
+          <th class="py-3 px-4 text-right">Điểm RR</th>
+          <th class="py-3 px-4 text-right">Đã làm</th>
+        </tr>
+      </thead>
+      <tbody id="global-rr-leaderboard" class="divide-y divide-white/5 text-sm font-mono">
+        <tr><td colspan="5" class="py-6 text-center text-gray-400">Đang đồng bộ dữ liệu đặc vụ...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
                 <!-- PHẦN 1: ÔN TẬP KIẾN THỨC -->
                 <div id="submode-practice-panel" class="space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-val-dark/15 pb-3">
@@ -986,7 +1015,8 @@
                                 KHO ĐỀ ÔN TẬP THEO CHỦ ĐỀ SGK ĐỊA LÍ 11
                             </h3>
                             <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Chọn từng dạng bài chuyên sâu (53 câu/dạng) hoặc thử sức với đề tổng hợp ngẫu nhiên 50 câu. Xem giải thích chi tiết ngay sau khi chọn đáp án.</p>
-                        </div>
+                          
+                        
                         <button onclick="startQuizSession('practice', 'random50')" class="val-btn bg-val-dark hover:bg-val-panel text-white px-5 py-3 font-display font-bold uppercase tracking-wider text-base val-cut-sm flex items-center gap-2 shrink-0 cursor-pointer shadow">
                             <i data-lucide="shuffle" class="w-4 h-4 text-val-cyan"></i>
                             Làm Ngẫu Nhiên 50 Câu Tổng Hợp
