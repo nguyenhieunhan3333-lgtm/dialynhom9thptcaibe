@@ -3380,7 +3380,30 @@ function saveEditedQuestion() {
                 renderAdminAccountsTable();
             } catch (e) {}
         }
+function adminSaveUserRR(key) {
+    try {
+        const inputEl = document.getElementById('rr-input-' + key);
+        const newRR = parseInt(inputEl ? inputEl.value : 0, 10);
+        if (isNaN(newRR) || newRR < 0) return;
 
+        const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
+        if (!db[key]) {
+            db[key] = { username: key, role: key === 'admin' ? 'admin' : 'student', rr: 0, peakRR: 0, totalAnswered: 0 };
+        }
+        db[key].rr = newRR;
+        if ((db[key].peakRR || 0) < newRR) db[key].peakRR = newRR;
+        localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
+
+        if (userData && (userData.username === db[key].username || key === userData.username || (key === 'admin' && userData.role === 'admin'))) {
+            userData.rr = newRR;
+            if ((userData.peakRR || 0) < newRR) userData.peakRR = newRR;
+            if (typeof saveUserData === 'function') saveUserData();
+            if (typeof syncToFirebase === 'function') syncToFirebase();
+            updateAllUserUI();
+        }
+        renderAdminAccountsTable();
+    } catch (e) {}
+}
         function adminWipeAllAccounts() {
             openTacticalModal(
                 'XÓA TOÀN BỘ TÀI KHOẢN HỌC SINH',
