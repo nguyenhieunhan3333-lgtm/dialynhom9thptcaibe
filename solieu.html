@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ thống Bảng số liệu & Biểu đồ Địa lí 11 (KNTT)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #131a2a;
+      --bg-hover: #1c253b;
+      --border: #26314a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar điều hướng */
+    .sidebar {
+      width: 280px;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background-color: var(--accent-glow);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Nội dung chính */
+    .main-content {
+      flex: 1;
+      padding: 28px 36px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header-title {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .header-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .item-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background-color: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+
+    /* Bảng số liệu */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    th {
+      background-color: #172033;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    tr:hover td {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .source-note {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Khung biểu đồ */
+    .chart-container {
+      position: relative;
+      height: 360px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    /* Box nhận xét */
+    .analysis-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background-color: rgba(15, 23, 42, 0.7);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .main-content { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">GEOGRAPHI 11 • DATA</div>
+    <input type="text" id="searchInput" class="search-box" placeholder="Tìm tên bảng, biểu đồ, quốc gia..." />
+    <ul class="nav-list" id="navList"></ul>
+  </aside>
+
+  <main class="main-content">
+    <h1 class="header-title" id="topicTitle">Đang tải...</h1>
+    <p class="header-sub" id="topicDesc">Dữ liệu chuẩn SGK Địa lí 11 – Kết nối tri thức với cuộc sống</p>
+    <div id="contentArea"></div>
+  </main>
+
+  <script>
+    // KHO DỮ LIỆU BẢNG SỐ LIỆU & BIỂU ĐỒ ĐỊA LÍ 11 (KNTT)
+    const geoData = [
+      {
+        id: "kinh-te-the-gioi",
+        name: "1. Kinh tế - Xã hội Thế giới (Bài 1 - 4)",
+        desc: "Sự khác biệt về trình độ phát triển kinh tế - xã hội giữa các nhóm nước và toàn cầu hóa.",
+        items: [
+          {
+            type: "table",
+            badge: "Bảng 1.1 • Trang 6",
+            title: "GNI/người, cơ cấu GDP và HDI của một số nước năm 2020",
+            headers: ["Nước", "GNI/người (USD)", "Nông - Lâm - Thủy sản (%)", "Công nghiệp - Xây dựng (%)", "Dịch vụ (%)", "Chỉ số HDI"],
+            rows: [
+              ["Hoa Kỳ", "64.140", "1,1", "18,4", "80,5", "0,921"],
+              ["CHLB Đức", "47.520", "0,8", "26,6", "72,6", "0,942"],
+              ["Bra-xin", "7.800", "5,9", "17,7", "76,4", "0,758"],
+              ["Việt Nam", "3.450", "12,7", "36,7", "50,6", "0,710"],
+              ["Ni-giê-ri-a", "2.000", "24,1", "28,2", "47,7", "0,535"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB) và Liên hợp quốc (UN), 2022.",
+            note: "Các nước phát triển (Hoa Kỳ, CHLB Đức) có GNI/người cao, tỉ trọng dịch vụ trên 70% và HDI rất cao (>0,9). Các nước đang phát triển có tỉ trọng nông nghiệp và công nghiệp còn lớn."
+          },
+          {
+            type: "table",
+            badge: "Bảng 1.2 • Trang 7",
+            title: "Quy mô GDP theo giá hiện hành và tốc độ tăng GDP của một số nước năm 2021",
+            headers: ["Nước", "Quy mô GDP (tỉ USD)", "Tốc độ tăng GDP (%)"],
+            rows: [
+              ["Hoa Kỳ", "23.315,1", "5,7"],
+              ["Trung Quốc", "17.734,1", "8,1"],
+              ["Nhật Bản", "4.940,9", "1,7"],
+              ["CHLB Đức", "4.259,9", "2,6"],
+              ["Ấn Độ", "3.176,3", "8,7"],
+              ["Việt Nam", "366,1", "2,6"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Hoa Kỳ và Trung Quốc có quy mô GDP vượt trội. Các nền kinh tế mới nổi (Ấn Độ, Trung Quốc) có tốc độ tăng trưởng cao hơn nhóm nước phát triển."
+          },
+          {
+            type: "table",
+            badge: "Bảng 1.3 • Trang 8",
+            title: "Một số chỉ tiêu về xã hội của một số nước năm 2020",
+            headers: ["Nước", "Tỉ lệ gia tăng dân số tự nhiên (%)", "Tuổi thọ trung bình (năm)", "Số năm đi học trung bình (người ≥ 25 tuổi)"],
+            rows: [
+              ["CHLB Đức", "-0,2", "81,3", "14,1"],
+              ["Nhật Bản", "-0,3", "84,6", "13,4"],
+              ["Việt Nam", "1,0", "75,4", "8,4"],
+              ["In-đô-nê-xi-a", "1,1", "71,9", "8,6"],
+              ["Ê-ti-ô-pi-a", "2,5", "66,9", "3,2"]
+            ],
+            source: "Nguồn: UN và WB, 2022.",
+            note: "Nước phát triển có tỉ lệ tăng tự nhiên âm (dân số già), tuổi thọ và số năm đi học trung bình rất cao."
+          },
+          {
+            type: "table",
+            badge: "Bảng 2 • Trang 10",
+            title: "Trị giá xuất, nhập khẩu hàng hóa và dịch vụ toàn thế giới giai đoạn 2000 – 2020 (Đơn vị: tỉ USD)",
+            headers: ["Chỉ tiêu", "2000", "2005", "2010", "2015", "2020"],
+            rows: [
+              ["Xuất khẩu", "7.965,5", "12.976,4", "19.048,6", "21.318,9", "22.594,9"],
+              ["Nhập khẩu", "7.921,3", "12.785,2", "18.613,8", "20.822,1", "21.976,3"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Thương mại toàn cầu tăng liên tục qua các giai đoạn (tăng gần 2,8 lần từ 2000 đến 2020), minh chứng cho xu thế toàn cầu hóa kinh tế."
+          }
+        ]
+      },
+      {
+        id: "my-la-tinh",
+        name: "2. Khu vực Mỹ La tinh (Bài 6 - 8)",
+        desc: "Dân cư, xã hội, chuyển dịch cơ cấu kinh tế Mỹ La tinh và Cộng hòa Liên bang Bra-xin.",
+        items: [
+          {
+            type: "chart",
+            chartKind: "combo",
+            badge: "Hình 6.4 • Trang 26",
+            title: "Số dân và tỉ lệ tăng dân số của khu vực Mỹ La tinh giai đoạn 2000 – 2020",
+            labels: ["2000", "2005", "2010", "2015", "2020"],
+            datasets: [
+              { type: "bar", label: "Số dân (triệu người)", data: [521.9, 557.2, 591.3, 623.9, 652.3], yAxisID: "y" },
+              { type: "line", label: "Tỉ lệ tăng dân số (%)", data: [1.46, 1.28, 1.15, 1.03, 0.90], yAxisID: "y1" }
+            ],
+            source: "Nguồn: Liên hợp quốc (UN), 2022.",
+            note: "Quy mô dân số tăng liên tục (tăng thêm 130,4 triệu người), nhưng tỉ lệ tăng dân số có xu hướng giảm đều qua các năm."
+          },
+          {
+            type: "table",
+            badge: "Bảng 6.1 • Trang 26",
+            title: "Cơ cấu dân số theo tuổi ở khu vực Mỹ La tinh giai đoạn 2000 – 2020 (Đơn vị: %)",
+            headers: ["Nhóm tuổi", "2000", "2010", "2020"],
+            rows: [
+              ["Dưới 15 tuổi", "31,9", "27,6", "23,8"],
+              ["Từ 15 đến 64 tuổi", "62,5", "65,6", "67,2"],
+              ["Từ 65 tuổi trở lên", "5,6", "6,8", "9,0"]
+            ],
+            source: "Nguồn: Liên hợp quốc (UN), 2022.",
+            note: "Tỉ trọng nhóm dưới 15 tuổi giảm mạnh (-8,1%), nhóm từ 65 tuổi trở lên tăng nhanh, khu vực đang bước vào thời kỳ già hóa dân số."
+          },
+          {
+            type: "table",
+            badge: "Bảng 6.2 • Trang 27",
+            title: "Tuổi thọ trung bình và số năm đi học trung bình (≥ 25 tuổi) của một số nước Mỹ La tinh",
+            headers: ["Quốc gia", "Tuổi thọ 2000", "Tuổi thọ 2020", "Số năm đi học 2000", "Số năm đi học 2020"],
+            rows: [
+              ["Ác-hen-ti-na", "73,9", "75,9", "8,9", "11,1"],
+              ["Bra-xin", "69,7", "74,0", "5,6", "8,1"],
+              ["Chi-lê", "76,9", "79,4", "8,8", "10,9"],
+              ["Mê-hi-cô", "73,6", "74,1", "6,7", "9,2"],
+              ["Pê-ru", "70,5", "73,7", "7,8", "9,9"]
+            ],
+            source: "Nguồn: Báo cáo phát triển con người (UNDP), 2022.",
+            note: "Chất lượng cuộc sống và trình độ dân trí của các nước Mỹ La tinh đều được cải thiện rõ rệt sau 20 năm."
+          },
+          {
+            type: "chart",
+            chartKind: "stackedArea",
+            badge: "Hình 7.1 • Trang 30",
+            title: "Cơ cấu GDP của khu vực Mỹ La tinh giai đoạn 1990 – 2020 (Đơn vị: %)",
+            labels: ["1990", "2000", "2010", "2020"],
+            datasets: [
+              { label: "Nông nghiệp, lâm nghiệp, thủy sản (%)", data: [8.4, 5.1, 4.9, 6.2] },
+              { label: "Công nghiệp và xây dựng (%)", data: [34.2, 29.3, 28.9, 25.0] },
+              { label: "Dịch vụ và thuế sản phẩm (%)", data: [57.4, 65.6, 66.2, 68.8] }
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Dịch vụ chiếm tỉ trọng cao nhất và có xu hướng tăng mạnh (từ 57,4% lên 68,8%)."
+          },
+          {
+            type: "table",
+            badge: "Bảng 8.1 & 8.2 • Trang 36",
+            title: "Quy mô GDP, tốc độ tăng và cơ cấu GDP của Bra-xin giai đoạn 2000 – 2020",
+            headers: ["Chỉ tiêu", "2000", "2005", "2010", "2015", "2020"],
+            rows: [
+              ["Quy mô GDP (tỉ USD)", "655,5", "891,6", "2.208,9", "1.802,2", "1.448,6"],
+              ["Tốc độ tăng GDP (%)", "4,4", "3,2", "7,5", "-3,5", "-3,9"],
+              ["Nông - Lâm - Thủy sản (%)", "4,8", "4,7", "4,1", "4,3", "5,9"],
+              ["Công nghiệp - Xây dựng (%)", "23,0", "24,2", "23,3", "19,4", "17,7"],
+              ["Dịch vụ & thuế (%)", "72,2", "71,1", "72,6", "76,3", "76,4"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Kinh tế Bra-xin có quy mô lớn nhất Mỹ La tinh nhưng tăng trưởng thiếu ổn định; dịch vụ chiếm trên 3/4 GDP."
+          }
+        ]
+      },
+      {
+        id: "lien-minh-chau-au",
+        name: "3. Liên minh châu Âu – EU (Bài 9 - 10)",
+        desc: "Vị thế trung tâm kinh tế hàng đầu thế giới của EU và vai trò của CHLB Đức.",
+        items: [
+          {
+            type: "table",
+            badge: "Bảng 9.1 • Trang 39",
+            title: "Quy mô của Liên minh châu Âu (EU) qua các năm",
+            headers: ["Chỉ tiêu", "1957", "1995", "2007", "2021"],
+            rows: [
+              ["Số quốc gia thành viên", "6", "15", "27", "27"],
+              ["Diện tích (triệu km²)", "1,2", "3,2", "4,3", "4,1"],
+              ["Số dân (triệu người)", "167,0", "372,0", "495,0", "447,0"]
+            ],
+            source: "Nguồn: Cơ quan thống kê châu Âu (Eurostat), 2022.",
+            note: "EU mở rộng không ngừng từ 6 thành viên sáng lập lên 27 thành viên (năm 2020 Vương quốc Anh rời EU nên diện tích và dân số giảm nhẹ vào năm 2021)."
+          },
+          {
+            type: "table",
+            badge: "Bảng 9.2 • Trang 41",
+            title: "Một số chỉ số kinh tế của các trung tâm kinh tế lớn trên thế giới năm 2021",
+            headers: ["Chỉ số", "EU", "Hoa Kỳ", "Trung Quốc", "Nhật Bản"],
+            rows: [
+              ["GDP theo giá hiện hành (tỉ USD)", "17.177,4", "23.315,1", "17.734,1", "4.940,9"],
+              ["Tỉ trọng GDP trong GDP toàn thế giới (%)", "17,8", "24,2", "18,4", "5,1"],
+              ["Trị giá xuất khẩu hàng hóa & dịch vụ (tỉ USD)", "8.481,6", "2.539,6", "3.553,5", "910,5"],
+              ["Tỉ trọng xuất khẩu trong toàn thế giới (%)", "30,4", "9,1", "12,7", "3,3"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "EU đứng đầu thế giới về xuất khẩu (chiếm tới 30,4% tổng xuất khẩu toàn cầu) và đứng thứ 3 về quy mô GDP."
+          },
+          {
+            type: "table",
+            badge: "Bảng 10 • Trang 44",
+            title: "Quy mô và tỉ lệ đóng góp của giá trị sản xuất công nghiệp CHLB Đức giai đoạn 2000 – 2021",
+            headers: ["Chỉ tiêu", "2000", "2005", "2010", "2015", "2021"],
+            rows: [
+              ["Giá trị sản xuất công nghiệp (tỉ USD)", "539,1", "744,0", "921,3", "911,8", "1.132,3"],
+              ["Tỉ lệ đóng góp vào GDP của Đức (%)", "27,6", "26,1", "27,0", "27,2", "26,6"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "CHLB Đức là đầu tàu công nghiệp của EU với giá trị sản xuất công nghiệp vượt mốc 1.132 tỉ USD năm 2021."
+          }
+        ]
+      },
+      {
+        id: "dong-nam-a",
+        name: "4. Khu vực Đông Nam Á (Bài 11 - 14)",
+        desc: "Dân cư, tăng trưởng kinh tế năng động, chuyển dịch cơ cấu và du lịch Đông Nam Á.",
+        items: [
+          {
+            type: "table",
+            badge: "Bảng 11.1 • Trang 50",
+            title: "Quy mô, cơ cấu và tỉ lệ tăng tự nhiên của dân số Đông Nam Á giai đoạn 2000 – 2020",
+            headers: ["Chỉ tiêu", "2000", "2005", "2010", "2015", "2020"],
+            rows: [
+              ["Số dân (triệu người)", "525,0", "560,8", "596,8", "633,5", "668,4"],
+              ["Tỉ lệ tăng dân số tự nhiên (%)", "1,5", "1,3", "1,2", "1,1", "1,0"],
+              ["Dưới 15 tuổi (%)", "31,8", "29,2", "27,2", "26,0", "25,0"],
+              ["Từ 15 đến 64 tuổi (%)", "63,3", "65,6", "67,4", "68,1", "67,9"],
+              ["Từ 65 tuổi trở lên (%)", "4,9", "5,2", "5,4", "5,9", "7,1"]
+            ],
+            source: "Nguồn: Liên hợp quốc (UN), 2022.",
+            note: "Đông Nam Á có quy mô dân số đông, cơ cấu dân số trẻ nhưng đang già hóa dần; nhóm tuổi lao động chiếm tỉ trọng rất cao (~68%)."
+          },
+          {
+            type: "table",
+            badge: "Bảng 12.1 • Trang 54",
+            title: "Quy mô GDP và tốc độ tăng GDP của Đông Nam Á và thế giới giai đoạn 2000 – 2020",
+            headers: ["Chỉ tiêu", "2000", "2005", "2010", "2015", "2020"],
+            rows: [
+              ["GDP Đông Nam Á (tỉ USD)", "618,2", "943,4", "1.999,6", "2.523,6", "3.083,3"],
+              ["GDP Thế giới (tỉ USD)", "33.830,5", "47.784,2", "66.605,7", "75.187,8", "84.906,8"],
+              ["Tốc độ tăng GDP Đông Nam Á (%)", "6,1", "5,8", "7,5", "4,8", "-3,3"],
+              ["Tốc độ tăng GDP Thế giới (%)", "4,5", "4,0", "4,5", "3,1", "-3,1"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Quy mô GDP Đông Nam Á tăng gần 5 lần sau 20 năm; tốc độ tăng trưởng luôn cao hơn mức trung bình của thế giới (trừ năm 2020 do đại dịch COVID-19)."
+          },
+          {
+            type: "chart",
+            chartKind: "bar",
+            badge: "Hình 12.1 • Trang 55",
+            title: "Cơ cấu GDP của In-đô-nê-xi-a và Việt Nam năm 2005 và 2020 (Đơn vị: %)",
+            labels: ["In-đô-nê-xi-a (2005)", "In-đô-nê-xi-a (2020)", "Việt Nam (2005)", "Việt Nam (2020)"],
+            datasets: [
+              { label: "Nông - Lâm - Thủy sản (%)", data: [13.1, 13.7, 19.3, 12.7] },
+              { label: "Công nghiệp - Xây dựng (%)", data: [46.5, 38.3, 38.1, 36.7] },
+              { label: "Dịch vụ & thuế (%)", data: [40.4, 48.0, 42.6, 50.6] }
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Cơ cấu kinh tế chuyển dịch theo hướng công nghiệp hóa, hiện đại hóa: tỉ trọng ngành dịch vụ tăng lên chiếm vị trí dẫn đầu ở cả hai quốc gia."
+          },
+          {
+            type: "table",
+            badge: "Bảng 14 • Trang 67",
+            title: "Số lượt khách du lịch quốc tế đến và doanh thu du lịch ở Đông Nam Á giai đoạn 2005 – 2019",
+            headers: ["Chỉ tiêu", "2005", "2010", "2015", "2019"],
+            rows: [
+              ["Số lượt khách quốc tế (triệu lượt)", "49,3", "70,4", "104,2", "138,5"],
+              ["Doanh thu du lịch (tỉ USD)", "33,8", "68,5", "108,3", "147,6"]
+            ],
+            source: "Nguồn: Tổ chức Du lịch Thế giới (UNWTO), 2022.",
+            note: "Du lịch Đông Nam Á phát triển vượt bậc: lượng khách tăng 2,8 lần và doanh thu tăng gần 4,4 lần trong giai đoạn 2005 – 2019."
+          }
+        ]
+      },
+      {
+        id: "tay-nam-a",
+        name: "5. Khu vực Tây Nam Á (Bài 15 - 17)",
+        desc: "Tài nguyên dầu mỏ, dân cư và biến động kinh tế khu vực Tây Nam Á.",
+        items: [
+          {
+            type: "table",
+            badge: "Bảng 15.2 • Trang 72",
+            title: "Số dân và cơ cấu dân số theo nhóm tuổi ở khu vực Tây Nam Á giai đoạn 2000 – 2020",
+            headers: ["Chỉ tiêu", "2000", "2010", "2020"],
+            rows: [
+              ["Số dân (triệu người)", "257,3", "329,7", "402,6"],
+              ["Dưới 15 tuổi (%)", "36,3", "31,2", "29,2"],
+              ["Từ 15 đến 64 tuổi (%)", "59,4", "64,4", "65,7"],
+              ["Từ 65 tuổi trở lên (%)", "4,3", "4,4", "5,1"]
+            ],
+            source: "Nguồn: Liên hợp quốc (UN), 2022.",
+            note: "Tây Nam Á có dân số tăng nhanh (một phần do thu hút lao động nhập cư), cơ cấu dân số trẻ với nhóm lao động chiếm tỉ trọng lớn."
+          },
+          {
+            type: "table",
+            badge: "Bảng 16.1 • Trang 75",
+            title: "Quy mô GDP và tốc độ tăng trưởng GDP của khu vực Tây Nam Á giai đoạn 2000 – 2020",
+            headers: ["Chỉ tiêu", "2000", "2005", "2010", "2015", "2020"],
+            rows: [
+              ["Quy mô GDP (tỉ USD)", "1.028,6", "1.787,3", "2.910,3", "3.285,3", "3.063,1"],
+              ["Tốc độ tăng GDP (%)", "6,3", "6,3", "5,4", "3,6", "-3,5"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Kinh tế phụ thuộc nhiều vào khai thác và xuất khẩu dầu mỏ nên tốc độ tăng trưởng biến động mạnh theo giá dầu và tình hình bất ổn chính trị."
+          },
+          {
+            type: "table",
+            badge: "Bảng 17 • Trang 79",
+            title: "Trữ lượng và tình hình sản xuất dầu mỏ, khí tự nhiên của khu vực Tây Nam Á năm 2020",
+            headers: ["Chỉ tiêu", "Dầu mỏ", "Khí tự nhiên"],
+            rows: [
+              ["Trữ lượng (tỉ tấn / nghìn tỉ m³)", "113,2 tỉ tấn", "75,8 nghìn tỉ m³"],
+              ["Tỉ trọng trữ lượng so với thế giới (%)", "48,3", "40,3"],
+              ["Sản lượng khai thác (triệu tấn / tỉ m³)", "1.298,0 triệu tấn", "687,5 tỉ m³"],
+              ["Sản lượng tiêu thụ (triệu tấn / tỉ m³)", "377,5 triệu tấn", "556,4 tỉ m³"]
+            ],
+            source: "Nguồn: Tập đoàn Dầu khí Anh (BP), 2021.",
+            note: "Tây Nam Á chiếm gần một nửa trữ lượng dầu mỏ toàn cầu; sản lượng khai thác dầu mỏ cao gấp 3,4 lần nhu cầu tiêu thụ nội vùng nên xuất khẩu cực lớn."
+          }
+        ]
+      },
+      {
+        id: "cac-quoc-gia",
+        name: "6. Hoa Kỳ • LB Nga • Nhật Bản (Bài 18 - 25)",
+        desc: "Các nền kinh tế lớn và tiêu biểu trên thế giới.",
+        items: [
+          {
+            type: "chart",
+            chartKind: "bar",
+            badge: "Hình 19.1 • Trang 87",
+            title: "GDP của các nền kinh tế hàng đầu thế giới năm 2020 (Đơn vị: tỉ USD)",
+            labels: ["Hoa Kỳ", "Trung Quốc", "Nhật Bản", "CHLB Đức", "Anh", "Ấn Độ"],
+            datasets: [
+              { label: "Quy mô GDP năm 2020 (tỉ USD)", data: [21060.5, 14687.7, 5040.1, 3889.7, 2704.6, 2667.7] }
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Hoa Kỳ giữ vững vị trí nền kinh tế số 1 thế giới với quy mô GDP vượt xa các cường quốc đứng sau."
+          },
+          {
+            type: "table",
+            badge: "Bảng 19.2 • Trang 88",
+            title: "Cơ cấu GDP của Hoa Kỳ giai đoạn 2000 – 2020 (Đơn vị: %)",
+            headers: ["Ngành kinh tế", "2000", "2010", "2020"],
+            rows: [
+              ["Nông nghiệp, lâm nghiệp, thủy sản", "1,2", "1,1", "1,1"],
+              ["Công nghiệp và xây dựng", "22,5", "19,4", "18,4"],
+              ["Dịch vụ", "76,3", "79,5", "80,5"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Hoa Kỳ có nền kinh tế tri thức phát triển bậc nhất với ngành dịch vụ chiếm hơn 80% GDP."
+          },
+          {
+            type: "chart",
+            chartKind: "pyramid",
+            badge: "Hình 20.5 • Trang 98",
+            title: "Tháp dân số Liên bang Nga năm 2020 (Đơn vị: %)",
+            labels: ["0-14 tuổi", "15-29 tuổi", "30-44 tuổi", "45-59 tuổi", "60-74 tuổi", "≥ 75 tuổi"],
+            male: [-8.9, -7.8, -12.1, -9.4, -6.2, -1.7],
+            female: [8.4, 7.5, 12.2, 10.6, 9.7, 5.5],
+            source: "Nguồn: Liên hợp quốc (UN), 2022.",
+            note: "Tháp dân số Liên bang Nga có đáy thu hẹp, phần thân phình rộng và đỉnh mở rộng rõ rệt (đặc biệt ở nữ giới cao tuổi) phản ánh cơ cấu dân số già và mất cân bằng giới tính ở nhóm tuổi cao."
+          },
+          {
+            type: "chart",
+            chartKind: "bar",
+            badge: "Hình 21.2 • Trang 103",
+            title: "Sản lượng thủy sản của Liên bang Nga giai đoạn 2000 – 2020 (Đơn vị: nghìn tấn)",
+            labels: ["2000", "2005", "2010", "2015", "2020"],
+            datasets: [
+              { label: "Sản lượng khai thác", data: [4027.4, 3251.5, 4075.8, 4492.5, 5081.0] },
+              { label: "Sản lượng nuôi trồng", data: [77.1, 118.0, 121.0, 154.6, 291.3] }
+            ],
+            source: "Nguồn: Tổ chức Lương thực và Nông nghiệp Liên hợp quốc (FAO), 2022.",
+            note: "Sản lượng thủy sản khai thác chiếm tỉ trọng áp đảo (trên 94% tổng sản lượng) và tăng trưởng ổn định từ năm 2005."
+          },
+          {
+            type: "table",
+            badge: "Bảng 23.1 • Trang 112",
+            title: "Số dân và cơ cấu dân số theo tuổi ở Nhật Bản giai đoạn 2000 – 2020",
+            headers: ["Chỉ tiêu", "2000", "2010", "2020"],
+            rows: [
+              ["Số dân (triệu người)", "126,8", "128,1", "125,8"],
+              ["Dưới 15 tuổi (%)", "14,6", "13,2", "12,4"],
+              ["Từ 15 đến 64 tuổi (%)", "68,2", "63,8", "59,2"],
+              ["Từ 65 tuổi trở lên (%)", "17,2", "23,0", "28,4"]
+            ],
+            source: "Nguồn: Ngân hàng Thế giới (WB), 2022.",
+            note: "Nhật Bản có quy mô dân số đang giảm dần và tốc độ già hóa dân số nhanh nhất thế giới (người từ 65 tuổi trở lên chiếm gần 30% dân số)."
+          }
+        ]
+      }
+    ];
+
+    // RENDER GIAO DIỆN & BIỂU ĐỒ
+    const navList = document.getElementById("navList");
+    const contentArea = document.getElementById("contentArea");
+    const topicTitle = document.getElementById("topicTitle");
+    const topicDesc = document.getElementById("topicDesc");
+    const searchInput = document.getElementById("searchInput");
+
+    let currentTopicId = geoData[0].id;
+    let activeCharts = [];
+
+    function renderNav() {
+      navList.innerHTML = "";
+      geoData.forEach(topic => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.className = "nav-btn" + (topic.id === currentTopicId ? " active" : "");
+        btn.textContent = topic.name;
+        btn.onclick = () => {
+          currentTopicId = topic.id;
+          searchInput.value = "";
+          renderNav();
+          renderTopic(topic);
+        };
+        li.appendChild(btn);
+        navList.appendChild(li);
+      });
+    }
+
+    function destroyCharts() {
+      activeCharts.forEach(c => c.destroy());
+      activeCharts = [];
+    }
+
+    function renderItems(items) {
+      destroyCharts();
+      contentArea.innerHTML = "";
+
+      if (items.length === 0) {
+        contentArea.innerHTML = `<div class="item-card"><p style="color:var(--text-muted)">Không tìm thấy bảng số liệu hoặc biểu đồ phù hợp.</p></div>`;
+        return;
+      }
+
+      items.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        let bodyHtml = "";
+        const canvasId = `chart_${index}_${Date.now()}`;
+
+        if (item.type === "table") {
+          const ths = item.headers.map(h => `<th>${h}</th>`).join("");
+          const trs = item.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("");
+          bodyHtml = `
+            <div class="table-wrapper">
+              <table>
+                <thead><tr>${ths}</tr></thead>
+                <tbody>${trs}</tbody>
+              </table>
+            </div>
+          `;
+        } else if (item.type === "chart") {
+          bodyHtml = `<div class="chart-container"><canvas id="${canvasId}"></canvas></div>`;
+        }
+
+        card.innerHTML = `
+          <div class="item-header">
+            <h2 class="item-title">${item.title}</h2>
+            <span class="badge">${item.badge}</span>
+          </div>
+          ${bodyHtml}
+          <div class="source-note">${item.source}</div>
+          ${item.note ? `<div class="analysis-box"><strong>Nhận xét trọng tâm:</strong> ${item.note}</div>` : ""}
+        `;
+
+        contentArea.appendChild(card);
+
+        if (item.type === "chart") {
+          createChart(canvasId, item);
+        }
+      });
+    }
+
+    function createChart(canvasId, item) {
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      const palette = ["#38bdf8", "#fbbf24", "#34d399", "#f87171", "#a78bfa"];
+
+      let config = {};
+
+      if (item.chartKind === "combo") {
+        config = {
+          data: {
+            labels: item.labels,
+            datasets: [
+              {
+                type: "bar",
+                label: item.datasets[0].label,
+                data: item.datasets[0].data,
+                backgroundColor: "rgba(56, 189, 248, 0.75)",
+                borderRadius: 4,
+                yAxisID: "y"
+              },
+              {
+                type: "line",
+                label: item.datasets[1].label,
+                data: item.datasets[1].data,
+                borderColor: "#fbbf24",
+                backgroundColor: "#fbbf24",
+                borderWidth: 3,
+                tension: 0.25,
+                yAxisID: "y1"
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: "#cbd5e1" }, grid: { color: "#1e293b" } },
+              y: {
+                type: "linear",
+                position: "left",
+                title: { display: true, text: "Triệu người", color: "#38bdf8" },
+                ticks: { color: "#cbd5e1" },
+                grid: { color: "#1e293b" }
+              },
+              y1: {
+                type: "linear",
+                position: "right",
+                title: { display: true, text: "Tỉ lệ (%)", color: "#fbbf24" },
+                ticks: { color: "#fbbf24" },
+                grid: { drawOnChartArea: false }
+              }
+            },
+            plugins: { legend: { labels: { color: "#f1f5f9" } } }
+          }
+        };
+      } else if (item.chartKind === "stackedArea") {
+        config = {
+          type: "line",
+          data: {
+            labels: item.labels,
+            datasets: item.datasets.map((ds, i) => ({
+              label: ds.label,
+              data: ds.data,
+              fill: true,
+              backgroundColor: i === 0 ? "rgba(52, 211, 153, 0.65)" : i === 1 ? "rgba(251, 191, 36, 0.65)" : "rgba(56, 189, 248, 0.65)",
+              borderColor: palette[i],
+              tension: 0.2
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: "#cbd5e1" }, grid: { color: "#1e293b" } },
+              y: {
+                stacked: true,
+                max: 100,
+                ticks: { color: "#cbd5e1", callback: v => v + "%" },
+                grid: { color: "#1e293b" }
+              }
+            },
+            plugins: { legend: { labels: { color: "#f1f5f9" } } }
+          }
+        };
+      } else if (item.chartKind === "pyramid") {
+        config = {
+          type: "bar",
+          data: {
+            labels: item.labels,
+            datasets: [
+              { label: "Nam (%)", data: item.male, backgroundColor: "rgba(56, 189, 248, 0.8)" },
+              { label: "Nữ (%)", data: item.female, backgroundColor: "rgba(244, 114, 182, 0.8)" }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                stacked: true,
+                ticks: { color: "#cbd5e1", callback: v => Math.abs(v) + "%" },
+                grid: { color: "#1e293b" }
+              },
+              y: {
+                stacked: true,
+                reverse: true,
+                ticks: { color: "#cbd5e1" },
+                grid: { color: "#1e293b" }
+              }
+            },
+            plugins: {
+              legend: { labels: { color: "#f1f5f9" } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${Math.abs(ctx.raw)}%`
+                }
+              }
+            }
+          }
+        };
+      } else {
+        config = {
+          type: "bar",
+          data: {
+            labels: item.labels,
+            datasets: item.datasets.map((ds, i) => ({
+              label: ds.label,
+              data: ds.data,
+              backgroundColor: palette[i % palette.length],
+              borderRadius: 4
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: "#cbd5e1" }, grid: { color: "#1e293b" } },
+              y: { ticks: { color: "#cbd5e1" }, grid: { color: "#1e293b" } }
+            },
+            plugins: { legend: { labels: { color: "#f1f5f9" } } }
+          }
+        };
+      }
+
+      activeCharts.push(new Chart(ctx, config));
+    }
+
+    function renderTopic(topic) {
+      topicTitle.textContent = topic.name;
+      topicDesc.textContent = topic.desc;
+      renderItems(topic.items);
+    }
+
+    // Tìm kiếm nhanh toàn bộ dữ liệu
+    searchInput.addEventListener("input", e => {
+      const keyword = e.target.value.trim().toLowerCase();
+      if (!keyword) {
+        const current = geoData.find(t => t.id === currentTopicId) || geoData[0];
+        renderTopic(current);
+        return;
+      }
+
+      const matched = [];
+      geoData.forEach(topic => {
+        topic.items.forEach(item => {
+          const textBlob = JSON.stringify(item).toLowerCase();
+          if (textBlob.includes(keyword)) {
+            matched.push(item);
+          }
+        });
+      });
+
+      topicTitle.textContent = `Kết quả tìm kiếm: "${e.target.value}"`;
+      topicDesc.textContent = `Tìm thấy ${matched.length} bảng số liệu / biểu đồ phù hợp.`;
+      renderItems(matched);
+    });
+
+    // Khởi chạy
+    renderNav();
+    renderTopic(geoData[0]);
+  </script>
+</body>
+</html>
