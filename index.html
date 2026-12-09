@@ -4586,34 +4586,37 @@ const SPIKE_CALC_QUESTIONS = [
   }
 ];
 
-// 1. Nạp gói SPIKE CALCULATION vào cả Đấu trường Rank RR & Phần 1 Ôn tập kiến thức
+// 1. Nạp gói SPIKE CALCULATION vào cả QUIZ_TOPICS & RAW_QUESTION_SEEDS (dùng chung cho Ôn tập & Rank RR)
 function initSpikeCalculationBanks() {
-  if (typeof rankedExamBank !== "undefined" && Array.isArray(rankedExamBank)) {
-    if (!rankedExamBank.some(item => item.type === "short")) {
-      SPIKE_CALC_QUESTIONS.forEach(sq => {
-        rankedExamBank.push({
-          ...sq,
-          options: ["[SPIKE CODE INPUT]"],
-          answer: 0,
-          correct: 0
-        });
+  if (typeof QUIZ_TOPICS !== "undefined" && Array.isArray(QUIZ_TOPICS)) {
+    if (!QUIZ_TOPICS.some(t => t.id === "topic6")) {
+      QUIZ_TOPICS.push({
+        id: "topic6",
+        code: "DẠNG 6",
+        title: "SPIKE CALCULATION // Giải Mã Số Liệu (Trả Lời Ngắn)"
       });
     }
   }
 
-  if (typeof reviewSets !== "undefined" && Array.isArray(reviewSets)) {
-    if (!reviewSets.some(s => s.id === "spike-calculation-set")) {
-      reviewSets.push({
-        id: "spike-calculation-set",
-        title: "SPIKE CALCULATION // Giải Mã Số Liệu (Trả Lời Ngắn)",
-        subtitle: "Nhập mã 4 ký tự số chuẩn phiếu tô THPT • Tính toán Địa lí 11",
-        questions: SPIKE_CALC_QUESTIONS.map(sq => ({
-          ...sq,
-          options: ["[SPIKE CODE INPUT]"],
-          answer: 0,
-          correct: 0
-        }))
-      });
+  if (typeof RAW_QUESTION_SEEDS !== "undefined" && typeof RAW_QUESTION_SEEDS === "object") {
+    const formattedSpikeQuestions = SPIKE_CALC_QUESTIONS.map(sq => ({
+      q: sq.q,
+      options: ["[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]"],
+      ans: 0,
+      answer: 0,
+      correct: 0,
+      explain: sq.explain,
+      type: "short",
+      shortAnswer: sq.shortAnswer,
+      unit: sq.unit
+    }));
+
+    // Tạo chuyên đề riêng topic6 trong Phần 1: Ôn tập kiến thức
+    RAW_QUESTION_SEEDS.topic6 = formattedSpikeQuestions;
+
+    // Rải thêm vào topic1 để khi bốc ngẫu nhiên ở Đấu trường Rank RR cũng gặp câu Trả lời ngắn
+    if (Array.isArray(RAW_QUESTION_SEEDS.topic1) && !RAW_QUESTION_SEEDS.topic1.some(item => item.type === "short")) {
+      RAW_QUESTION_SEEDS.topic1.push(...formattedSpikeQuestions);
     }
   }
 }
