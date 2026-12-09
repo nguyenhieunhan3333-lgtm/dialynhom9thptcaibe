@@ -4335,46 +4335,71 @@ localStorage.setItem = function(key, value) {
 };
 
 async function pushAccountsToFirebase() {
-  try {
-    const rawDB = localStorage.getItem(ACCOUNTS_DB_KEY);
-    const localAccounts = rawDB ? JSON.parse(rawDB) : {};
-    if (Object.keys(localAccounts).length === 0) return;
+    try {
+        const rawDB = localStorage.getItem(ACCOUNTS_DB_KEY);
+        const localAccounts = rawDB ? JSON.parse(rawDB) : {};
 
-    const res = await fetch(FIREBASE_DB_URL);
-    const cloudAccounts = (await res.json()) || {};
-    const merged = { ...cloudAccounts, ...localAccounts };
+        if (typeof userData !== "undefined" && userData && userData.username) {
+            const uKey = userData.username;
+            localAccounts[uKey] = {
+                ...(localAccounts[uKey] || {}),
+                username: userData.username,
+                role: userData.role || "student",
+                rr: Number(userData.rr || 0),
+                peakRR: Number(userData.peakRR || userData.rr || 0),
+                totalAnswered: Number(userData.totalAnswered || 0)
+            };
+            _origSetItem(ACCOUNTS_DB_KEY, JSON.stringify(localAccounts));
+        }
 
-    await fetch(FIREBASE_DB_URL, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(merged)
-    });
-    renderGlobalLeaderboard(merged);
-  } catch (err) {
-    console.error("Lỗi đẩy dữ liệu Firebase:", err);
-  }
+        const baseUrl = FIREBASE_DB_URL.replace(/\.json$/, "");
+        for (const [k, acc] of Object.entries(localAccounts)) {
+            if (!acc || !acc.username || k === "error") continue;
+            await fetch(`${baseUrl}/${encodeURIComponent(k)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(acc)
+            });
+        }
+
+        const res = await fetch(FIREBASE_DB_URL);
+        const cloudAccounts = await res.json();
+        if (cloudAccounts && !cloudAccounts.error) {
+            renderGlobalLeaderboard(cloudAccounts);
+        }
+    } catch (err) {
+        console.error("Lỗi đẩy dữ liệu Firebase:", err);
+    }
 }
 
-// 2. Kéo toàn bộ tài khoản từ Firebase về cho Admin & BXH
 async function syncFromFirebase(manual = false) {
-  try {
-    const res = await fetch(FIREBASE_DB_URL);
-    const cloudAccounts = await res.json();
-            if (cloudAccounts && typeof cloudAccounts === "object" && !cloudAccounts.error) {
-            const rawLocal = localStorage.getItem(ACCOUNTS_DB_KEY);
-            const localAccounts = rawLocal ? JSON.parse(rawLocal) : {};
-            const merged = { ...localAccounts, ...cloudAccounts };
+    try {
+        const res = await fetch(FIREBASE_DB_URL);
+        const cloudAccounts = await res.json();
+        const rawLocal = localStorage.getItem(ACCOUNTS_DB_KEY);
+        const localAccounts = rawLocal ? JSON.parse(rawLocal) : {};
 
+        if (!cloudAccounts) {
+            renderGlobalLeaderboard(localAccounts);
+            if (Object.keys(localAccounts).length > 0) pushAccountsToFirebase();
+            if (manual) alert("Đã khởi tạo dữ liệu lên hệ thống!");
+            return;
+        }
+
+        if (typeof cloudAccounts === "object" && !cloudAccounts.error) {
+            const merged = { ...localAccounts, ...cloudAccounts };
             _origSetItem(ACCOUNTS_DB_KEY, JSON.stringify(merged));
             renderGlobalLeaderboard(merged);
 
             if (typeof renderAdminAccountsTable === "function") renderAdminAccountsTable();
             if (typeof renderAdminPanel === "function") renderAdminPanel();
         }
-    if (manual) alert("Đã cập nhật dữ liệu mới nhất từ hệ thống!");
-  } catch (err) {
-    console.error("Lỗi tải dữ liệu Firebase:", err);
-  }
+        if (manual) alert("Đã cập nhật dữ liệu mới nhất từ hệ thống!");
+    } catch (err) {
+        console.error("Lỗi tải dữ liệu Firebase:", err);
+        const rawLocal = localStorage.getItem(ACCOUNTS_DB_KEY);
+        renderGlobalLeaderboard(rawLocal ? JSON.parse(rawLocal) : {});
+    }
 }
 
 // 3. Hiển thị Bảng Xếp Hạng Rank RR dùng đúng RANK_TIERS của web
