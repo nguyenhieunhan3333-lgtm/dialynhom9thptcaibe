@@ -4527,66 +4527,53 @@ function renderGlobalLeaderboard(accountsObj) {
 
 // Tự động đồng bộ khi vừa mở web và định kỳ mỗi 15 giây
 // =========================================================================
-// SPIKE CALCULATION // GIẢI MÃ SỐ LIỆU (TÍCH HỢP ÔN TẬP & ĐẤU TRƯỜNG RANK RR)
+// SPIKE CALCULATION // GIẢI MÃ SỐ LIỆU (SẠCH LỖI CÚ PHÁP)
 // =========================================================================
 const SPIKE_CALC_QUESTIONS = [
   {
     type: "short",
-    topic: "Kinh tế - Xã hội thế giới",
-    q: "[SPIKE CALCULATION] Năm 2020, GDP của Hoa Kỳ đạt 20.893,7 tỉ USD, GDP toàn thế giới đạt 84.705,4 tỉ USD. Tính tỉ trọng GDP của Hoa Kỳ trong tổng GDP toàn thế giới (làm tròn kết quả đến một chữ số thập phân của %).",
-    question: "[SPIKE CALCULATION] Năm 2020, GDP của Hoa Kỳ đạt 20.893,7 tỉ USD, GDP toàn thế giới đạt 84.705,4 tỉ USD. Tính tỉ trọng GDP của Hoa Kỳ trong tổng GDP toàn thế giới (làm tròn kết quả đến một chữ số thập phân của %).",
+    q: "[SPIKE CALCULATION] Năm 2020, GDP của Hoa Kỳ đạt 20.893,7 tỉ USD, GDP toàn thế giới đạt 84.705,4 tỉ USD. Tính tỉ trọng GDP của Hoa Kỳ trong tổng GDP toàn thế giới (làm tròn đến 1 chữ số thập phân của %).",
     shortAnswer: 24.7,
     unit: "%",
-    explain: "Tỉ trọng = (20.893,7 / 84.705,4) × 100% ≈ 24,666% → Làm tròn đến 1 chữ số thập phân là 24,7."
+    explain: "Tỉ trọng = (20.893,7 / 84.705,4) × 100% ≈ 24,666% → Làm tròn là 24,7."
   },
   {
     type: "short",
-    topic: "Kinh tế - Xã hội thế giới",
-    q: "[SPIKE CALCULATION] Trị giá xuất khẩu của một quốc gia năm 2021 là 336,1 tỉ USD, trị giá nhập khẩu là 332,9 tỉ USD. Tính cán cân xuất nhập khẩu của quốc gia đó (đơn vị: tỉ USD, làm tròn đến một chữ số thập phân).",
-    question: "[SPIKE CALCULATION] Trị giá xuất khẩu của một quốc gia năm 2021 là 336,1 tỉ USD, trị giá nhập khẩu là 332,9 tỉ USD. Tính cán cân xuất nhập khẩu của quốc gia đó (đơn vị: tỉ USD, làm tròn đến một chữ số thập phân).",
+    q: "[SPIKE CALCULATION] Trị giá xuất khẩu của một quốc gia năm 2021 là 336,1 tỉ USD, trị giá nhập khẩu là 332,9 tỉ USD. Tính cán cân xuất nhập khẩu của quốc gia đó (tỉ USD, làm tròn đến 1 chữ số thập phân).",
     shortAnswer: 3.2,
     unit: "tỉ USD",
     explain: "Cán cân xuất nhập khẩu = Xuất khẩu − Nhập khẩu = 336,1 − 332,9 = 3,2 (tỉ USD)."
   },
   {
     type: "short",
-    topic: "Liên bang Nga",
-    q: "[SPIKE CALCULATION] Năm 2020, số dân của Liên bang Nga là 144,1 triệu người, diện tích tự nhiên là 17,1 triệu km². Tính mật độ dân số của Liên bang Nga năm 2020 (làm tròn kết quả đến hàng đơn vị của người/km²).",
-    question: "[SPIKE CALCULATION] Năm 2020, số dân của Liên bang Nga là 144,1 triệu người, diện tích tự nhiên là 17,1 triệu km². Tính mật độ dân số của Liên bang Nga năm 2020 (làm tròn kết quả đến hàng đơn vị của người/km²).",
+    q: "[SPIKE CALCULATION] Năm 2020, số dân của Liên bang Nga là 144,1 triệu người, diện tích tự nhiên là 17,1 triệu km². Tính mật độ dân số của Liên bang Nga (làm tròn đến hàng đơn vị của người/km²).",
     shortAnswer: 8,
     unit: "người/km²",
-    explain: "Mật độ dân số = 144,1 / 17,1 ≈ 8,43 người/km² → Làm tròn đến hàng đơn vị là 8."
+    explain: "Mật độ dân số = 144,1 / 17,1 ≈ 8,43 người/km² → Làm tròn là 8."
   },
   {
     type: "short",
-    topic: "Nhật Bản",
-    q: "[SPIKE CALCULATION] Năm 2020, tỉ suất sinh thô của Nhật Bản là 7‰, tỉ suất tử thô là 11‰. Tính tỉ suất gia tăng dân số tự nhiên của Nhật Bản năm 2020 (đơn vị: %, làm tròn đến một chữ số thập phân).",
-    question: "[SPIKE CALCULATION] Năm 2020, tỉ suất sinh thô của Nhật Bản là 7‰, tỉ suất tử thô là 11‰. Tính tỉ suất gia tăng dân số tự nhiên của Nhật Bản năm 2020 (đơn vị: %, làm tròn đến một chữ số thập phân).",
+    q: "[SPIKE CALCULATION] Năm 2020, tỉ suất sinh thô của Nhật Bản là 7‰, tỉ suất tử thô là 11‰. Tính tỉ suất gia tăng dân số tự nhiên của Nhật Bản (%, làm tròn đến 1 chữ số thập phân).",
     shortAnswer: -0.4,
     unit: "%",
     explain: "Gia tăng tự nhiên = (Sinh thô − Tử thô) / 10 = (7 − 11) / 10 = -0,4 (%)."
   },
   {
     type: "short",
-    topic: "Trung Quốc",
-    q: "[SPIKE CALCULATION] Năm 2021, sản lượng điện của Trung Quốc đạt 8.534,3 tỉ kWh, số dân là 1.412,6 triệu người. Tính bình quân sản lượng điện theo đầu người của Trung Quốc (làm tròn kết quả đến hàng đơn vị của kWh/người).",
-    question: "[SPIKE CALCULATION] Năm 2021, sản lượng điện của Trung Quốc đạt 8.534,3 tỉ kWh, số dân là 1.412,6 triệu người. Tính bình quân sản lượng điện theo đầu người của Trung Quốc (làm tròn kết quả đến hàng đơn vị của kWh/người).",
+    q: "[SPIKE CALCULATION] Năm 2021, sản lượng điện của Trung Quốc đạt 8.534,3 tỉ kWh, số dân là 1.412,6 triệu người. Tính bình quân điện theo đầu người của Trung Quốc (làm tròn đến hàng đơn vị của kWh/người).",
     shortAnswer: 6042,
     unit: "kWh/người",
-    explain: "Bình quân điện = (8.534,3 × 1000) / 1.412,6 ≈ 6.041,55 → Làm tròn đến hàng đơn vị là 6042."
+    explain: "Bình quân điện = (8.534,3 × 1000) / 1.412,6 ≈ 6.041,55 → Làm tròn là 6042."
   },
   {
     type: "short",
-    topic: "Liên minh châu Âu (EU)",
-    q: "[SPIKE CALCULATION] Năm 2020, tổng trị giá xuất nhập khẩu của EU đạt 4.132,5 tỉ USD, trong đó trị giá xuất khẩu đạt 2.172,8 tỉ USD. Tính trị giá nhập khẩu của EU năm 2020 (làm tròn kết quả đến hàng đơn vị của tỉ USD).",
-    question: "[SPIKE CALCULATION] Năm 2020, tổng trị giá xuất nhập khẩu của EU đạt 4.132,5 tỉ USD, trong đó trị giá xuất khẩu đạt 2.172,8 tỉ USD. Tính trị giá nhập khẩu của EU năm 2020 (làm tròn kết quả đến hàng đơn vị của tỉ USD).",
+    q: "[SPIKE CALCULATION] Năm 2020, tổng trị giá XNK của EU đạt 4.132,5 tỉ USD, trong đó xuất khẩu đạt 2.172,8 tỉ USD. Tính trị giá nhập khẩu của EU (làm tròn đến hàng đơn vị của tỉ USD).",
     shortAnswer: 1960,
     unit: "tỉ USD",
-    explain: "Trị giá nhập khẩu = Tổng XNK − Xuất khẩu = 4.132,5 − 2.172,8 = 1.959,7 → Làm tròn đến hàng đơn vị là 1960."
+    explain: "Trị giá nhập khẩu = Tổng XNK − Xuất khẩu = 4.132,5 − 2.172,8 = 1.959,7 → Làm tròn là 1960."
   }
 ];
 
-// 1. Nạp gói SPIKE CALCULATION vào cả QUIZ_TOPICS & RAW_QUESTION_SEEDS (dùng chung cho Ôn tập & Rank RR)
 function initSpikeCalculationBanks() {
   if (typeof QUIZ_TOPICS !== "undefined" && Array.isArray(QUIZ_TOPICS)) {
     if (!QUIZ_TOPICS.some(t => t.id === "topic6")) {
@@ -4597,9 +4584,8 @@ function initSpikeCalculationBanks() {
       });
     }
   }
-
   if (typeof RAW_QUESTION_SEEDS !== "undefined" && typeof RAW_QUESTION_SEEDS === "object") {
-    const formattedSpikeQuestions = SPIKE_CALC_QUESTIONS.map(sq => ({
+    const formatted = SPIKE_CALC_QUESTIONS.map(sq => ({
       q: sq.q,
       options: ["[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]"],
       ans: 0,
@@ -4610,230 +4596,84 @@ function initSpikeCalculationBanks() {
       shortAnswer: sq.shortAnswer,
       unit: sq.unit
     }));
-
-    // Tạo chuyên đề riêng topic6 trong Phần 1: Ôn tập kiến thức
-    RAW_QUESTION_SEEDS.topic6 = formattedSpikeQuestions;
-
-    // Rải thêm vào topic1 để khi bốc ngẫu nhiên ở Đấu trường Rank RR cũng gặp câu Trả lời ngắn
-    if (Array.isArray(RAW_QUESTION_SEEDS.topic1) && !RAW_QUESTION_SEEDS.topic1.some(item => item.type === "short")) {
-      RAW_QUESTION_SEEDS.topic1.push(...formattedSpikeQuestions);
+    RAW_QUESTION_SEEDS.topic6 = formatted;
+    if (Array.isArray(RAW_QUESTION_SEEDS.topic1) && !RAW_QUESTION_SEEDS.topic1.some(i => i.type === "short")) {
+      RAW_QUESTION_SEEDS.topic1.push(...formatted);
     }
   }
 }
+initSpikeCalculationBanks();
 
-// 2. Render giao diện nhập mã gỡ Spike thay thế 4 nút A-B-C-D
 function renderSpikeCalculationBox(containerEl, questionObj, onResultCallback) {
   if (!containerEl || !questionObj || questionObj.type !== "short") return false;
-
   containerEl.innerHTML = `
-    <div class="bg-[#0F1923] border-2 border-[#FF4655]/50 p-5 space-y-4 relative overflow-hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5 text-xs font-mono">
-        <span class="text-[#FF4655] font-black uppercase tracking-widest flex items-center gap-2">
-          <span class="inline-block w-2 h-2 bg-[#FF4655] animate-ping"></span>
-          SPIKE CALCULATION // NHẬP MÃ SỐ LIỆU
-        </span>
+    <div class="bg-[#0F1923] border-2 border-[#FF4655]/50 p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs font-mono">
+        <span class="text-[#FF4655] font-black uppercase tracking-widest">// SPIKE CALCULATION • NHẬP MÃ SỐ LIỆU</span>
         <span class="text-[#00F5D4] font-bold">${questionObj.unit ? "ĐƠN VỊ: " + questionObj.unit : "TỐI ĐA 4 KÝ TỰ"}</span>
       </div>
-
-      <div class="flex flex-wrap items-center gap-3 pt-1">
-        <input
-          type="text"
-          id="spike-code-input"
-          maxlength="6"
-          inputmode="decimal"
-          placeholder="00,0"
-          class="w-44 bg-[#1F2731] border-2 border-white/30 focus:border-[#00F5D4] text-white font-mono text-2xl font-black tracking-[0.2em] px-4 py-2.5 text-center outline-none transition"
-        />
-        <button
-          type="button"
-          id="spike-defuse-btn"
-          class="bg-[#FF4655] hover:bg-[#ff5c69] text-white font-black uppercase tracking-widest text-sm px-6 py-3.5 transition cursor-pointer">
+      <div class="flex flex-wrap items-center gap-3">
+        <input type="text" id="spike-code-input" maxlength="6" inputmode="decimal" placeholder="00,0"
+          class="w-44 bg-[#1F2731] border-2 border-white/30 focus:border-[#00F5D4] text-white font-mono text-2xl font-black tracking-[0.2em] px-4 py-2.5 text-center outline-none" />
+        <button type="button" id="spike-defuse-btn"
+          class="bg-[#FF4655] hover:bg-[#ff5c69] text-white font-black uppercase tracking-widest text-sm px-6 py-3.5 cursor-pointer">
           DEFUSE // CHỐT MÃ
         </button>
       </div>
-
       <div id="spike-calc-feedback" class="hidden p-4 border-l-4 text-sm"></div>
     </div>
   `;
-
   const input = containerEl.querySelector("#spike-code-input");
   const btn = containerEl.querySelector("#spike-defuse-btn");
   const fb = containerEl.querySelector("#spike-calc-feedback");
-
-  const verifySpikeCode = () => {
+  const verify = () => {
     const raw = input.value.trim();
-    if (!raw) {
-      alert("Đặc vụ chưa nhập mã số liệu!");
-      return;
-    }
+    if (!raw) return alert("Đặc vụ chưa nhập mã số liệu!");
     const val = Number(raw.replace(/,/g, ".").replace(/\s+/g, ""));
-    if (Number.isNaN(val)) {
-      alert("Mã Spike chỉ nhận giá trị số (VD: 24,7 hoặc -0,4 hoặc 6042)!");
-      return;
-    }
-
-    const isCorrect = Math.abs(val - Number(questionObj.shortAnswer)) < 0.001;
+    if (Number.isNaN(val)) return alert("Chỉ nhập giá trị số (VD: 24,7 hoặc -0,4 hoặc 6042)!");
+    const ok = Math.abs(val - Number(questionObj.shortAnswer)) < 0.001;
     input.disabled = true;
     btn.disabled = true;
-    btn.classList.add("opacity-50", "cursor-not-allowed");
-
-    fb.classList.remove("hidden", "border-emerald-400", "bg-emerald-950/60", "border-[#FF4655]", "bg-red-950/60");
-    if (isCorrect) {
-      fb.classList.add("border-emerald-400", "bg-emerald-950/60", "text-emerald-200");
-      fb.innerHTML = `
-        <div class="font-black text-emerald-400 uppercase tracking-widest">✓ SPIKE DEFUSED // CHÍNH XÁC!</div>
-        <p class="mt-1 text-gray-200">${questionObj.explain || ""}</p>
-      `;
+    fb.classList.remove("hidden");
+    if (ok) {
+      fb.className = "p-4 border-l-4 text-sm border-emerald-400 bg-emerald-950/60 text-emerald-200";
+      fb.innerHTML = `<div class="font-black text-emerald-400 uppercase">✓ SPIKE DEFUSED // CHÍNH XÁC!</div><p class="mt-1">${questionObj.explain}</p>`;
     } else {
-      fb.classList.add("border-[#FF4655]", "bg-red-950/60", "text-red-200");
-      fb.innerHTML = `
-        <div class="font-black text-[#FF4655] uppercase tracking-widest">✗ SPIKE DETONATED // MÃ ĐÚNG: ${String(questionObj.shortAnswer).replace(".", ",")}</div>
-        <p class="mt-1 text-gray-200">${questionObj.explain || ""}</p>
-      `;
+      fb.className = "p-4 border-l-4 text-sm border-[#FF4655] bg-red-950/60 text-red-200";
+      fb.innerHTML = `<div class="font-black text-[#FF4655] uppercase">✗ SPIKE DETONATED // MÃ ĐÚNG: ${String(questionObj.shortAnswer).replace(".", ",")}</div><p class="mt-1">${questionObj.explain}</p>`;
     }
-
-    if (typeof onResultCallback === "function") {
-      onResultCallback(isCorrect);
-    }
+    if (typeof onResultCallback === "function") onResultCallback(ok);
   };
-
-  btn.addEventListener("click", verifySpikeCode);
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") verifySpikeCode();
-  });
-  setTimeout(() => input.focus(), 50);
+  btn.addEventListener("click", verify);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") verify(); });
   return true;
 }
-     // =========================================================================
-// TỰ ĐỘNG BẮT SỰ KIỆN RENDER CÂU HỎI ĐỂ HIỆN Ô NHẬP SPIKE CALCULATION
-// =========================================================================
-function findShortQuestionByText(text) {
-  if (!text) return null;
-  const clean = text.replace(/\s+/g, " ").trim();
-  return SPIKE_CALC_QUESTIONS.find(item =>
-    clean.includes("[SPIKE CALCULATION]") &&
-    clean.includes(item.q.replace("[SPIKE CALCULATION]", "").trim().slice(0, 35))
-  ) || null;
-}
 
-function autoUpgradeSpikeQuestionUI() {
-  // Tìm tất cả phần tử hiển thị nội dung câu hỏi đang chứa thẻ [SPIKE CALCULATION]
-  const allElements = document.querySelectorAll("p, h2, h3, h4, div");
-  for (const el of allElements) {
-    if (el.children.length > 2) continue; // Bỏ qua container cha quá lớn
-    const txt = el.textContent || "";
-    if (!txt.includes("[SPIKE CALCULATION]")) continue;
-
-    const matchedQ = findShortQuestionByText(txt);
-    if (!matchedQ) continue;
-
-    // Tìm vùng chứa 4 đáp án A, B, C, D ngay bên dưới câu hỏi này
-    const cardContainer = el.closest("div.space-y-4, div.space-y-6, div.bg-val-dark, section, main") || el.parentElement;
-    if (!cardContainer || cardContainer.dataset.spikeUpgraded === matchedQ.q) continue;
-
-    // Tìm các nút đáp án chứa chữ "[SPIKE CODE INPUT]"
-    const spikeOptionBtn = Array.from(cardContainer.querySelectorAll("button, div")).find(
-      b => b.children.length <= 3 && (b.textContent || "").includes("[SPIKE CODE INPUT]")
-    );
-
-    if (spikeOptionBtn) {
-      const optionsWrapper = spikeOptionBtn.parentElement;
-      if (optionsWrapper) {
-        cardContainer.dataset.spikeUpgraded = matchedQ.q;
-
-        // Thay thế vùng nút A-B-C-D bằng hộp nhập mã SPIKE CALCULATION
-        renderSpikeCalculationBox(optionsWrapper, matchedQ, (isCorrect) => {
-          // Tự động cộng/trừ điểm RR và lưu lên Firebase khi làm đúng/sai
-          if (typeof userData !== "undefined" && userData && userData.username) {
-            if (isCorrect) {
-              userData.rr = Number(userData.rr || 0) + 15;
-              userData.peakRR = Math.max(Number(userData.peakRR || 0), userData.rr);
-            } else {
-              userData.rr = Math.max(0, Number(userData.rr || 0) - 5);
-            }
-            userData.totalAnswered = Number(userData.totalAnswered || 0) + 1;
-            userData.answered = userData.totalAnswered;
-
-            if (typeof STORAGE_KEY !== "undefined") {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
-            }
-            if (typeof updateUI === "function") updateUI();
-            if (typeof pushAccountsToFirebase === "function") pushAccountsToFirebase();
-          }
-        });
-      }
-    }
-  }
-}
-
-// Theo dõi thay đổi DOM liên tục để hễ chuyển sang câu Trả lời ngắn là biến hình ngay
 document.addEventListener("DOMContentLoaded", () => {
   const observer = new MutationObserver(() => {
-    autoUpgradeSpikeQuestionUI();
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
-}); 
-// =========================================================================
-// TỰ ĐỘNG BẮT SỰ KIỆN RENDER CÂU HỎI ĐỂ HIỆN Ô NHẬP SPIKE CALCULATION
-// =========================================================================
-function findShortQuestionByText(text) {
-  if (!text) return null;
-  const clean = text.replace(/\s+/g, " ").trim();
-  return SPIKE_CALC_QUESTIONS.find(item =>
-    clean.includes("[SPIKE CALCULATION]") &&
-    clean.includes(item.q.replace("[SPIKE CALCULATION]", "").trim().slice(0, 35))
-  ) || null;
-}
-
-function autoUpgradeSpikeQuestionUI() {
-  // Tìm tất cả phần tử hiển thị nội dung câu hỏi đang chứa thẻ [SPIKE CALCULATION]
-  const allElements = document.querySelectorAll("p, h2, h3, h4, div");
-  for (const el of allElements) {
-    if (el.children.length > 2) continue; // Bỏ qua container cha quá lớn
-    const txt = el.textContent || "";
-    if (!txt.includes("[SPIKE CALCULATION]")) continue;
-
-    const matchedQ = findShortQuestionByText(txt);
-    if (!matchedQ) continue;
-
-    // Tìm vùng chứa 4 đáp án A, B, C, D ngay bên dưới câu hỏi này
-    const cardContainer = el.closest("div.space-y-4, div.space-y-6, div.bg-val-dark, section, main") || el.parentElement;
-    if (!cardContainer || cardContainer.dataset.spikeUpgraded === matchedQ.q) continue;
-
-    // Tìm các nút đáp án chứa chữ "[SPIKE CODE INPUT]"
-    const spikeOptionBtn = Array.from(cardContainer.querySelectorAll("button, div")).find(
-      b => b.children.length <= 3 && (b.textContent || "").includes("[SPIKE CODE INPUT]")
-    );
-
-    if (spikeOptionBtn) {
-      const optionsWrapper = spikeOptionBtn.parentElement;
-      if (optionsWrapper) {
-        cardContainer.dataset.spikeUpgraded = matchedQ.q;
-
-        // Thay thế vùng nút A-B-C-D bằng hộp nhập mã SPIKE CALCULATION
-        renderSpikeCalculationBox(optionsWrapper, matchedQ, (isCorrect) => {
-          // Tự động cộng/trừ điểm RR và lưu lên Firebase khi làm đúng/sai
+    document.querySelectorAll("p, h2, h3, h4, div").forEach(el => {
+      if (el.children.length > 2 || !(el.textContent || "").includes("[SPIKE CALCULATION]")) return;
+      const matched = SPIKE_CALC_QUESTIONS.find(q => el.textContent.includes(q.q.slice(22, 55)));
+      if (!matched) return;
+      const box = el.closest("div.space-y-4, div.space-y-6, section, main") || el.parentElement;
+      if (!box || box.dataset.spikeDone === matched.q) return;
+      const optBtn = Array.from(box.querySelectorAll("button, div")).find(b => b.children.length <= 3 && (b.textContent || "").includes("[SPIKE CODE INPUT]"));
+      if (optBtn && optBtn.parentElement) {
+        box.dataset.spikeDone = matched.q;
+        renderSpikeCalculationBox(optBtn.parentElement, matched, ok => {
           if (typeof userData !== "undefined" && userData && userData.username) {
-            if (isCorrect) {
-              userData.rr = Number(userData.rr || 0) + 15;
-              userData.peakRR = Math.max(Number(userData.peakRR || 0), userData.rr);
-            } else {
-              userData.rr = Math.max(0, Number(userData.rr || 0) - 5);
-            }
-            userData.totalAnswered = Number(userData.totalAnswered || 0) + 1;
-            userData.answered = userData.totalAnswered;
-
-            if (typeof STORAGE_KEY !== "undefined") {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
-            }
+            userData.rr = ok ? Number(userData.rr || 0) + 15 : Math.max(0, Number(userData.rr || 0) - 5);
+            userData.peakRR = Math.max(Number(userData.peakRR || 0), userData.rr);
+            if (typeof STORAGE_KEY !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
             if (typeof updateUI === "function") updateUI();
             if (typeof pushAccountsToFirebase === "function") pushAccountsToFirebase();
           }
         });
       }
-    }
-  }
-}
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+});
 
 // Theo dõi thay đổi DOM liên tục để hễ chuyển sang câu Trả lời ngắn là biến hình ngay
 document.addEventListener("DOMContentLoaded", () => {
