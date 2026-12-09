@@ -4360,17 +4360,17 @@ async function syncFromFirebase(manual = false) {
   try {
     const res = await fetch(FIREBASE_DB_URL);
     const cloudAccounts = await res.json();
-    if (cloudAccounts && typeof cloudAccounts === "object") {
-      const rawLocal = localStorage.getItem(ACCOUNTS_DB_KEY);
-      const localAccounts = rawLocal ? JSON.parse(rawLocal) : {};
-      const merged = { ...localAccounts, ...cloudAccounts };
+            if (cloudAccounts && typeof cloudAccounts === "object" && !cloudAccounts.error) {
+            const rawLocal = localStorage.getItem(ACCOUNTS_DB_KEY);
+            const localAccounts = rawLocal ? JSON.parse(rawLocal) : {};
+            const merged = { ...localAccounts, ...cloudAccounts };
 
-      _origSetItem(ACCOUNTS_DB_KEY, JSON.stringify(merged));
-      renderGlobalLeaderboard(merged);
+            _origSetItem(ACCOUNTS_DB_KEY, JSON.stringify(merged));
+            renderGlobalLeaderboard(merged);
 
-      if (typeof renderAdminAccounts === "function") renderAdminAccounts();
-      if (typeof renderAdminPanel === "function") renderAdminPanel();
-    }
+            if (typeof renderAdminAccountsTable === "function") renderAdminAccountsTable();
+            if (typeof renderAdminPanel === "function") renderAdminPanel();
+        }
     if (manual) alert("Đã cập nhật dữ liệu mới nhất từ hệ thống!");
   } catch (err) {
     console.error("Lỗi tải dữ liệu Firebase:", err);
