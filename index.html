@@ -4401,7 +4401,171 @@ async function syncFromFirebase(manual = false) {
         renderGlobalLeaderboard(rawLocal ? JSON.parse(rawLocal) : {});
     }
 }
+// =========================================================================
+// ĐỒNG BỘ FIREBASE CHO ADMIN & BẢNG XẾP HẠNG RANK RR (ĐÃ FIX MẤT ĐIỂM)
+// =========================================================================
+const FIREBASE_DB_URL = "https://hnhan-7e095-default-rtdb.firebaseio.com/.json";
+const FIREBASE_BASE_URL = "https://hnhan-7e095-default-rtdb.firebaseio.com";
 
+// Hàm chuẩn hóa key tài khoản (tránh trùng lặp MELONN / melonn trên Firebase)
+function normalizeAccountKey(name) {
+  return String(name || "").trim().toLowerCase().replace(/[.#$\[\]\/]/g, "_");
+}
+
+// Hàm gộp 2 danh sách tài khoản theo quy tắc: LUÔN GIỮ ĐIỂM CAO NHẤT (không bao giờ reset về 0)
+function mergeAccountsKeepBest(localObj = {}, cloudObj = {}) {
+  const result = {};
+  const allEntries = [
+    ...Object.entries(cloudObj || {}),
+    ...Object.entries(localObj || {})
+  ];
+
+  for (const [rawKey, acc] of allEntries) {
+    if (!acc || typeof acc !== "object") continue;
+    const displayName = String(acc.username || rawKey || "").trim();
+    const normKey = normalizeAccountKey(displayName);
+    if (!normKey || normKey === "guest" || normKey === "khách") continue;
+
+    const rrVal = Number(acc.rr ?? acc.points ?? 0);
+    const peakVal = Number(acc.peakRR ?? rrVal);
+    const ansVal = Number(acc.answered ?? acc.totalAnswered ?? 0);
+
+    if (!result[normKey]) {
+      result[normKey] = {
+        ...acc,
+        username: displayName,
+        role: acc.role || "student",
+        rr: rrVal,
+        peakRR: Math.max(rrVal, peakVal),
+        answered: ansVal,
+        totalAnswered: ansVal
+      };
+    } else {
+      const prev = result[normKey];
+      const bestRR = Math.max(Number(prev.rr || 0), rrVal);
+      const bestAns = Math.max(Number(prev.answered || 0), ansVal);
+      result[normKey] = {
+        ...prev,
+        ...acc,
+        username: displayName,
+        rr: bestRR,
+        peakRR: Math.max(Number(prev.peakRR || 0), peakVal, bestRR),
+        answered: bestAns,
+        totalAnswered: bestAns
+      };
+    }
+  }
+  return result;
+}
+
+// 1. Tự động bắt sự kiện lưu localStorage để đẩy điểm lên Firebase ngay lập tức
+const _origSetItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function(key, value) {
+  _origSetItem(key, value);
+  if (key === ACCOUNTS_DB_KEY || key === STORAGE_KEY) {
+    pushAccountsToFirebase();
+  }
+};
+
+// 2A. Đẩy dữ liệu tài khoản & điểm hiện tại lên Firebase mới
+async function pushAccountsToFirebase() {
+  try {
+    const rawDB = localStorage.getItem(ACCOUNTS_DB_KEY);
+    let localAccounts = rawDB ? JSON.parse(rawDB) : {};
+
+    if (typeof userData !== "undefined" && userData && userData.username) {
+      const uKey = normalizeAccountKey(userData.username);
+      const curRR = Number(userData.rr || 0);
+      const curAns = Number(userData.totalAnswered ?? userData.answered ?? 0);
+      const prev = localAccounts[uKey] || localAccounts[userData.username] || {};
+
+      localAccounts[uKey] = {
+        ...prev,
+        username: userData.username,
+        role: userData.role || prev.role || "student",
+        rr: Math.max(curRR, Number(prev.rr || 0)),
+        peakRR: Math.max(Number(userData.peakRR || 0), curRR, Number(prev.peakRR || 0)),
+        answered: Math.max(curAns, Number(prev.answered || 0)),
+        totalAnswered: Math.max(curAns, Number(prev.totalAnswered || 0)),
+        updatedAt: Date.now()
+      };
+      _origSetItem(ACCOUNTS_DB_KEY, JSON.stringify(localAccounts));
+    }
+
+    const cleanAccounts = mergeAccountsKeepBest(localAccounts, {});
+    for (const [k, acc] of Object.entries(cleanAccounts)) {
+      if (!acc || !acc.username) continue;
+      await fetch(`${FIREBASE_BASE_URL}/${encodeURIComponent(k)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(acc),
+        keepalive: true
+      });
+    }
+  } catch (err) {
+    console.error("Lỗi đẩy dữ liệu Firebase:", err);
+  }
+}
+
+// 2B. Đồng bộ 2 chiều từ Firebase về máy (giữ điểm cao nhất + cập nhật lại userData)
+async function syncFromFirebase(manual = false) {
+  try {
+    const res = await fetch(FIREBASE_DB_URL);
+    const cloudAccounts = await res.json();
+    const rawLocal = localStorage.getItem(ACCOUNTS_DB_KEY);
+    const localAccounts = rawLocal ? JSON.parse(rawLocal) : {};
+
+    // Gộp dữ liệu máy & cloud, ưu tiên giữ điểm cao nhất
+    const merged = mergeAccountsKeepBest(
+      localAccounts,
+      (cloudAccounts && typeof cloudAccounts === "object" && !cloudAccounts.error) ? cloudAccounts : {}
+    );
+
+    // Đồng bộ ngược lại vào biến userData đang đăng nhập để không bị reset về 0 RR
+    if (typeof userData !== "undefined" && userData && userData.username) {
+      const myKey = normalizeAccountKey(userData.username);
+      if (merged[myKey]) {
+        userData.rr = Math.max(Number(userData.rr || 0), merged[myKey].rr);
+        userData.peakRR = Math.max(Number(userData.peakRR || 0), merged[myKey].peakRR);
+        const bestAns = Math.max(Number(userData.totalAnswered || 0), merged[myKey].answered);
+        userData.totalAnswered = bestAns;
+        userData.answered = bestAns;
+        merged[myKey].rr = userData.rr;
+        merged[myKey].peakRR = userData.peakRR;
+        merged[myKey].answered = bestAns;
+        merged[myKey].totalAnswered = bestAns;
+
+        if (typeof STORAGE_KEY !== "undefined") {
+          _origSetItem(STORAGE_KEY, JSON.stringify(userData));
+        }
+        if (typeof updateUI === "function") updateUI();
+      }
+    }
+
+    _origSetItem(ACCOUNTS_DB_KEY, JSON.stringify(merged));
+    renderGlobalLeaderboard(merged);
+
+    if (typeof renderAdminAccountsTable === "function") renderAdminAccountsTable();
+    if (typeof renderAdminPanel === "function") renderAdminPanel();
+
+    // Đẩy bản gộp sạch lên lại Firebase nếu có chênh lệch
+    await pushAccountsToFirebase();
+
+    if (manual) alert("Đã đồng bộ dữ liệu Rank RR thành công!");
+  } catch (err) {
+    console.error("Lỗi tải dữ liệu Firebase:", err);
+    const rawLocal = localStorage.getItem(ACCOUNTS_DB_KEY);
+    renderGlobalLeaderboard(rawLocal ? mergeAccountsKeepBest(JSON.parse(rawLocal), {}) : {});
+  }
+}
+
+// Lưu khẩn cấp ngay khi người dùng thoát web / ẩn tab trên điện thoại
+window.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") pushAccountsToFirebase();
+});
+window.addEventListener("pagehide", () => {
+  pushAccountsToFirebase();
+});
 // 3. Hiển thị Bảng Xếp Hạng Rank RR dùng đúng RANK_TIERS của web
 function renderGlobalLeaderboard(accountsObj) {
   const tbody = document.getElementById("global-rr-leaderboard");
