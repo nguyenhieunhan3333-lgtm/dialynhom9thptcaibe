@@ -4606,7 +4606,7 @@ async function syncFromFirebase(manual = false) {
         if (typeof STORAGE_KEY !== "undefined") {
           _origSetItem(STORAGE_KEY, JSON.stringify(userData));
         }
-        if (typeof updateUI === "function") updateUI();
+        if (typeof updateAllUserUI === "function") updateAllUserUI();
       }
 }
 
@@ -5010,14 +5010,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!matched || optEl.dataset.spikeDone === matched.q) return;
     optEl.dataset.spikeDone = matched.q;
     renderSpikeCalculationBox(optEl, matched, (ok) => {
-      if (typeof userData !== "undefined" && userData) {
-        userData.rr = ok ? Number(userData.rr || 0) + 25 : Math.max(0, Number(userData.rr || 0) - 15);
-        userData.peakRR = Math.max(Number(userData.peakRR || 0), userData.rr);
-        if (typeof STORAGE_KEY !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
-        if (typeof updateUI === "function") updateUI();
-        if (typeof pushAccountsToFirebase === "function") pushAccountsToFirebase();
+  if (typeof userData !== "undefined" && userData) {
+    userData.totalAnswered = Number(userData.totalAnswered || 0) + 1;
+    if (ok) userData.totalCorrect = Number(userData.totalCorrect || 0) + 1;
+
+    if (typeof currentQuiz !== "undefined" && currentQuiz && currentQuiz.mode === "ranked") {
+      currentQuiz.rrDelta += ok ? 25 : -15;
+      const rrEl = document.getElementById("quiz-rr-delta");
+      if (rrEl) {
+        rrEl.textContent = `${currentQuiz.rrDelta >= 0 ? "+" : ""}${currentQuiz.rrDelta} RR`;
+        rrEl.className = `font-mono font-bold text-xl ${currentQuiz.rrDelta >= 0 ? "text-emerald-400" : "text-val-red"}`;
       }
-    });
+    }
+    saveUserData();
+  }
+});
   };
 
   const qObserver = new MutationObserver(syncSpikeBox);
