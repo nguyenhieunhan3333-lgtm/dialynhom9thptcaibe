@@ -4646,6 +4646,8 @@ function refreshPracticeGridAndTabs() {
 document.addEventListener("DOMContentLoaded", refreshPracticeGridAndTabs);
 function renderSpikeCalculationBox(containerEl, questionObj, onResultCallback) {
   if (!containerEl || !questionObj || questionObj.type !== "short") return false;
+  const optionsTarget = containerEl.querySelector("#quiz-options-grid, #quiz-options-container, [id*='option'], .grid") || document.getElementById("quiz-options-grid") || document.getElementById("quiz-options-container");
+if (optionsTarget) containerEl = optionsTarget;
   containerEl.innerHTML = `
     <div class="bg-[#0F1923] border-2 border-[#FF4655]/50 p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs font-mono">
