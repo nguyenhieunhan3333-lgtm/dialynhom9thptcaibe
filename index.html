@@ -3390,13 +3390,17 @@ function saveEditedQuestion() {
         }
 
         function adminDeleteSingleAccount(key) {
-            try {
-                const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
-                delete db[key];
-                localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
-                renderAdminAccountsTable();
-            } catch (e) {}
+    try {
+        const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
+        delete db[key];
+        localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
+        if (typeof syncToFirebase === 'function') syncToFirebase(true);
+        if (typeof renderGlobalLeaderboard === 'function') {
+            renderGlobalLeaderboard(window.__LAST_LB_ACCOUNTS__ || getAllAccounts());
         }
+        renderAdminAccountsTable();
+    } catch (e) {}
+}
 function adminSaveUserRR(key) {
     try {
         const inputEl = document.getElementById('rr-input-' + key);
