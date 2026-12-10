@@ -4612,13 +4612,11 @@ async function syncFromFirebase(manual = false) {
 
     _origSetItem(ACCOUNTS_DB_KEY, JSON.stringify(merged));
     renderGlobalLeaderboard(merged);
-
-    if (typeof renderAdminAccountsTable === "function") renderAdminAccountsTable();
-    if (typeof renderAdminPanel === "function") renderAdminPanel();
-
-    // Đẩy bản gộp sạch lên lại Firebase nếu có chênh lệch
-    await pushAccountsToFirebase();
-
+        if (!window.__ADMIN_MUTATING__ && typeof renderAdminAccountsTable === "function") {
+            const activeTag = document.activeElement && document.activeElement.tagName;
+            if (activeTag !== "INPUT") renderAdminAccountsTable();
+        }
+        if (typeof renderAdminPanel === "function") renderAdminPanel();
     if (manual) alert("Đã đồng bộ dữ liệu Rank RR thành công!");
   } catch (err) {
     console.error("Lỗi tải dữ liệu Firebase:", err);
