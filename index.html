@@ -3365,16 +3365,26 @@ function saveEditedQuestion() {
                             </span>
                         </td>
                         <td class="py-3 px-4 text-center font-mono font-bold text-val-red">${acc.rr || 0} RR</td>
-                        <td class="py-3 px-4 text-center font-mono text-xs">${acc.totalAnswered || 0} câu</td>
-                        <td class="py-3 px-4 text-right">
-                        <input type="number" id="rr-input-${k}" value="${acc.rr || 0}" class="w-16 px-1.5 py-1 border border-gray-300 text-xs font-mono text-center text-black bg-white">
-<button type="button" onclick="adminSaveUserRR('${k}')" class="px-2 py-1 bg-amber-500 text-white text-xs font-bold mr-1">Lưu</button>
+                                           <td class="py-3 px-4 text-center">
+                        <input type="number" id="ans-input-${k}" value="${acc.totalAnswered || 0}" min="0" class="w-16 px-1.5 py-1 border border-gray-300 text-xs font-mono text-center text-black bg-white" title="Số câu đã làm">
+                    </td>
+                    <td class="py-3 px-4 text-right">
+                        <div class="flex flex-wrap items-center justify-end gap-1 mb-1">
+                            <button type="button" onclick="adminQuickDeltaRR('${k}', 30)" class="px-1.5 py-0.5 bg-emerald-600 text-white font-mono text-[11px] font-bold">+30</button>
+                            <button type="button" onclick="adminQuickDeltaRR('${k}', -10)" class="px-1.5 py-0.5 bg-rose-600 text-white font-mono text-[11px] font-bold">-10</button>
+                            <button type="button" onclick="adminQuickDeltaRR('${k}', 100)" class="px-1.5 py-0.5 bg-sky-600 text-white font-mono text-[11px] font-bold">+100</button>
+                            <button type="button" onclick="adminSetZeroRR('${k}')" class="px-1.5 py-0.5 bg-gray-600 text-white font-mono text-[11px]">0</button>
+                        </div>
+                        <div class="flex items-center justify-end gap-1">
+                            <input type="number" id="rr-input-${k}" value="${acc.rr || 0}" class="w-20 px-1.5 py-1 border border-gray-300 text-xs font-mono text-center text-black bg-white">
+                            <button type="button" onclick="adminSaveUserRR('${k}')" class="px-2 py-1 bg-amber-500 text-white text-xs font-bold">Lưu</button>
                             ${isRoot
-                                ? '<span class="text-xs font-mono text-gray-400">Tài khoản gốc</span>'
-                                : `<button type="button" onclick="adminDeleteSingleAccount('${k}')" class="px-2.5 py-1 bg-val-red text-white font-mono text-xs cursor-pointer">Xóa</button>`
+                                ? '<span class="text-xs font-mono text-gray-400">Gốc</span>'
+                                : `<button type="button" onclick="adminDeleteSingleAccount('${k}')" class="px-2 py-1 bg-val-red text-white font-mono text-xs cursor-pointer">Xóa</button>`
                             }
-                        </td>
-                    </tr>
+                        </div>
+                    </td>
+                </tr>
                 `;
             }).join('');
         }
@@ -3390,40 +3400,68 @@ function saveEditedQuestion() {
 function adminSaveUserRR(key) {
     try {
         const inputEl = document.getElementById('rr-input-' + key);
+        const ansEl = document.getElementById('ans-input-' + key);
         const newRR = parseInt(inputEl ? inputEl.value : 0, 10);
+        const newAns = ansEl ? parseInt(ansEl.value, 10) : NaN;
         if (isNaN(newRR) || newRR < 0) return;
 
         const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
         if (!db[key]) {
-            db[key] = { username: key, role: key === 'admin' ? 'admin' : 'student', rr: 0, peakRR: 0, totalAnswered: 0 };
+            db[key] = { username: key, role: key === 'admin' ? 'admin' : 'student', rr: 0, peakRR: 0 };
         }
         db[key].rr = newRR;
-        if ((db[key].peakRR || 0) < newRR) db[key].peakRR = newRR;
+        db[key].peakRR = Math.max(db[key].peakRR || 0, newRR);
+        if (!isNaN(newAns) && newAns >= 0) db[key].totalAnswered = newAns;
         localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
 
         if (userData && (userData.username === db[key].username || key === userData.username || (key === 'admin' && userData.role === 'admin'))) {
             userData.rr = newRR;
-            if ((userData.peakRR || 0) < newRR) userData.peakRR = newRR;
+            userData.peakRR = Math.max(userData.peakRR || 0, newRR);
+            if (!isNaN(newAns) && newAns >= 0) userData.totalAnswered = newAns;
             if (typeof saveUserData === 'function') saveUserData();
-            if (typeof syncToFirebase === 'function') syncToFirebase();
             updateAllUserUI();
+        }
+        if (typeof syncToFirebase === 'function') syncToFirebase(true);
+        if (typeof renderGlobalLeaderboard === 'function') {
+            renderGlobalLeaderboard(window.__LAST_LB_ACCOUNTS__ || getAllAccounts());
         }
         renderAdminAccountsTable();
     } catch (e) {}
 }
-        function adminWipeAllAccounts() {
-            openTacticalModal(
-                'XÓA TOÀN BỘ TÀI KHOẢN HỌC SINH',
-                'Hành động này sẽ xóa sạch dữ liệu của tất cả tài khoản học sinh trên thiết bị (giữ lại tài khoản Admin). Bạn chắc chắn muốn thực hiện?',
-                () => {
-                    try {
-                        const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
-                        const keepAdmin = db['admin'] ? { admin: db['admin'] } : {};
-                        localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(keepAdmin));
-                    } catch (e) {}
-                    closeTacticalModal();
-                    renderAdminAccountsTable();
-                }
+
+function adminQuickDeltaRR(key, delta) {
+    const inputEl = document.getElementById('rr-input-' + key);
+    if (!inputEl) return;
+    const cur = parseInt(inputEl.value || '0', 10) || 0;
+    inputEl.value = Math.max(0, cur + delta);
+    adminSaveUserRR(key);
+}
+
+function adminSetZeroRR(key) {
+    const inputEl = document.getElementById('rr-input-' + key);
+    const ansEl = document.getElementById('ans-input-' + key);
+    if (inputEl) inputEl.value = 0;
+    if (ansEl) ansEl.value = 0;
+    adminSaveUserRR(key);
+}
+
+function adminBulkDeltaAllStudents(delta) {
+    try {
+        const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
+        Object.keys(db).forEach(k => {
+            if (k === 'admin' || db[k].role === 'admin') return;
+            const next = Math.max(0, (db[k].rr || 0) + delta);
+            db[k].rr = next;
+            db[k].peakRR = Math.max(db[k].peakRR || 0, next);
+        });
+        localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
+        if (typeof syncToFirebase === 'function') syncToFirebase(true);
+        if (typeof renderGlobalLeaderboard === 'function') {
+            renderGlobalLeaderboard(window.__LAST_LB_ACCOUNTS__ || getAllAccounts());
+        }
+        renderAdminAccountsTable();
+    } catch (e) {}
+}
             );
         }
 
