@@ -3711,7 +3711,17 @@ function adminSaveUserRR(key) {
                 fbHeader.innerHTML = `<span class="text-val-red">${reason}</span> — GIẢI THÍCH CHI TIẾT`;
             }
             document.getElementById('quiz-explanation-text').textContent = qObj.exp;
-
+  if (currentQuiz.mode === 'ranked') {
+    expBox.classList.add('hidden');
+    if (!currentQuiz.rankReviewLogs) currentQuiz.rankReviewLogs = [];
+    currentQuiz.rankReviewLogs.push({
+      q: qObj.q,
+      userAns: selectedIdx === -1 ? 'Hết thời gian' : `${letters[selectedIdx]}. ${qObj.options[selectedIdx]}`,
+      correctAns: `${letters[qObj.correctIdx]}. ${qObj.options[qObj.correctIdx]}`,
+      isCorrect: isCorrect,
+      exp: qObj.exp || 'Không có lời giải chi tiết.'
+    });
+  }
             document.getElementById('quiz-live-correct').textContent = currentQuiz.correctCount;
             document.getElementById('quiz-live-wrong').textContent = currentQuiz.wrongCount;
             document.getElementById('quiz-streak-val').innerHTML = `${currentQuiz.streak} <i data-lucide="flame" class="w-4 h-4 text-val-gold"></i>`;
