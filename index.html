@@ -4575,6 +4575,8 @@ const SPIKE_CALC_QUESTIONS = [
 ];
 
 function initSpikeCalculationBanks() {
+    if (window.__spikeInited) return;
+  window.__spikeInited = true;
   const formatted = SPIKE_CALC_QUESTIONS.map((sq, idx) => ({
     id: "spike_" + (idx + 1),
     topicId: "topic6",
