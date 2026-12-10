@@ -4675,16 +4675,6 @@ document.addEventListener("DOMContentLoaded", () => {
   observer.observe(document.body, { childList: true, subtree: true });
 });
 
-// Theo dõi thay đổi DOM liên tục để hễ chuyển sang câu Trả lời ngắn là biến hình ngay
-document.addEventListener("DOMContentLoaded", () => {
-  const observer = new MutationObserver(() => {
-    autoUpgradeSpikeQuestionUI();
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
-});
-document.addEventListener("DOMContentLoaded", () => {
-  initSpikeCalculationBanks();
-});
 document.addEventListener("DOMContentLoaded", () => {
   syncFromFirebase(false);
   setInterval(() => syncFromFirebase(false), 15000);
