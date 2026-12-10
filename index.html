@@ -4694,29 +4694,28 @@ if (optionsTarget) containerEl = optionsTarget;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const observer = new MutationObserver(() => {
-    document.querySelectorAll("p, h2, h3, h4, div").forEach(el => {
-      if (el.children.length > 2 || !(el.textContent || "").includes("[SPIKE CALCULATION]")) return;
-      const matched = SPIKE_CALC_QUESTIONS.find(q => el.textContent.includes(q.q.slice(22, 55)));
-      if (!matched) return;
-      const box = el.closest("div.space-y-4, div.space-y-6, section, main") || el.parentElement;
-      if (!box || box.dataset.spikeDone === matched.q) return;
-      const optBtn = Array.from(box.querySelectorAll("button, div")).find(b => b.children.length <= 3 && (b.textContent || "").includes("[SPIKE CODE INPUT]"));
-      if (optBtn && optBtn.parentElement) {
-        box.dataset.spikeDone = matched.q;
-        renderSpikeCalculationBox(optBtn.parentElement, matched, ok => {
-          if (typeof userData !== "undefined" && userData && userData.username) {
-            userData.rr = ok ? Number(userData.rr || 0) + 15 : Math.max(0, Number(userData.rr || 0) - 5);
-            userData.peakRR = Math.max(Number(userData.peakRR || 0), userData.rr);
-            if (typeof STORAGE_KEY !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
-            if (typeof updateUI === "function") updateUI();
-            if (typeof pushAccountsToFirebase === "function") pushAccountsToFirebase();
-          }
-        });
+  const qEl = document.getElementById("quiz-question-text");
+  const optEl = document.getElementById("quiz-options-container");
+  if (!qEl || !optEl) return;
+
+  const syncSpikeBox = () => {
+    const txt = qEl.textContent.trim();
+    const matched = SPIKE_CALC_QUESTIONS.find(sq => sq.q === txt);
+    if (!matched || optEl.dataset.spikeDone === matched.q) return;
+    optEl.dataset.spikeDone = matched.q;
+    renderSpikeCalculationBox(optEl, matched, (ok) => {
+      if (typeof userData !== "undefined" && userData) {
+        userData.rr = ok ? Number(userData.rr || 0) + 25 : Math.max(0, Number(userData.rr || 0) - 15);
+        userData.peakRR = Math.max(Number(userData.peakRR || 0), userData.rr);
+        if (typeof STORAGE_KEY !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+        if (typeof updateUI === "function") updateUI();
+        if (typeof pushAccountsToFirebase === "function") pushAccountsToFirebase();
       }
     });
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
+  };
+
+  const qObserver = new MutationObserver(syncSpikeBox);
+  qObserver.observe(qEl, { childList: true, characterData: true, subtree: true });
 });
 
 document.addEventListener("DOMContentLoaded", () => {
