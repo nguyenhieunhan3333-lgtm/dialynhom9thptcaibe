@@ -3502,7 +3502,6 @@ function adminBulkDeltaAllStudents(delta) {
         let timerInterval = null;
 
         function selectArenaSubMode(mode) {
-    if (mode === 'ranked' && !userState.loggedIn) {
 if (mode === 'ranked' && !userData.username) {
         openLoginModal();
         return;
