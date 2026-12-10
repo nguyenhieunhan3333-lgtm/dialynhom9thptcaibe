@@ -1031,7 +1031,7 @@
                 </div>
 </div>
                 <!-- PHẦN 2: ĐẤU TRƯỜNG RANK RR -->
-               <div id="submode-ranked-panel" class="hidden"> !important;" class="space-y-6">
+              <div id="submode-ranked-panel" class="hidden space-y-6">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <div class="lg:col-span-5 bg-val-dark text-val-light p-6 val-cut border-t-4 border-val-gold flex flex-col justify-between relative overflow-hidden">
                             <div>
@@ -4575,27 +4575,34 @@ const SPIKE_CALC_QUESTIONS = [
 ];
 
 function initSpikeCalculationBanks() {
+  const formatted = SPIKE_CALC_QUESTIONS.map((sq, idx) => ({
+    id: "spike_" + (idx + 1),
+    q: sq.q,
+    options: ["[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]"],
+    ans: 0,
+    answer: 0,
+    correct: 0,
+    explain: sq.explain,
+    type: "short",
+    shortAnswer: sq.shortAnswer,
+    unit: sq.unit
+  }));
+
   if (typeof QUIZ_TOPICS !== "undefined" && Array.isArray(QUIZ_TOPICS)) {
-    if (!QUIZ_TOPICS.some(t => t.id === "topic6")) {
+    const existing = QUIZ_TOPICS.find(t => t.id === "topic6");
+    if (!existing) {
       QUIZ_TOPICS.push({
         id: "topic6",
         code: "DẠNG 6",
-        title: "SPIKE CALCULATION // Giải Mã Số Liệu (Trả Lời Ngắn)"
+        title: "SPIKE CALCULATION // Giải Mã Số Liệu",
+        questions: formatted
       });
+    } else {
+      existing.questions = formatted;
     }
   }
+
   if (typeof RAW_QUESTION_SEEDS !== "undefined" && typeof RAW_QUESTION_SEEDS === "object") {
-    const formatted = SPIKE_CALC_QUESTIONS.map(sq => ({
-      q: sq.q,
-      options: ["[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]"],
-      ans: 0,
-      answer: 0,
-      correct: 0,
-      explain: sq.explain,
-      type: "short",
-      shortAnswer: sq.shortAnswer,
-      unit: sq.unit
-    }));
     RAW_QUESTION_SEEDS.topic6 = formatted;
     if (Array.isArray(RAW_QUESTION_SEEDS.topic1) && !RAW_QUESTION_SEEDS.topic1.some(i => i.type === "short")) {
       RAW_QUESTION_SEEDS.topic1.push(...formatted);
