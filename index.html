@@ -3795,7 +3795,40 @@ function adminSaveUserRR(key) {
                 resRREl.textContent = 'ÔN TẬP';
                 resRREl.className = 'font-display font-extrabold text-3xl sm:text-4xl text-val-cyan mt-1';
             }
-
+  const resultStage = document.getElementById('quiz-result-stage');
+  if (resultStage) {
+    let reviewBox = document.getElementById('rank-review-explanations-box');
+    if (!reviewBox) {
+      reviewBox = document.createElement('div');
+      reviewBox.id = 'rank-review-explanations-box';
+      reviewBox.className = 'mt-6 text-left space-y-3 border-t border-gray-300 pt-5';
+      resultStage.appendChild(reviewBox);
+    }
+    const logs = (currentQuiz && currentQuiz.rankReviewLogs) || [];
+    if (currentQuiz && currentQuiz.mode === 'ranked' && logs.length > 0) {
+      reviewBox.classList.remove('hidden');
+      reviewBox.innerHTML = `
+        <h3 class="font-display font-bold text-lg uppercase text-val-dark mb-2">
+          TỔNG HỢP LỜI GIẢI CHI TIẾT (${logs.length} CÂU ĐÃ ĐẤU)
+        </h3>
+        ${logs.map((item, idx) => `
+          <div class="p-4 border-l-4 ${item.isCorrect ? 'border-emerald-500 bg-emerald-50/70' : 'border-val-red bg-red-50/70'} text-sm">
+            <div class="font-bold text-gray-900 mb-1">Câu ${idx + 1}: ${item.q}</div>
+            <div class="text-xs font-mono mb-1">
+              <span class="${item.isCorrect ? 'text-emerald-700' : 'text-val-red'} font-bold">
+                Bạn chọn: ${item.userAns}
+              </span>
+              ${!item.isCorrect ? ` &nbsp;|&nbsp; <span class="text-emerald-700 font-bold">Đáp án đúng: ${item.correctAns}</span>` : ''}
+            </div>
+            <div class="text-gray-700 leading-relaxed mt-1"><strong>Giải thích:</strong> ${item.exp}</div>
+          </div>
+        `).join('')}
+      `;
+    } else {
+      reviewBox.classList.add('hidden');
+      reviewBox.innerHTML = '';
+    }
+  }
             renderPracticeTopics();
             lucide.createIcons();
         }
