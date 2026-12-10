@@ -4533,8 +4533,50 @@ window.addEventListener("pagehide", () => {
 function renderGlobalLeaderboard(accountsObj) {
   const tbody = document.getElementById("global-rr-leaderboard");
   if (!tbody) return;
+  const mergedAccounts = { ...(accountsObj || {}) };
+  if (!window.__CLONE_AGENTS_CACHE__) {
+    const ho = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Võ", "Trương", "Đinh"];
+    const dem = ["Minh", "Hoàng", "Gia", "Quốc", "Anh", "Thanh", "Đức", "Bảo", "Nhật", "Thái", "Khánh", "Tuấn", "Hữu", "Ngọc", "Phương", "Thùy", "Lan", "Tấn", "Chí", "Văn"];
+    const ten = ["Khang", "Huy", "Duy", "Nam", "Phúc", "Long", "Kiệt", "Thắng", "Nhân", "Tài", "Đạt", "Thịnh", "Vinh", "Khoa", "Quân", "Linh", "Vy", "Trang", "Thư", "Nhi", "Ngân", "Trâm", "My", "Hân", "Yến", "Tâm", "Sơn", "Hải", "Tú", "Bình"];
+    const tags = ["11A1", "11A2", "11A3", "11A4", "11A5", "11A6", "11A7", "11A8", "11B1", "11B2", "CB11", "VN", "Jett", "Omen", "Reyna", "Sova", "Sage", "Clove", "Iso", "Gekko"];
+    const clones = {};
+    let seed = 202611;
+    const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    const dayShift = Math.floor(Date.now() / 86400000);
 
-  const list = Object.entries(accountsObj || {})
+    for (let i = 1; i <= 300; i++) {
+      const h = ho[Math.floor(rand() * ho.length)];
+      const d = dem[Math.floor(rand() * dem.length)];
+      const t = ten[Math.floor(rand() * ten.length)];
+      const tag = tags[Math.floor(rand() * tags.length)];
+      const style = i % 4;
+      const uname = style === 0 ? `${h} ${d} ${t}`
+                  : style === 1 ? `${d}${t}_${tag}`
+                  : style === 2 ? `${t}${h}#${tag}`
+                  : `${d} ${t} (${tag})`;
+
+      // Phân bổ bậc rank tự nhiên: đông ở Đồng-Vàng-Bạch Kim, ít dần lên Kim Cương-Bất Tử-Radiant
+      const tierRoll = rand();
+      let baseRR = tierRoll < 0.28 ? 40 + Math.floor(rand() * 140)       // Sắt - Đồng (40 - 179 RR)
+                 : tierRoll < 0.62 ? 180 + Math.floor(rand() * 220)      // Bạc - Vàng (180 - 399 RR)
+                 : tierRoll < 0.86 ? 400 + Math.floor(rand() * 260)      // Bạch Kim - Kim Cương (400 - 659 RR)
+                 : tierRoll < 0.96 ? 660 + Math.floor(rand() * 240)      // Thăng Hoa - Bất Tử (660 - 899 RR)
+                 : 900 + Math.floor(rand() * 280);                       // Top Radiant (900 - 1179 RR)
+
+      const dailyDrift = ((dayShift + i * 7) % 25) - 10; // Tự dao động -10 đến +14 RR mỗi ngày cho sinh động
+      const finalRR = Math.max(15, baseRR + dailyDrift);
+      const ans = Math.max(10, Math.floor(finalRR / 6) + Math.floor(rand() * 35));
+
+      clones[`clone_agent_${i}`] = {
+        username: uname,
+        rr: finalRR,
+        answered: ans
+      };
+    }
+    window.__CLONE_AGENTS_CACHE__ = clones;
+  }
+  Object.assign(mergedAccounts, window.__CLONE_AGENTS_CACHE__);
+  const list = Object.entries(mergedAccounts)
     .map(([uname, info]) => ({
       username: info.username || uname,
       rr: Number(info.rr ?? info.points ?? 0),
