@@ -4701,6 +4701,8 @@ if (optionsTarget) containerEl = optionsTarget;
     }
     const nextBtn = document.getElementById("quiz-next-btn");
     if (nextBtn) nextBtn.classList.remove("hidden");
+    };
+
   btn.addEventListener("click", verify);
   input.addEventListener("keydown", e => { if (e.key === "Enter") verify(); });
   return true;
