@@ -4578,7 +4578,9 @@ function initSpikeCalculationBanks() {
   const formatted = SPIKE_CALC_QUESTIONS.map((sq, idx) => ({
     id: "spike_" + (idx + 1),
     q: sq.q,
+    opts: ["[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]"],
     options: ["[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]", "[SPIKE CODE INPUT]"],
+    a: 0,
     ans: 0,
     answer: 0,
     correct: 0,
