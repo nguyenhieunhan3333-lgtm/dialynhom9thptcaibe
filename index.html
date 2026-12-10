@@ -3389,19 +3389,33 @@ function saveEditedQuestion() {
             }).join('');
         }
 
-        function adminDeleteSingleAccount(key) {
+        async function adminDeleteSingleAccount(key) {
+    window.__ADMIN_MUTATING__ = true;
     try {
         const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
+        const uname = (db[key] && db[key].username) || key;
         delete db[key];
+        const norm = typeof normalizeAccountKey === 'function' ? normalizeAccountKey(uname) : key.toLowerCase();
+        delete db[norm];
         localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
-        if (typeof syncToFirebase === 'function') syncToFirebase(true);
+
+        if (typeof FIREBASE_BASE_URL !== 'undefined') {
+            await fetch(`${FIREBASE_BASE_URL}/${encodeURIComponent(key)}.json`, { method: 'DELETE' });
+            if (norm !== key) {
+                await fetch(`${FIREBASE_BASE_URL}/${encodeURIComponent(norm)}.json`, { method: 'DELETE' });
+            }
+        }
         if (typeof renderGlobalLeaderboard === 'function') {
             renderGlobalLeaderboard(window.__LAST_LB_ACCOUNTS__ || getAllAccounts());
         }
         renderAdminAccountsTable();
-    } catch (e) {}
+    } catch (e) {} finally {
+        window.__ADMIN_MUTATING__ = false;
+    }
 }
-function adminSaveUserRR(key) {
+
+async function adminSaveUserRR(key) {
+    window.__ADMIN_MUTATING__ = true;
     try {
         const inputEl = document.getElementById('rr-input-' + key);
         const ansEl = document.getElementById('ans-input-' + key);
@@ -3414,23 +3428,36 @@ function adminSaveUserRR(key) {
             db[key] = { username: key, role: key === 'admin' ? 'admin' : 'student', rr: 0, peakRR: 0 };
         }
         db[key].rr = newRR;
-        db[key].peakRR = Math.max(db[key].peakRR || 0, newRR);
-        if (!isNaN(newAns) && newAns >= 0) db[key].totalAnswered = newAns;
+        db[key].peakRR = newRR;
+        if (!isNaN(newAns) && newAns >= 0) {
+            db[key].answered = newAns;
+            db[key].totalAnswered = newAns;
+        }
+        db[key].adminOverrideAt = Date.now();
         localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
 
         if (userData && (userData.username === db[key].username || key === userData.username || (key === 'admin' && userData.role === 'admin'))) {
             userData.rr = newRR;
-            userData.peakRR = Math.max(userData.peakRR || 0, newRR);
+            userData.peakRR = newRR;
             if (!isNaN(newAns) && newAns >= 0) userData.totalAnswered = newAns;
             if (typeof saveUserData === 'function') saveUserData();
             updateAllUserUI();
         }
-        if (typeof syncToFirebase === 'function') syncToFirebase(true);
+        if (typeof FIREBASE_BASE_URL !== 'undefined') {
+            const norm = typeof normalizeAccountKey === 'function' ? normalizeAccountKey(db[key].username || key) : key;
+            await fetch(`${FIREBASE_BASE_URL}/${encodeURIComponent(norm)}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(db[key])
+            });
+        }
         if (typeof renderGlobalLeaderboard === 'function') {
             renderGlobalLeaderboard(window.__LAST_LB_ACCOUNTS__ || getAllAccounts());
         }
         renderAdminAccountsTable();
-    } catch (e) {}
+    } catch (e) {} finally {
+        window.__ADMIN_MUTATING__ = false;
+    }
 }
 
 function adminQuickDeltaRR(key, delta) {
