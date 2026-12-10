@@ -4544,7 +4544,7 @@ function renderGlobalLeaderboard(accountsObj) {
     const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
     const dayShift = Math.floor(Date.now() / 86400000);
 
-    for (let i = 1; i <= 300; i++) {
+    for (let i = 1; i <= 30; i++) {
       const h = ho[Math.floor(rand() * ho.length)];
       const d = dem[Math.floor(rand() * dem.length)];
       const t = ten[Math.floor(rand() * ten.length)];
@@ -4555,13 +4555,10 @@ function renderGlobalLeaderboard(accountsObj) {
                   : style === 2 ? `${t}${h}#${tag}`
                   : `${d} ${t} (${tag})`;
 
-            // Toàn bộ 300 clone chỉ tối đa ở Ascendant (< 840 RR) để trống slot Immortal & Radiant cho người thật tranh top
-      let baseRR = i <= 30 ? 640 + (31 - i) * 6 + Math.floor(rand() * 8)     // 30 Ascendant (645 - 825 RR)
-                 : 35 + Math.floor(rand() * 600);                            // Các bậc dưới (35 - 634 RR)
-
+                 const baseRR = 645 + (31 - i) * 6 + Math.floor(rand() * 8);
       const dailyDrift = ((dayShift + i * 7) % 15) - 7;
-      const finalRR = Math.min(835, Math.max(15, baseRR + dailyDrift));
-      const ans = Math.max(10, Math.floor(finalRR / 6) + Math.floor(rand() * 35));
+      const finalRR = Math.min(835, Math.max(645, baseRR + dailyDrift)); const ans = Math.max(10, Math.floor(finalRR / 6) + Math.floor(rand() * 35));
+      const ans = Math.max(80, Math.floor(finalRR / 6) + Math.floor(rand() * 35));
       clones[`clone_agent_${i}`] = {
         username: uname,
         rr: finalRR,
