@@ -4495,8 +4495,8 @@ function mergeAccountsKeepBest(localObj = {}, cloudObj = {}, trustCloudDeletions
 const _origSetItem = localStorage.setItem.bind(localStorage);
 localStorage.setItem = function(key, value) {
   _origSetItem(key, value);
-  if (key === ACCOUNTS_DB_KEY || key === STORAGE_KEY) {
-    pushAccountsToFirebase();
+      if (!window.__ADMIN_MUTATING__ && (key === ACCOUNTS_DB_KEY || key === STORAGE_KEY))
+        pushAccountsToFirebase();
   }
 };
 
