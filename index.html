@@ -4555,18 +4555,13 @@ function renderGlobalLeaderboard(accountsObj) {
                   : style === 2 ? `${t}${h}#${tag}`
                   : `${d} ${t} (${tag})`;
 
-      // Phân bổ bậc rank tự nhiên: đông ở Đồng-Vàng-Bạch Kim, ít dần lên Kim Cương-Bất Tử-Radiant
-      const tierRoll = rand();
-      let baseRR = tierRoll < 0.28 ? 40 + Math.floor(rand() * 140)       // Sắt - Đồng (40 - 179 RR)
-                 : tierRoll < 0.62 ? 180 + Math.floor(rand() * 220)      // Bạc - Vàng (180 - 399 RR)
-                 : tierRoll < 0.86 ? 400 + Math.floor(rand() * 260)      // Bạch Kim - Kim Cương (400 - 659 RR)
-                 : tierRoll < 0.96 ? 660 + Math.floor(rand() * 240)      // Thăng Hoa - Bất Tử (660 - 899 RR)
-                 : 900 + Math.floor(rand() * 280);                       // Top Radiant (900 - 1179 RR)
+            // Toàn bộ 300 clone chỉ tối đa ở Ascendant (< 840 RR) để trống slot Immortal & Radiant cho người thật tranh top
+      let baseRR = i <= 30 ? 640 + (31 - i) * 6 + Math.floor(rand() * 8)     // 30 Ascendant (645 - 825 RR)
+                 : 35 + Math.floor(rand() * 600);                            // Các bậc dưới (35 - 634 RR)
 
-      const dailyDrift = ((dayShift + i * 7) % 25) - 10; // Tự dao động -10 đến +14 RR mỗi ngày cho sinh động
-      const finalRR = Math.max(15, baseRR + dailyDrift);
+      const dailyDrift = ((dayShift + i * 7) % 15) - 7;
+      const finalRR = Math.min(835, Math.max(15, baseRR + dailyDrift));
       const ans = Math.max(10, Math.floor(finalRR / 6) + Math.floor(rand() * 35));
-
       clones[`clone_agent_${i}`] = {
         username: uname,
         rr: finalRR,
@@ -4595,25 +4590,138 @@ function renderGlobalLeaderboard(accountsObj) {
     for (const t of RANK_TIERS) {
       if (u.rr >= t.minRR) tier = t;
     }
-    const medal = i === 0 ? "👑 #1" : i === 1 ? "🥈 #2" : i === 2 ? "🥉 #3" : `#${i + 1}`;
-    const rowHighlight = i === 0 ? "bg-yellow-500/5" : "";
+      const activeTab = window.__LB_TIER_FILTER__ || "ALL";
+  window.__LAST_LB_ACCOUNTS__ = accountsObj;
 
+  // Ngưỡng mở khóa & giới hạn slot chuẩn Valorant đầu mùa
+  const RAD_MIN = 1050, RAD_CAP = 5;
+  const IMM_MIN = 850,  IMM_CAP = 10;
+  const ASC_MIN = 640,  ASC_CAP = 30;
+
+  let radCount = 0, immCount = 0, ascCount = 0;
+  const enriched = list.map((u, idx) => {
+    let baseTier = RANK_TIERS[0];
+    for (const t of RANK_TIERS) {
+      if (u.rr >= t.minRR) baseTier = t;
+    }
+    if (u.rr >= RAD_MIN && radCount < RAD_CAP) {
+      radCount++;
+      return { ...u, rankPos: idx + 1, division: "RADIANT", badgeText: "✦ RADIANT", badgeStyle: "bg-yellow-200/20 text-yellow-200 border border-yellow-200/70 shadow-[0_0_10px_rgba(254,240,138,0.25)]", rowStyle: "bg-gradient-to-r from-yellow-200/15 via-[#182430] to-transparent border-l-4 border-yellow-200" };
+    }
+    if (u.rr >= IMM_MIN && immCount < IMM_CAP) {
+      immCount++;
+      return { ...u, rankPos: idx + 1, division: "IMMORTAL", badgeText: "◆ IMMORTAL", badgeStyle: "bg-[#FF4655]/20 text-[#FF4655] border border-[#FF4655]/70", rowStyle: "bg-gradient-to-r from-[#FF4655]/15 via-[#182430] to-transparent border-l-4 border-[#FF4655]" };
+    }
+    if (u.rr >= ASC_MIN && ascCount < ASC_CAP) {
+      ascCount++;
+      return { ...u, rankPos: idx + 1, division: "ASCENDANT", badgeText: "▲ ASCENDANT", badgeStyle: "bg-emerald-500/20 text-emerald-400 border border-emerald-400/60", rowStyle: "bg-gradient-to-r from-emerald-500/10 via-[#182430] to-transparent border-l-4 border-emerald-400" };
+    }
+    return { ...u, rankPos: idx + 1, division: "OTHER", badgeText: baseTier.name || "ĐẶC VỤ", badgeStyle: "bg-white/5 text-gray-300 border border-gray-700", rowStyle: "border-l-4 border-transparent" };
+  });
+
+  const radList = enriched.filter(u => u.division === "RADIANT");
+  const immList = enriched.filter(u => u.division === "IMMORTAL");
+  const ascList = enriched.filter(u => u.division === "ASCENDANT");
+  const restList = enriched.filter(u => u.division === "OTHER");
+
+  // Thanh Tab lọc & Ngưỡng mở khóa chuẩn Valorant ngay trên đầu bảng
+  const tableEl = tbody.closest("table");
+  if (tableEl && tableEl.parentElement) {
+    let hudBar = document.getElementById("val-lb-hud-bar");
+    if (!hudBar) {
+      hudBar = document.createElement("div");
+      hudBar.id = "val-lb-hud-bar";
+      tableEl.parentElement.insertBefore(hudBar, tableEl);
+    }
+
+    const radCut = radList.length >= RAD_CAP ? radList[RAD_CAP - 1].rr : RAD_MIN;
+    const immCut = immList.length >= IMM_CAP ? immList[IMM_CAP - 1].rr : IMM_MIN;
+    const ascCut = ascList.length >= ASC_CAP ? ascList[ASC_CAP - 1].rr : ASC_MIN;
+
+    const thresholdText =
+      activeTab === "RADIANT"   ? `ĐIỀU KIỆN MỞ KHÓA RADIANT: <strong class="text-yellow-200">${radCut}+ RR</strong> (${radList.length}/${RAD_CAP} SLOT)` :
+      activeTab === "IMMORTAL"  ? `ĐIỀU KIỆN MỞ KHÓA IMMORTAL: <strong class="text-[#FF4655]">${immCut}+ RR</strong> (${immList.length}/${IMM_CAP} SLOT)` :
+      activeTab === "ASCENDANT" ? `NGƯỠNG ASCENDANT: <strong class="text-emerald-400">${ascCut}+ RR</strong> (${ascList.length}/${ASC_CAP} SLOT)` :
+      `RADIANT: <strong class="text-yellow-200">${radCut}+ RR</strong> (${radList.length}/5) &nbsp;•&nbsp; IMMORTAL: <strong class="text-[#FF4655]">${immCut}+ RR</strong> (${immList.length}/10) &nbsp;•&nbsp; ASCENDANT: <strong class="text-emerald-400">${ascCut}+ RR</strong> (${ascList.length}/30)`;
+
+    const tabs = [
+      { id: "ALL",       label: `TẤT CẢ (${list.length})`,         activeCls: "bg-white text-[#0F1923] border-white" },
+      { id: "RADIANT",   label: `RADIANT (${radList.length}/5)`,   activeCls: "bg-yellow-200 text-[#0F1923] border-yellow-200" },
+      { id: "IMMORTAL",  label: `IMMORTAL (${immList.length}/10)`, activeCls: "bg-[#FF4655] text-white border-[#FF4655]" },
+      { id: "ASCENDANT", label: `ASCENDANT (${ascList.length}/30)`,activeCls: "bg-emerald-500 text-[#0F1923] border-emerald-500" }
+    ];
+
+    hudBar.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 p-3 bg-[#0F1923] border-l-4 border-[#FF4655]">
+        <div class="flex flex-wrap gap-1.5">
+          ${tabs.map(t => `
+            <button type="button"
+              onclick="window.__LB_TIER_FILTER__='${t.id}'; renderGlobalLeaderboard(window.__LAST_LB_ACCOUNTS__);"
+              class="px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border transition ${activeTab === t.id ? t.activeCls : 'bg-[#182430] text-gray-300 border-gray-700 hover:border-gray-400'}">
+              ${t.label}
+            </button>
+          `).join("")}
+        </div>
+        <div class="text-[11px] font-mono text-gray-300 uppercase tracking-wide">
+          ${thresholdText}
+        </div>
+      </div>
+    `;
+  }
+
+  const renderSectionHeader = (title, sub, borderCls, textCls) => `
+    <tr class="bg-[#0B1219] border-y border-gray-800">
+      <td colspan="5" class="py-2.5 px-4 border-l-4 ${borderCls}">
+        <div class="flex items-center justify-between">
+          <span class="font-display font-bold tracking-widest uppercase text-sm ${textCls}">${title}</span>
+          <span class="font-mono text-[11px] text-gray-400 uppercase">${sub}</span>
+        </div>
+      </td>
+    </tr>
+  `;
+
+  const renderEmptySlotRow = (msg) => `
+    <tr class="bg-[#111821]/70">
+      <td colspan="5" class="py-4 px-4 text-center font-mono text-xs text-gray-400 tracking-wider uppercase">
+        ${msg}
+      </td>
+    </tr>
+  `;
+
+  const renderRow = (u) => {
+    const medal = u.rankPos === 1 ? "👑 #1" : u.rankPos === 2 ? "🥈 #2" : u.rankPos === 3 ? "🥉 #3" : `#${u.rankPos}`;
     return `
-      <tr class="hover:bg-white/5 transition ${rowHighlight}">
-        <td class="py-3.5 px-4 font-bold ${i === 0 ? 'text-val-gold text-base' : 'text-gray-300'}">${medal}</td>
-        <td class="py-3.5 px-4 text-white font-bold uppercase">${u.username}</td>
-        <td class="py-3.5 px-4 font-bold ${tier.color}">${tier.name}</td>
-        <td class="py-3.5 px-4 text-right text-val-gold font-bold">${u.rr} RR</td>
-        <td class="py-3.5 px-4 text-right text-gray-300">${u.answered} câu</td>
+      <tr class="hover:bg-white/5 transition ${u.rowStyle}">
+        <td class="py-3.5 px-4 font-bold ${u.division === 'RADIANT' ? 'text-yellow-200' : u.division === 'IMMORTAL' ? 'text-[#FF4655]' : u.division === 'ASCENDANT' ? 'text-emerald-400' : 'text-gray-400'}">${medal}</td>
+        <td class="py-3.5 px-4 text-white font-bold">${u.username}</td>
+        <td class="py-3.5 px-4 font-bold"><span class="px-2.5 py-1 text-xs font-mono uppercase tracking-wider ${u.badgeStyle}">${u.badgeText}</span></td>
+        <td class="py-3.5 px-4 text-right font-mono text-gray-300">${u.answered} câu</td>
+        <td class="py-3.5 px-4 text-right font-mono font-black ${u.division === 'RADIANT' ? 'text-yellow-200' : u.division === 'IMMORTAL' ? 'text-[#FF4655]' : 'text-cyan-400'}">${u.rr} RR</td>
       </tr>
     `;
-  }).join("");
-}
+  };
 
-// Tự động đồng bộ khi vừa mở web và định kỳ mỗi 15 giây
-// =========================================================================
-// SPIKE CALCULATION // GIẢI MÃ SỐ LIỆU (SẠCH LỖI CÚ PHÁP)
-// =========================================================================
+  if (activeTab === "RADIANT") {
+    tbody.innerHTML = radList.length
+      ? radList.map(renderRow).join("")
+      : renderEmptySlotRow("✦ CHƯA CÓ ĐẶC VỤ NÀO CHẠM MỐC 1.050 RR — NGAI VÀNG RADIANT (0/5) ĐANG TRỐNG!");
+  } else if (activeTab === "IMMORTAL") {
+    tbody.innerHTML = immList.length
+      ? immList.map(renderRow).join("")
+      : renderEmptySlotRow("◆ CHƯA CÓ ĐẶC VỤ NÀO CHẠM MỐC 850 RR — BẢNG IMMORTAL (0/10) ĐANG CHỜ CHỦ NHÂN!");
+  } else if (activeTab === "ASCENDANT") {
+    tbody.innerHTML = ascList.map(renderRow).join("");
+  } else {
+    tbody.innerHTML =
+      renderSectionHeader(`✦ CẤP 1 // RADIANT (${radList.length}/5 SLOT)`, "MỞ KHÓA KHI ĐẠT 1.050+ RR", "border-yellow-200", "text-yellow-200") +
+      (radList.length ? radList.map(renderRow).join("") : renderEmptySlotRow("🔒 CHƯA CÓ ĐẶC VỤ ĐẠT NGƯỠNG 1.050 RR — HÃY LÀ NGƯỜI ĐẦU TIÊN LÊN RADIANT!")) +
+      renderSectionHeader(`◆ CẤP 2 // IMMORTAL (${immList.length}/10 SLOT)`, "MỞ KHÓA KHI ĐẠT 850+ RR", "border-[#FF4655]", "text-[#FF4655]") +
+      (immList.length ? immList.map(renderRow).join("") : renderEmptySlotRow("🔒 CHƯA CÓ ĐẶC VỤ ĐẠT NGƯỠNG 850 RR — HÃY LÀ NGƯỜI ĐẦU TIÊN LÊN IMMORTAL!")) +
+      renderSectionHeader(`▲ CẤP 3 // ASCENDANT (${ascList.length}/30 SLOT)`, "GIỚI HẠN 30 ĐẶC VỤ (640+ RR)", "border-emerald-400", "text-emerald-400") +
+      ascList.map(renderRow).join("") +
+      (restList.length ? renderSectionHeader(`// CÁC ĐẶC VỤ KHÁC (${restList.length} NGƯỜI)`, "ĐANG CẠNH TRANH LÊN ASCENDANT", "border-gray-600", "text-gray-400") + restList.map(renderRow).join("") : "");
+  }
+}
 const SPIKE_CALC_QUESTIONS = [
   {
     type: "short",
