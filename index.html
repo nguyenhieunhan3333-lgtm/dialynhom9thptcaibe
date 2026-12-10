@@ -4585,11 +4585,6 @@ function renderGlobalLeaderboard(accountsObj) {
     return;
   }
 
-  tbody.innerHTML = list.map((u, i) => {
-    let tier = RANK_TIERS[0];
-    for (const t of RANK_TIERS) {
-      if (u.rr >= t.minRR) tier = t;
-    }
       const activeTab = window.__LB_TIER_FILTER__ || "ALL";
   window.__LAST_LB_ACCOUNTS__ = accountsObj;
 
