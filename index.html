@@ -4608,6 +4608,7 @@ async function syncFromFirebase(manual = false) {
         }
         if (typeof updateUI === "function") updateUI();
       }
+}
 
     _origSetItem(ACCOUNTS_DB_KEY, JSON.stringify(merged));
     renderGlobalLeaderboard(merged);
