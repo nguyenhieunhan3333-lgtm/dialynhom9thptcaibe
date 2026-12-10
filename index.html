@@ -4618,19 +4618,23 @@ function refreshPracticeGridAndTabs() {
   const rBtn = document.querySelector("[onclick*='ranked']");
   const pPanel = document.getElementById("submode-practice-panel");
   const rPanel = document.getElementById("submode-ranked-panel");
-  if (pBtn && rBtn && pPanel && rPanel) {
+    if (pBtn && rBtn && pPanel && rPanel) {
     pBtn.addEventListener("click", () => {
-      pPanel.style.display = "block";
+      pPanel.style.display = "";
+      rPanel.style.display = "";
       pPanel.classList.remove("hidden");
-      rPanel.style.display = "none";
       rPanel.classList.add("hidden");
+      const stage = document.getElementById("quiz-active-stage");
+      if (stage) stage.classList.add("hidden");
       if (typeof renderPracticeTopics === "function") renderPracticeTopics();
     });
     rBtn.addEventListener("click", () => {
-      rPanel.style.display = "block";
+      pPanel.style.display = "";
+      rPanel.style.display = "";
       rPanel.classList.remove("hidden");
-      pPanel.style.display = "none";
       pPanel.classList.add("hidden");
+      const stage = document.getElementById("quiz-active-stage");
+      if (stage) stage.classList.add("hidden");
     });
   }
 }
