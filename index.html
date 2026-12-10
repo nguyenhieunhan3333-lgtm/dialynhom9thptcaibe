@@ -3503,7 +3503,7 @@ function adminBulkDeltaAllStudents(delta) {
 
         function selectArenaSubMode(mode) {
     if (mode === 'ranked' && !userState.loggedIn) {
-        if (typeof switchAuthMode === 'function') switchAuthMode('login');
+if (mode === 'ranked' && !userData.username) {
         openLoginModal();
         return;
     }
@@ -3794,8 +3794,8 @@ function adminBulkDeltaAllStudents(delta) {
     if (!currentQuiz.rankReviewLogs) currentQuiz.rankReviewLogs = [];
     currentQuiz.rankReviewLogs.push({
       q: qObj.q,
-      userAns: selectedIdx === -1 ? 'Hết thời gian' : `${letters[selectedIdx]}. ${qObj.options[selectedIdx]}`,
-      correctAns: `${letters[qObj.correctIdx]}. ${qObj.options[qObj.correctIdx]}`,
+      userAns: selectedIdx === -1 ? 'Hết thời gian' : `${letters[selectedIdx]}. ${qObj.shuffledOpts[selectedIdx]}`,
+      correctAns: `${letters[qObj.correctIdx]}. ${qObj.shuffledOpts[qObj.correctIdx]}`,
       isCorrect: isCorrect,
       exp: qObj.exp || 'Không có lời giải chi tiết.'
     });
@@ -4522,8 +4522,8 @@ function mergeAccountsKeepBest(localObj = {}, cloudObj = {}, trustCloudDeletions
 const _origSetItem = localStorage.setItem.bind(localStorage);
 localStorage.setItem = function(key, value) {
   _origSetItem(key, value);
-      if (!window.__ADMIN_MUTATING__ && (key === ACCOUNTS_DB_KEY || key === STORAGE_KEY))
-        pushAccountsToFirebase();
+  if (!window.__ADMIN_MUTATING__ && (key === ACCOUNTS_DB_KEY || key === STORAGE_KEY)) {
+    pushAccountsToFirebase();
   }
 };
 
