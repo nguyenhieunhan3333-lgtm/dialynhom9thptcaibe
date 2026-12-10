@@ -4687,13 +4687,20 @@ if (optionsTarget) containerEl = optionsTarget;
       fb.innerHTML = `<div class="font-black text-[#FF4655] uppercase">✗ SPIKE DETONATED // MÃ ĐÚNG: ${String(questionObj.shortAnswer).replace(".", ",")}</div><p class="mt-1">${questionObj.explain}</p>`;
     }
     if (typeof onResultCallback === "function") onResultCallback(ok);
-        if (typeof currentQuiz !== "undefined" && currentQuiz) {
+            if (typeof currentQuiz !== "undefined" && currentQuiz) {
       currentQuiz.answeredCurrent = true;
-      if (ok) currentQuiz.correctCount++; else currentQuiz.wrongCount++;
+      if (ok) {
+        currentQuiz.correctCount++;
+      } else {
+        currentQuiz.wrongCount++;
+      }
+      const liveCorrectEl = document.getElementById("quiz-live-correct");
+      const liveWrongEl = document.getElementById("quiz-live-wrong");
+      if (liveCorrectEl) liveCorrectEl.textContent = currentQuiz.correctCount;
+      if (liveWrongEl) liveWrongEl.textContent = currentQuiz.wrongCount;
     }
     const nextBtn = document.getElementById("quiz-next-btn");
     if (nextBtn) nextBtn.classList.remove("hidden");
-  };
   btn.addEventListener("click", verify);
   input.addEventListener("keydown", e => { if (e.key === "Enter") verify(); });
   return true;
