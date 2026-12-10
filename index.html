@@ -977,11 +977,18 @@
                                     <div class="text-[11px] font-mono font-normal text-val-gold">Tính giờ • Cộng/Trừ RR • Lên Radiant</div>
                                 </div>
                             </button>
+                                                            <button onclick="selectArenaSubMode('leaderboard')" id="btn-mode-leaderboard" class="px-4 py-3 text-xs sm:text-sm font-display font-bold uppercase tracking-wider border border-white/20 bg-white/5 text-gray-300 hover:bg-white/10 transition flex items-center gap-2.5">
+                                    <i data-lucide="trophy" class="w-5 h-5 text-cyan-400"></i>
+                                    <div class="text-left leading-tight">
+                                        <div>PHẦN 3: BẢNG XẾP HẠNG</div>
+                                        <div class="text-[11px] font-mono font-normal text-cyan-400">Top Ascendant+</div>
+                                    </div>
+                                </button>
                         </div>
                     </div>
                 </div>
 <!-- BẢNG XẾP HẠNG RANK RR TOÀN HỆ THỐNG -->
-<div class="bg-val-card border border-white/10 p-6 mb-8">
+        <div id="submode-leaderboard-panel" class="hidden bg-val-card border border-white/10 p-6 mb-8">
   <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4 mb-5">
     <div>
       <div class="text-[11px] font-mono text-val-red uppercase tracking-widest">// TACTICAL LEADERBOARD • ĐỒNG BỘ THỜI GIAN THỰC</div>
@@ -3428,30 +3435,34 @@ function adminSaveUserRR(key) {
         let timerInterval = null;
 
         function selectArenaSubMode(mode) {
-                      if (mode !== 'practice' && !userData.username) {
-                if (typeof switchAuthMode === 'function') switchAuthMode('login');
-                openLoginModal();
-                return;
-            }
-          
-            const pPanel = document.getElementById('submode-practice-panel');
-            const rPanel = document.getElementById('submode-ranked-panel');
-            const pBtn = document.getElementById('btn-mode-practice');
-            const rBtn = document.getElementById('btn-mode-ranked');
+    if (mode === 'ranked' && !userState.loggedIn) {
+        if (typeof switchAuthMode === 'function') switchAuthMode('login');
+        openLoginModal();
+        return;
+    }
 
-            if (mode === 'practice') {
-                pPanel.classList.remove('hidden');
-                rPanel.classList.add('hidden');
-            if (pBtn) pBtn.className = 'val-btn px-5 py-3.5 bg-val-red text-white font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 shadow-lg cursor-pointer';
-            if (rBtn) rBtn.className = 'val-btn px-5 py-3.5 bg-val-panel hover:bg-white/10 text-val-light border border-white/15 font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 cursor-pointer';
-            } else {
-                pPanel.classList.add('hidden');
-                rPanel.classList.remove('hidden');
-            if (rBtn) rBtn.className = 'val-btn px-5 py-3.5 bg-val-red text-white font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 shadow-lg cursor-pointer';
-            if (pBtn) pBtn.className = 'val-btn px-5 py-3.5 bg-val-panel hover:bg-white/10 text-val-light border border-white/15 font-display font-bold text-lg uppercase tracking-wider val-cut-sm flex items-center gap-2.5 cursor-pointer';
-            }
-            updateAllUserUI();
-        }
+    const pPanel = document.getElementById('submode-practice-panel');
+    const rPanel = document.getElementById('submode-ranked-panel');
+    const lPanel = document.getElementById('submode-leaderboard-panel');
+    const pBtn = document.getElementById('btn-mode-practice');
+    const rBtn = document.getElementById('btn-mode-ranked');
+    const lBtn = document.getElementById('btn-mode-leaderboard');
+
+    const activeCls = 'val-btn px-5 py-3 text-xs sm:text-sm font-display font-bold uppercase tracking-wider bg-val-red text-white border border-val-red transition flex items-center gap-2.5';
+    const idleCls   = 'px-4 py-3 text-xs sm:text-sm font-display font-bold uppercase tracking-wider border border-white/20 bg-white/5 text-gray-300 hover:bg-white/10 transition flex items-center gap-2.5';
+
+    if (pPanel) pPanel.classList.toggle('hidden', mode !== 'practice');
+    if (rPanel) rPanel.classList.toggle('hidden', mode !== 'ranked');
+    if (lPanel) lPanel.classList.toggle('hidden', mode !== 'leaderboard');
+
+    if (pBtn) pBtn.className = mode === 'practice' ? activeCls : idleCls;
+    if (rBtn) rBtn.className = mode === 'ranked' ? activeCls : idleCls;
+    if (lBtn) lBtn.className = mode === 'leaderboard' ? activeCls : idleCls;
+
+    if (mode === 'leaderboard' && typeof renderGlobalLeaderboard === 'function') {
+        renderGlobalLeaderboard(window.__LAST_LB_ACCOUNTS__ || getAllAccounts());
+    }
+    updateAllUserUI();
 
         function setRankedLength(len) {
             selectedRankedLength = len;
@@ -4544,7 +4555,7 @@ function renderGlobalLeaderboard(accountsObj) {
     const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
     const dayShift = Math.floor(Date.now() / 86400000);
 
-    for (let i = 1; i <= 30; i++) {
+    for (let i = 1; i <= 300; i++) {
       const h = ho[Math.floor(rand() * ho.length)];
       const d = dem[Math.floor(rand() * dem.length)];
       const t = ten[Math.floor(rand() * ten.length)];
@@ -4555,10 +4566,13 @@ function renderGlobalLeaderboard(accountsObj) {
                   : style === 2 ? `${t}${h}#${tag}`
                   : `${d} ${t} (${tag})`;
 
-                 const baseRR = 645 + (31 - i) * 6 + Math.floor(rand() * 8);
+            // Toàn bộ 300 clone chỉ tối đa ở Ascendant (< 840 RR) để trống slot Immortal & Radiant cho người thật tranh top
+      let baseRR = i <= 30 ? 640 + (31 - i) * 6 + Math.floor(rand() * 8)     // 30 Ascendant (645 - 825 RR)
+                 : 35 + Math.floor(rand() * 600);                            // Các bậc dưới (35 - 634 RR)
+
       const dailyDrift = ((dayShift + i * 7) % 15) - 7;
-      const finalRR = Math.min(835, Math.max(645, baseRR + dailyDrift)); const ans = Math.max(10, Math.floor(finalRR / 6) + Math.floor(rand() * 35));
-      const ans = Math.max(80, Math.floor(finalRR / 6) + Math.floor(rand() * 35));
+      const finalRR = Math.min(835, Math.max(15, baseRR + dailyDrift));
+      const ans = Math.max(10, Math.floor(finalRR / 6) + Math.floor(rand() * 35));
       clones[`clone_agent_${i}`] = {
         username: uname,
         rr: finalRR,
