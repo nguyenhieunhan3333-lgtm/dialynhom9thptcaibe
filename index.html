@@ -4427,51 +4427,70 @@ function normalizeAccountKey(name) {
 }
 
 // Hàm gộp 2 danh sách tài khoản theo quy tắc: LUÔN GIỮ ĐIỂM CAO NHẤT (không bao giờ reset về 0)
-function mergeAccountsKeepBest(localObj = {}, cloudObj = {}) {
-  const result = {};
-  const allEntries = [
-    ...Object.entries(cloudObj || {}),
-    ...Object.entries(localObj || {})
-  ];
+function mergeAccountsKeepBest(localObj = {}, cloudObj = {}, trustCloudDeletions = false) {
+    const result = {};
+    const allEntries = [
+        ...Object.entries(cloudObj || {}),
+        ...Object.entries(localObj || {})
+    ];
 
-  for (const [rawKey, acc] of allEntries) {
-    if (!acc || typeof acc !== "object") continue;
-    const displayName = String(acc.username || rawKey || "").trim();
-    const normKey = normalizeAccountKey(displayName);
-    if (!normKey || normKey === "guest" || normKey === "khách") continue;
+    for (const [rawKey, acc] of allEntries) {
+        if (!acc || typeof acc !== "object") continue;
+        const displayName = String(acc.username || rawKey).trim();
+        const normKey = normalizeAccountKey(displayName);
+        if (!normKey || normKey === "guest" || normKey === "null") continue;
+        if (trustCloudDeletions && normKey !== "admin" && !(cloudObj && cloudObj[normKey])) continue;
 
-    const rrVal = Number(acc.rr ?? acc.points ?? 0);
-    const peakVal = Number(acc.peakRR ?? rrVal);
-    const ansVal = Number(acc.answered ?? acc.totalAnswered ?? 0);
+        const rrVal = Number(acc.rr ?? acc.points ?? 0);
+        const peakVal = Number(acc.peakRR ?? rrVal);
+        const ansVal = Number(acc.answered ?? acc.totalAnswered ?? 0);
+        const adminTs = Number(acc.adminOverrideAt || 0);
 
-    if (!result[normKey]) {
-      result[normKey] = {
-        ...acc,
-        username: displayName,
-        role: acc.role || "student",
-        rr: rrVal,
-        peakRR: Math.max(rrVal, peakVal),
-        answered: ansVal,
-        totalAnswered: ansVal
-      };
-    } else {
-      const prev = result[normKey];
-      const bestRR = Math.max(Number(prev.rr || 0), rrVal);
-      const bestAns = Math.max(Number(prev.answered || 0), ansVal);
-      result[normKey] = {
-        ...prev,
-        ...acc,
-        username: displayName,
-        rr: bestRR,
-        peakRR: Math.max(Number(prev.peakRR || 0), peakVal, bestRR),
-        answered: bestAns,
-        totalAnswered: bestAns
-      };
+        if (!result[normKey]) {
+            result[normKey] = {
+                ...acc,
+                username: displayName,
+                role: acc.role || "student",
+                rr: rrVal,
+                peakRR: Math.max(rrVal, peakVal),
+                answered: ansVal,
+                totalAnswered: ansVal,
+                adminOverrideAt: adminTs
+            };
+        } else {
+            const prev = result[normKey];
+            const prevAdminTs = Number(prev.adminOverrideAt || 0);
+            if (adminTs > prevAdminTs) {
+                result[normKey] = {
+                    ...prev,
+                    ...acc,
+                    username: displayName,
+                    rr: rrVal,
+                    peakRR: peakVal,
+                    answered: ansVal,
+                    totalAnswered: ansVal,
+                    adminOverrideAt: adminTs
+                };
+            } else if (prevAdminTs > adminTs) {
+                continue;
+            } else {
+                const bestRR = Math.max(Number(prev.rr || 0), rrVal);
+                const bestAns = Math.max(Number(prev.answered || 0), ansVal);
+                result[normKey] = {
+                    ...prev,
+                    ...acc,
+                    username: displayName,
+                    rr: bestRR,
+                    peakRR: Math.max(Number(prev.peakRR || 0), bestRR, peakVal),
+                    answered: bestAns,
+                    totalAnswered: bestAns
+                };
+            }
+        }
     }
-  }
-  return result;
+    return result;
 }
-
+  
 // 1. Tự động bắt sự kiện lưu localStorage để đẩy điểm lên Firebase ngay lập tức
 const _origSetItem = localStorage.setItem.bind(localStorage);
 localStorage.setItem = function(key, value) {
@@ -4530,25 +4549,33 @@ async function syncFromFirebase(manual = false) {
     const localAccounts = rawLocal ? JSON.parse(rawLocal) : {};
 
     // Gộp dữ liệu máy & cloud, ưu tiên giữ điểm cao nhất
-    const merged = mergeAccountsKeepBest(
-      localAccounts,
-      (cloudAccounts && typeof cloudAccounts === "object" && !cloudAccounts.error) ? cloudAccounts : {}
-    );
+            const safeCloud = (cloudAccounts && typeof cloudAccounts === "object") ? cloudAccounts : {};
+        const merged = mergeAccountsKeepBest(localAccounts, safeCloud, cloudAccounts !== null);
 
-    // Đồng bộ ngược lại vào biến userData đang đăng nhập để không bị reset về 0 RR
-    if (typeof userData !== "undefined" && userData && userData.username) {
-      const myKey = normalizeAccountKey(userData.username);
-      if (merged[myKey]) {
-        userData.rr = Math.max(Number(userData.rr || 0), merged[myKey].rr);
-        userData.peakRR = Math.max(Number(userData.peakRR || 0), merged[myKey].peakRR);
-        const bestAns = Math.max(Number(userData.totalAnswered || 0), merged[myKey].answered);
-        userData.totalAnswered = bestAns;
-        userData.answered = bestAns;
-        merged[myKey].rr = userData.rr;
-        merged[myKey].peakRR = userData.peakRR;
-        merged[myKey].answered = bestAns;
-        merged[myKey].totalAnswered = bestAns;
-
+        // Đồng bộ ngược lại vào biến userData đang đăng nhập
+        if (typeof userData !== "undefined" && userData && userData.username) {
+            const myKey = normalizeAccountKey(userData.username);
+            if (merged[myKey]) {
+                const cloudAcc = safeCloud[myKey];
+                if (cloudAcc && Number(cloudAcc.adminOverrideAt || 0) > Number(userData.adminOverrideAt || 0)) {
+                    userData.rr = Number(cloudAcc.rr || 0);
+                    userData.peakRR = Number(cloudAcc.peakRR || userData.rr);
+                    userData.totalAnswered = Number(cloudAcc.totalAnswered || 0);
+                    userData.answered = userData.totalAnswered;
+                    userData.adminOverrideAt = Number(cloudAcc.adminOverrideAt);
+                } else {
+                    userData.rr = Math.max(Number(userData.rr || 0), Number(merged[myKey].rr || 0));
+                    userData.peakRR = Math.max(Number(userData.peakRR || 0), Number(merged[myKey].peakRR || 0));
+                    const bestAns = Math.max(Number(userData.totalAnswered || 0), Number(merged[myKey].totalAnswered || 0));
+                    userData.totalAnswered = bestAns;
+                    userData.answered = bestAns;
+                }
+                merged[myKey].rr = userData.rr;
+                merged[myKey].peakRR = userData.peakRR;
+                merged[myKey].answered = userData.totalAnswered;
+                merged[myKey].totalAnswered = userData.totalAnswered;
+                merged[myKey].adminOverrideAt = userData.adminOverrideAt || merged[myKey].adminOverrideAt || 0;
+                
         if (typeof STORAGE_KEY !== "undefined") {
           _origSetItem(STORAGE_KEY, JSON.stringify(userData));
         }
