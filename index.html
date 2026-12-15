@@ -2925,12 +2925,7 @@ async function askSageRealData(customQuery) {
                 db[normalizedKey] = { ...userData };
                 localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
 
-                if (remember) {
-                    saveUserData();
-                } else {
-                    localStorage.removeItem(STORAGE_KEY);
-                    updateAllUserUI();
-                }
+                saveUserData();
 
                 closeLoginModal();
                 renderPracticeTopics();
@@ -2972,12 +2967,7 @@ async function askSageRealData(customQuery) {
                 userData.loginTime = timeStr;
             }
 
-            if (remember) {
-                saveUserData();
-            } else {
-                localStorage.removeItem(STORAGE_KEY);
-                updateAllUserUI();
-            }
+            saveUserData();
 
             closeLoginModal();
             renderPracticeTopics();
