@@ -3484,7 +3484,7 @@ async function adminSaveUserAnswered(key) {
   } catch (e) {} finally {
     window.__ADMIN_MUTATING__ = false;
   }
-}
+
 function adminQuickDeltaRR(key, delta) {
     const inputEl = document.getElementById('rr-input-' + key);
     if (!inputEl) return;
