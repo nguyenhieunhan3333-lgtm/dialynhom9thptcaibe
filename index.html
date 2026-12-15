@@ -1080,7 +1080,7 @@
                                     <span class="px-2 py-0.5 bg-cyan-900/40 text-cyan-300 border border-cyan-500/50">Bạch Kim (600+)</span>
                                     <span class="px-2 py-0.5 bg-emerald-900/40 text-val-sage border border-val-sage/50">Ascendant (900+)</span>
                                     <span class="px-2 py-0.5 bg-rose-900/40 text-val-red border border-val-red/50">Immortal (1250+)</span>
-                                    <span class="px-2 py-0.5 bg-amber-500/20 text-val-gold border border-val-gold">Radiant (1650+)</span>
+                                    <span class="px-2 py-0.5 bg-amber-500/20 text-val-gold border border-val-gold">Radiant (3000+)</span>
                                 </div>
                             </div>
                         </div>
@@ -2577,7 +2577,7 @@ async function askSageRealData(customQuery) {
             { name: 'Bạch Kim', minRR: 600, color: 'text-cyan-300' },
             { name: 'Ascendant', minRR: 900, color: 'text-val-sage' },
             { name: 'Immortal', minRR: 1250, color: 'text-val-red' },
-            { name: 'Radiant', minRR: 1650, color: 'text-val-gold' }
+            { name: 'Radiant', minRR: 3000, color: 'text-val-gold' }
         ];
 
         const STORAGE_KEY = 'geography11_tactical_user_v4';
@@ -4717,8 +4717,8 @@ function renderGlobalLeaderboard(accountsObj) {
   window.__LAST_LB_ACCOUNTS__ = accountsObj;
 
   // Ngưỡng mở khóa & giới hạn slot chuẩn Valorant đầu mùa
-  const RAD_MIN = 1850, RAD_CAP = 5;
-  const IMM_MIN = 850,  IMM_CAP = 10;
+  const RAD_MIN = 3000, RAD_CAP = 5;
+  const IMM_MIN = 1250,  IMM_CAP = 10;
   const ASC_MIN = 640,  ASC_CAP = 30;
 
   let radCount = 0, immCount = 0, ascCount = 0;
@@ -4827,19 +4827,19 @@ function renderGlobalLeaderboard(accountsObj) {
   if (activeTab === "RADIANT") {
     tbody.innerHTML = radList.length
       ? radList.map(renderRow).join("")
-      : renderEmptySlotRow("✦ CHƯA CÓ ĐẶC VỤ NÀO CHẠM MỐC 1.850 RR — NGAI VÀNG RADIANT (0/5) ĐANG TRỐNG!");
+      : renderEmptySlotRow("✦ CHƯA CÓ ĐẶC VỤ NÀO CHẠM MỐC 3000 RR — NGAI VÀNG RADIANT (0/5) ĐANG TRỐNG!");
   } else if (activeTab === "IMMORTAL") {
     tbody.innerHTML = immList.length
       ? immList.map(renderRow).join("")
-      : renderEmptySlotRow("◆ CHƯA CÓ ĐẶC VỤ NÀO CHẠM MỐC 850 RR — BẢNG IMMORTAL (0/10) ĐANG CHỜ CHỦ NHÂN!");
+      : renderEmptySlotRow("◆ CHƯA CÓ ĐẶC VỤ NÀO CHẠM MỐC 1250 RR — BẢNG IMMORTAL (0/10) ĐANG CHỜ CHỦ NHÂN!");
   } else if (activeTab === "ASCENDANT") {
     tbody.innerHTML = ascList.map(renderRow).join("");
   } else {
     tbody.innerHTML =
-      renderSectionHeader(`✦ CẤP 1 // RADIANT (${radList.length}/5 SLOT)`, "MỞ KHÓA KHI ĐẠT 1.850+ RR", "border-yellow-200", "text-yellow-200") +
-      (radList.length ? radList.map(renderRow).join("") : renderEmptySlotRow("🔒 CHƯA CÓ ĐẶC VỤ ĐẠT NGƯỠNG 1.050 RR — HÃY LÀ NGƯỜI ĐẦU TIÊN LÊN RADIANT!")) +
-      renderSectionHeader(`◆ CẤP 2 // IMMORTAL (${immList.length}/10 SLOT)`, "MỞ KHÓA KHI ĐẠT 850+ RR", "border-[#FF4655]", "text-[#FF4655]") +
-      (immList.length ? immList.map(renderRow).join("") : renderEmptySlotRow("🔒 CHƯA CÓ ĐẶC VỤ ĐẠT NGƯỠNG 850 RR — HÃY LÀ NGƯỜI ĐẦU TIÊN LÊN IMMORTAL!")) +
+      renderSectionHeader(`✦ CẤP 1 // RADIANT (${radList.length}/5 SLOT)`, "MỞ KHÓA KHI ĐẠT 3000+ RR", "border-yellow-200", "text-yellow-200") +
+      (radList.length ? radList.map(renderRow).join("") : renderEmptySlotRow("🔒 CHƯA CÓ ĐẶC VỤ ĐẠT NGƯỠNG 3000 RR — HÃY LÀ NGƯỜI ĐẦU TIÊN LÊN RADIANT!")) +
+      renderSectionHeader(`◆ CẤP 2 // IMMORTAL (${immList.length}/10 SLOT)`, "MỞ KHÓA KHI ĐẠT 1250+ RR", "border-[#FF4655]", "text-[#FF4655]") +
+      (immList.length ? immList.map(renderRow).join("") : renderEmptySlotRow("🔒 CHƯA CÓ ĐẶC VỤ ĐẠT NGƯỠNG 1250+ RR — HÃY LÀ NGƯỜI ĐẦU TIÊN LÊN IMMORTAL!")) +
       renderSectionHeader(`▲ CẤP 3 // ASCENDANT (${ascList.length}/30 SLOT)`, "GIỚI HẠN 30 ĐẶC VỤ (640+ RR)", "border-emerald-400", "text-emerald-400") +
       ascList.map(renderRow).join("") +
       (restList.length ? renderSectionHeader(`// CÁC ĐẶC VỤ KHÁC (${restList.length} NGƯỜI)`, "ĐANG CẠNH TRANH LÊN ASCENDANT", "border-gray-600", "text-gray-400") + restList.map(renderRow).join("") : "");
