@@ -3366,7 +3366,7 @@ function saveEditedQuestion() {
                         </td>
                         <td class="py-3 px-4 text-center font-mono font-bold text-val-red">${acc.rr || 0} RR</td>
                                            <td class="py-3 px-4 text-center">
-                        <input type="number" id="ans-input-${k}" value="${acc.totalAnswered || 0}" min="0" class="w-16 px-1.5 py-1 border border-gray-300 text-xs font-mono text-center text-black bg-white" title="Số câu đã làm">
+                        <input type="number" id="ans-input-${k}" value="${acc.totalAnswered || 0}" min="0" onchange="adminSaveUserAnswered('${k}')" class="w-16 px-1.5 py-1 border border-gray-300 text-xs font-mono text-center text-black bg-white" title="Số câu đã làm">
                     </td>
                     <td class="py-3 px-4 text-right">
                         <div class="flex flex-wrap items-center justify-end gap-1 mb-1">
