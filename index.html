@@ -5050,6 +5050,18 @@ document.addEventListener("DOMContentLoaded", () => {
   syncFromFirebase(false);
   setInterval(() => syncFromFirebase(false), 15000);
 });
+(function forceRestoreSession() {
+  try {
+    const raw = localStorage.getItem('geography11_tactical_user_v4');
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && saved.username) {
+        userData = { ...createDefaultUserData(), ...saved };
+        if (typeof updateAllUserUI === 'function') updateAllUserUI();
+      }
+    }
+  } catch (e) {}
+})();
    </script>
 </body>
 </html>
