@@ -2170,9 +2170,8 @@ async function askSageRealData(customQuery) {
   if (inputEl && customQuery) inputEl.value = customQuery;
 
   outEl.classList.remove('hidden');
-   outEl.innerHTML = `<div style="color:#38bdf8;font-size:13px;">⏳ Đang tra cứu dữ liệu toàn cầu cho "${rawQ}"...</div>`;
+    outEl.innerHTML = `<div style="color:#38bdf8;font-size:13px;">⏳ Đang tra cứu dữ liệu toàn cầu cho "${rawQ}"...</div>`;
 
-  // Từ điển tiếng Việt -> mã quốc gia chuẩn ISO-3
   const VI_TO_ISO3 = {
     "việt nam": "VNM", "viet nam": "VNM", "hoa kỳ": "USA", "mỹ": "USA", "usa": "USA", "america": "USA",
     "trung quốc": "CHN", "china": "CHN", "nhật bản": "JPN", "nhật": "JPN", "japan": "JPN",
@@ -2199,64 +2198,80 @@ async function askSageRealData(customQuery) {
     "niu di-lân": "NZL", "new zealand": "NZL", "i-ran": "IRN", "i-rắc": "IRQ", "isra-el": "ISR", "israel": "ISR"
   };
 
-  // Tách bỏ chữ "dân số", "gdp", "diện tích"... để lấy đúng tên nước
   const cleanName = q
     .replace(/^(dân số|gdp|tổng sản phẩm quốc nội|diện tích|thủ đô|khu vực|châu lục|số liệu|thông tin|nước|quốc gia)\s+/gi, "")
     .replace(/\s+(là bao nhiêu|bao nhiêu|hiện nay|mới nhất|\?)$/gi, "")
     .trim();
 
   try {
-    if (!window._ALL_COUNTRIES_CACHE) {
-      const res = await fetch("https://restcountries.com/v3.1/all?fields=name,cca3,translations,population,area,capital,region,subregion");
-      if (!res.ok) throw new Error("API error");
-      window._ALL_COUNTRIES_CACHE = await res.json();
+    // 1. Lấy danh sách toàn bộ ~296 quốc gia & vùng lãnh thổ từ World Bank (file cực nhẹ ~45KB)
+    if (!window._WB_ALL_COUNTRIES) {
+      const res = await fetch("https://api.worldbank.org/v2/country?format=json&per_page=350");
+      if (!res.ok) throw new Error("WB list error");
+      const json = await res.json();
+      window._WB_ALL_COUNTRIES = (json[1] || []).filter(c => c.region && c.region.id !== "NA");
     }
-    const countries = window._ALL_COUNTRIES_CACHE;
+
+    const countries = window._WB_ALL_COUNTRIES;
     const mappedIso = VI_TO_ISO3[cleanName];
 
     const country = countries.find(c => {
-      if (mappedIso && c.cca3 === mappedIso) return true;
-      const common = (c.name?.common || "").toLowerCase();
-      const official = (c.name?.official || "").toLowerCase();
-      const cca3 = (c.cca3 || "").toLowerCase();
-      if (common === cleanName || official === cleanName || cca3 === cleanName) return true;
-      return c.translations && Object.values(c.translations).some(
-        t => (t.common || "").toLowerCase() === cleanName || (t.official || "").toLowerCase() === cleanName
-      );
-    }) || countries.find(c => cleanName.length >= 3 && (c.name?.common || "").toLowerCase().includes(cleanName));
+      if (mappedIso && c.id === mappedIso) return true;
+      const name = (c.name || "").toLowerCase();
+      const id = (c.id || "").toLowerCase();
+      const iso2 = (c.iso2Code || "").toLowerCase();
+      return name === cleanName || id === cleanName || iso2 === cleanName;
+    }) || countries.find(c => cleanName.length >= 3 && (c.name || "").toLowerCase().includes(cleanName));
 
     if (!country) {
-      outEl.innerHTML = `<div style="color:#fbbf24;font-size:13px;">⚠ Không tìm thấy quốc gia "${cleanName}". Hãy thử gõ tên chuẩn (VD: Ý, Italy, Pháp, Đức, Hàn Quốc, Brazil...).</div>`;
+      outEl.innerHTML = `<div style="color:#fbbf24;font-size:13px;">⚠ Không tìm thấy quốc gia "${cleanName}". Hãy thử gõ tên chuẩn (VD: Ý, Italy, Pháp, Đức, Trung Quốc, Mỹ...).</div>`;
       return;
     }
 
-    let gdpText = "Đang cập nhật";
-    let gdpYear = "";
-    try {
-      const wbRes = await fetch(`https://api.worldbank.org/v2/country/${country.cca3}/indicator/NY.GDP.MKTP.CD?format=json&per_page=5`);
-      const wbJson = await wbRes.json();
-      const validGdp = Array.isArray(wbJson[1]) ? wbJson[1].find(item => item.value !== null) : null;
-      if (validGdp) {
-        gdpText = `${(validGdp.value / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tỉ USD`;
-        gdpYear = ` (${validGdp.date})`;
-      }
-    } catch (_) {}
+    // 2. Lấy đồng thời Dân số, Diện tích, GDP mới nhất của quốc gia đó từ World Bank
+    const getWBIndicator = async (code) => {
+      try {
+        const r = await fetch(`https://api.worldbank.org/v2/country/${country.id}/indicator/${code}?format=json&per_page=5`);
+        const j = await r.json();
+        return Array.isArray(j[1]) ? j[1].find(x => x.value !== null) : null;
+      } catch (_) { return null; }
+    };
 
-    const popFormatted = Number(country.population || 0).toLocaleString("vi-VN") + " người";
-    const areaFormatted = Number(country.area || 0).toLocaleString("vi-VN") + " km²";
-    const capital = Array.isArray(country.capital) ? country.capital.join(", ") : (country.capital || "Không rõ");
+    const [popObj, areaObj, gdpObj] = await Promise.all([
+      getWBIndicator("SP.POP.TOTL"),
+      getWBIndicator("AG.SRF.TOTL.K2"),
+      getWBIndicator("NY.GDP.MKTP.CD")
+    ]);
+
+    const popText = popObj ? `${Math.round(popObj.value).toLocaleString("vi-VN")} người (${popObj.date})` : "Đang cập nhật";
+    const areaText = areaObj ? `${Number(areaObj.value).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} km²` : "Đang cập nhật";
+    const gdpText = gdpObj ? `${(gdpObj.value / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tỉ USD (${gdpObj.date})` : "Đang cập nhật";
 
     outEl.innerHTML = `
       <div style="line-height:1.65;font-size:13px;">
-        <div style="font-weight:700;color:#34d399;margin-bottom:4px;">🌍 ${country.name.common} (${country.cca3}) — ${country.subregion || country.region}</div>
-        <div>• <b>Thủ đô:</b> ${capital}</div>
-        <div>• <b>Dân số:</b> ${popFormatted}</div>
-        <div>• <b>Diện tích:</b> ${areaFormatted}</div>
-        <div>• <b>GDP thực tế${gdpYear}:</b> ${gdpText}</div>
+        <div style="font-weight:700;color:#34d399;margin-bottom:4px;">🌍 ${country.name} (${country.id}) — ${country.region.value}</div>
+        <div>• <b>Thủ đô:</b> ${country.capitalCity || "Không rõ"}</div>
+        <div>• <b>Dân số:</b> ${popText}</div>
+        <div>• <b>Diện tích:</b> ${areaText}</div>
+        <div>• <b>Quy mô GDP:</b> ${gdpText}</div>
       </div>
     `;
   } catch (err) {
-    outEl.innerHTML = `<div style="color:#f87171;font-size:13px;">❌ Lỗi kết nối dữ liệu quốc tế. Vui lòng thử lại sau vài giây.</div>`;
+    // Fallback sang kho SGK 11 nội bộ nếu mất mạng hoàn toàn
+    const sgkKey = Object.keys(REAL_WORLD_STATS || {}).find(k => cleanName.includes(k) || k.includes(cleanName));
+    const sgkData = sgkKey ? REAL_WORLD_STATS[sgkKey] : null;
+    if (sgkData) {
+      outEl.innerHTML = `
+        <div style="line-height:1.65;font-size:13px;">
+          <div style="font-weight:700;color:#34d399;margin-bottom:4px;">📘 ${sgkData.name} (Dữ liệu chuẩn SGK 11)</div>
+          <div>• <b>Diện tích:</b> ${sgkData.area}</div>
+          <div>• <b>Dân số:</b> ${sgkData.pop}</div>
+          <div>• <b>Quy mô GDP:</b> ${sgkData.gdp}</div>
+        </div>
+      `;
+    } else {
+      outEl.innerHTML = `<div style="color:#f87171;font-size:13px;">❌ Lỗi kết nối mạng tới World Bank. Vui lòng kiểm tra Wi-Fi/4G và thử lại.</div>`;
+    }
   }
 }
       function initSageModule() {
