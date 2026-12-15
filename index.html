@@ -3459,7 +3459,32 @@ async function adminSaveUserRR(key) {
         window.__ADMIN_MUTATING__ = false;
     }
 }
-
+async function adminSaveUserAnswered(key) {
+  const inputEl = document.getElementById('ans-input-' + key);
+  if (!inputEl) return;
+  const next = Math.max(0, parseInt(inputEl.value || '0', 10) || 0);
+  window.__ADMIN_MUTATING__ = true;
+  try {
+    const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
+    if (db[key]) {
+      db[key].totalAnswered = next;
+      if ((db[key].totalCorrect || 0) > next) db[key].totalCorrect = next;
+      db[key].adminOverrideAt = Date.now();
+      localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
+    }
+    if (typeof userData !== 'undefined' && userData.username === key) {
+      userData.totalAnswered = next;
+      if ((userData.totalCorrect || 0) > next) userData.totalCorrect = next;
+      if (typeof STORAGE_KEY !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+      if (typeof updateAllUserUI === 'function') updateAllUserUI();
+    }
+    if (typeof syncToFirebase === 'function') await syncToFirebase(true);
+    if (typeof pushAccountsToFirebase === 'function') await pushAccountsToFirebase();
+    renderAdminAccountsTable();
+  } catch (e) {} finally {
+    window.__ADMIN_MUTATING__ = false;
+  }
+}
 function adminQuickDeltaRR(key, delta) {
     const inputEl = document.getElementById('rr-input-' + key);
     if (!inputEl) return;
