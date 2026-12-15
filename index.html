@@ -2230,7 +2230,7 @@ async function askSageRealData(customQuery) {
     // 2. Lấy đồng thời Dân số, Diện tích, GDP mới nhất của quốc gia đó từ World Bank
     const getWBIndicator = async (code) => {
       try {
-        const r = await fetch(`https://api.worldbank.org/v2/country/${country.id}/indicator/${code}?format=json&per_page=5`);
+        const r = await fetch(`https://api.worldbank.org/v2/country/${country.id}/indicator/${code}?format=json&per_page=10`);
         const j = await r.json();
         return Array.isArray(j[1]) ? j[1].find(x => x.value !== null) : null;
       } catch (_) { return null; }
