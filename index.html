@@ -3468,6 +3468,7 @@ async function adminSaveUserAnswered(key) {
     const db = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
     if (db[key]) {
       db[key].totalAnswered = next;
+      db[key].answered = next;
       if ((db[key].totalCorrect || 0) > next) db[key].totalCorrect = next;
       db[key].adminOverrideAt = Date.now();
       localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
@@ -3756,8 +3757,8 @@ if (mode === 'ranked' && !userData.username) {
                 userData.topicStats[qObj.topicId].total += 1;
                 if (isCorrect) userData.topicStats[qObj.topicId].correct += 1;
             }
-            userData.totalAnswered += 1;
-
+userData.totalAnswered += 1;
+userData.answered = (userData.answered || 0) + 1;
             if (isCorrect) {
                 currentQuiz.correctCount++;
                 userData.totalCorrect += 1;
