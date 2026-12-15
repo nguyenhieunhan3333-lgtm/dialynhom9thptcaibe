@@ -4717,7 +4717,7 @@ function renderGlobalLeaderboard(accountsObj) {
   window.__LAST_LB_ACCOUNTS__ = accountsObj;
 
   // Ngưỡng mở khóa & giới hạn slot chuẩn Valorant đầu mùa
-  const RAD_MIN = 1050, RAD_CAP = 5;
+  const RAD_MIN = 1850, RAD_CAP = 5;
   const IMM_MIN = 850,  IMM_CAP = 10;
   const ASC_MIN = 640,  ASC_CAP = 30;
 
@@ -4827,7 +4827,7 @@ function renderGlobalLeaderboard(accountsObj) {
   if (activeTab === "RADIANT") {
     tbody.innerHTML = radList.length
       ? radList.map(renderRow).join("")
-      : renderEmptySlotRow("✦ CHƯA CÓ ĐẶC VỤ NÀO CHẠM MỐC 1.050 RR — NGAI VÀNG RADIANT (0/5) ĐANG TRỐNG!");
+      : renderEmptySlotRow("✦ CHƯA CÓ ĐẶC VỤ NÀO CHẠM MỐC 1.850 RR — NGAI VÀNG RADIANT (0/5) ĐANG TRỐNG!");
   } else if (activeTab === "IMMORTAL") {
     tbody.innerHTML = immList.length
       ? immList.map(renderRow).join("")
@@ -4836,7 +4836,7 @@ function renderGlobalLeaderboard(accountsObj) {
     tbody.innerHTML = ascList.map(renderRow).join("");
   } else {
     tbody.innerHTML =
-      renderSectionHeader(`✦ CẤP 1 // RADIANT (${radList.length}/5 SLOT)`, "MỞ KHÓA KHI ĐẠT 1.050+ RR", "border-yellow-200", "text-yellow-200") +
+      renderSectionHeader(`✦ CẤP 1 // RADIANT (${radList.length}/5 SLOT)`, "MỞ KHÓA KHI ĐẠT 1.850+ RR", "border-yellow-200", "text-yellow-200") +
       (radList.length ? radList.map(renderRow).join("") : renderEmptySlotRow("🔒 CHƯA CÓ ĐẶC VỤ ĐẠT NGƯỠNG 1.050 RR — HÃY LÀ NGƯỜI ĐẦU TIÊN LÊN RADIANT!")) +
       renderSectionHeader(`◆ CẤP 2 // IMMORTAL (${immList.length}/10 SLOT)`, "MỞ KHÓA KHI ĐẠT 850+ RR", "border-[#FF4655]", "text-[#FF4655]") +
       (immList.length ? immList.map(renderRow).join("") : renderEmptySlotRow("🔒 CHƯA CÓ ĐẶC VỤ ĐẠT NGƯỠNG 850 RR — HÃY LÀ NGƯỜI ĐẦU TIÊN LÊN IMMORTAL!")) +
