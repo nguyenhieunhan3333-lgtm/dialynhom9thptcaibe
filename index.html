@@ -2170,7 +2170,7 @@ async function askSageRealData(customQuery) {
   if (inputEl && customQuery) inputEl.value = customQuery;
 
   outEl.classList.remove('hidden');
-    outEl.innerHTML = `<div style="color:#38bdf8;font-size:13px;">⏳ Đang tra cứu dữ liệu toàn cầu cho "${rawQ}"...</div>`;
+    outEl.innerHTML = `<div style="line-height:1.75;font-size:14px;color:#f1f5f9;">⏳ Đang tra cứu dữ liệu toàn cầu cho "${rawQ}"...</div>`;
 
   const VI_TO_ISO3 = {
     "việt nam": "VNM", "viet nam": "VNM", "hoa kỳ": "USA", "mỹ": "USA", "usa": "USA", "america": "USA",
