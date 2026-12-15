@@ -2254,13 +2254,13 @@ async function askSageRealData(customQuery) {
     const areaText = areaObj ? `${Number(areaObj.value).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} km²` : "Đang cập nhật";
     const gdpText = gdpObj ? `${(gdpObj.value / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tỉ USD (${gdpObj.date})` : "Đang cập nhật";
 
-    outEl.innerHTML = `
-      <div style="line-height:1.65;font-size:13px;">
-        <div style="font-weight:700;color:#34d399;margin-bottom:4px;">🌍 ${country.name} (${country.id}) — ${country.region.value}</div>
-        <div>• <b>Thủ đô:</b> ${country.capitalCity || "Không rõ"}</div>
-        <div>• <b>Dân số:</b> ${popText}</div>
-        <div>• <b>Diện tích:</b> ${areaText}</div>
-        <div>• <b>Quy mô GDP:</b> ${gdpText}</div>
+        outEl.innerHTML = `
+      <div style="line-height:1.75;font-size:14px;color:#f1f5f9;">
+        <div style="font-weight:700;color:#34d399;font-size:15px;margin-bottom:6px;">🌍 ${country.name} (${country.id}) — ${country.region.value}</div>
+        <div>• <span style="color:#94a3b8;">Thủ đô:</span> <b style="color:#ffffff;">${country.capitalCity || "Không rõ"}</b></div>
+        <div>• <span style="color:#94a3b8;">Dân số:</span> <b style="color:#fde047;">${popText}</b></div>
+        <div>• <span style="color:#94a3b8;">Diện tích:</span> <b style="color:#38bdf8;">${areaText}</b></div>
+        <div>• <span style="color:#94a3b8;">Quy mô GDP:</span> <b style="color:#4ade80;">${gdpText}</b></div>
       </div>
     `;
   } catch (err) {
