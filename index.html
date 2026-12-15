@@ -4592,7 +4592,7 @@ async function syncFromFirebase(manual = false) {
 
     // Gộp dữ liệu máy & cloud, ưu tiên giữ điểm cao nhất
             const safeCloud = (cloudAccounts && typeof cloudAccounts === "object") ? cloudAccounts : {};
-        const merged = mergeAccountsKeepBest(localAccounts, safeCloud, cloudAccounts !== null);
+        const merged = mergeAccountsKeepBest(localAccounts, safeCloud, false);
 
         // Đồng bộ ngược lại vào biến userData đang đăng nhập
         if (typeof userData !== "undefined" && userData && userData.username) {
