@@ -306,12 +306,22 @@
                         <span id="login-password-error-text">Vui lòng nhập mật khẩu (tối thiểu 3 ký tự).</span>
                     </p>
                 </div>
-
+     <div id="register-pin-wrapper" class="hidden">
+       <label for="register-recovery-pin" class="block text-xs font-mono font-bold uppercase tracking-wider text-gray-300 mb-1.5">
+         Mã PIN khôi phục mật khẩu <span class="text-[#38bdf8]">*</span>
+       </label>
+       <input type="text" id="register-recovery-pin" placeholder="VD: 1234 hoặc ngày sinh (dùng khi quên MK)..."
+         class="w-full bg-[#1B2734] border border-white/25 focus:border-val-red text-white placeholder-gray-500 text-sm px-3.5 py-2.5 rounded-lg outline-none">
+       <p id="register-pin-error" class="hidden mt-1.5 text-xs font-mono text-val-red">Vui lòng nhập mã PIN khôi phục (tối thiểu 3 ký tự).</p>
+     </div>
                 <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-gray-400">
                     <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                         <input type="checkbox" id="login-remember" checked class="accent-[#FF4655] w-4 h-4">
                         <span>Ghi nhớ phiên đăng nhập trên thiết bị này</span>
                     </label>
+                              <button type="button" onclick="openForgotPasswordBox()" class="text-[#38bdf8] hover:text-white underline font-bold transition-colors">
+            Quên mật khẩu?
+          </button>
                 </div>
 
                 <button type="submit" class="val-btn w-full bg-val-red hover:bg-val-redHover text-white font-display font-bold text-lg uppercase tracking-wider py-3.5 px-6 flex items-center justify-center gap-2 cursor-pointer mt-2 shadow-lg">
@@ -319,6 +329,32 @@
                     <i data-lucide="arrow-right" class="w-5 h-5"></i>
                 </button>
             </form>
+                  <div id="forgot-password-box" class="hidden mt-2 p-4 rounded-xl bg-[#141E29] border border-[#38bdf8]/40 space-y-3">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#38bdf8]">🔑 Đặt lại mật khẩu mới</span>
+          <button type="button" onclick="closeForgotPasswordBox()" class="text-xs font-mono text-gray-400 hover:text-white">✕ Quay lại</button>
+        </div>
+        <div>
+          <label class="block text-xs font-mono text-gray-300 mb-1">Tên đăng nhập của bạn</label>
+          <input type="text" id="fp-username" placeholder="Nhập chính xác tên đăng nhập..."
+            class="w-full bg-[#1B2734] border border-white/20 focus:border-[#38bdf8] text-white text-sm px-3 py-2 rounded-lg outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-mono text-gray-300 mb-1">Mã PIN khôi phục (hoặc Mã ID học sinh)</label>
+          <input type="text" id="fp-pin" placeholder="Nhập mã PIN lúc đăng ký (tài khoản cũ nhập PIN mới)..."
+            class="w-full bg-[#1B2734] border border-white/20 focus:border-[#38bdf8] text-white text-sm px-3 py-2 rounded-lg outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-mono text-gray-300 mb-1">Mật khẩu mới (tối thiểu 4 ký tự)</label>
+          <input type="password" id="fp-new-pass" placeholder="Nhập mật khẩu mới..."
+            class="w-full bg-[#1B2734] border border-white/20 focus:border-[#38bdf8] text-white text-sm px-3 py-2 rounded-lg outline-none">
+        </div>
+        <p id="fp-msg" class="hidden text-xs font-mono"></p>
+        <button type="button" onclick="submitForgotPassword()"
+          class="w-full py-2.5 rounded-lg bg-[#0d9488] hover:bg-[#0f766e] text-white font-bold text-xs uppercase tracking-wider transition-colors">
+          Xác nhận đổi mật khẩu
+        </button>
+      </div>
         </div>
     </div>
 
@@ -2812,7 +2848,84 @@ async function askSageRealData(customQuery) {
         function closeLoginModal() {
             document.getElementById('login-modal').classList.add('hidden');
         }
+function openForgotPasswordBox() {
+  const form = document.getElementById('login-form');
+  const box = document.getElementById('forgot-password-box');
+  const loginUser = document.getElementById('login-username');
+  const fpUser = document.getElementById('fp-username');
+  const fpMsg = document.getElementById('fp-msg');
+  if (form) form.classList.add('hidden');
+  if (box) box.classList.remove('hidden');
+  if (fpUser && loginUser && loginUser.value.trim()) {
+    fpUser.value = loginUser.value.trim();
+  }
+  if (fpMsg) fpMsg.classList.add('hidden');
+}
 
+function closeForgotPasswordBox() {
+  const form = document.getElementById('login-form');
+  const box = document.getElementById('forgot-password-box');
+  if (box) box.classList.add('hidden');
+  if (form) form.classList.remove('hidden');
+}
+
+function submitForgotPassword() {
+  const uVal = (document.getElementById('fp-username')?.value || '').trim();
+  const pinVal = (document.getElementById('fp-pin')?.value || '').trim();
+  const newPass = document.getElementById('fp-new-pass')?.value || '';
+  const msgEl = document.getElementById('fp-msg');
+
+  const showFpMsg = (text, isOk) => {
+    if (!msgEl) return;
+    msgEl.textContent = text;
+    msgEl.className = `text-xs font-mono ${isOk ? 'text-emerald-400' : 'text-val-red'}`;
+    msgEl.classList.remove('hidden');
+  };
+
+  if (!uVal) return showFpMsg('Vui lòng nhập tên đăng nhập!', false);
+  const key = uVal.toLowerCase();
+  if (key === 'admin') return showFpMsg('Tài khoản Admin không thể đặt lại tại đây!', false);
+
+  let accounts = {};
+  try {
+    accounts = JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
+  } catch (_) { accounts = {}; }
+
+  const acc = accounts[key];
+  if (!acc) return showFpMsg('Không tìm thấy tên đăng nhập này trên thiết bị!', false);
+
+  if (acc.recoveryPin) {
+    const matchPin = pinVal === acc.recoveryPin;
+    const matchId = acc.studentId && pinVal.toUpperCase() === String(acc.studentId).toUpperCase();
+    if (!matchPin && !matchId) {
+      return showFpMsg('Mã PIN khôi phục hoặc Mã ID học sinh không đúng!', false);
+    }
+  } else {
+    if (pinVal.length < 3) {
+      return showFpMsg('Tài khoản cũ chưa có PIN: hãy nhập 1 mã PIN mới (tối thiểu 3 ký tự)!', false);
+    }
+    acc.recoveryPin = pinVal;
+  }
+
+  if (newPass.length < 4) {
+    return showFpMsg('Mật khẩu mới phải có ít nhất 4 ký tự!', false);
+  }
+
+  acc.password = newPass;
+  accounts[key] = acc;
+  localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(accounts));
+
+  showFpMsg('✅ Đổi mật khẩu thành công! Đang quay lại đăng nhập...', true);
+  const loginUser = document.getElementById('login-username');
+  const loginPass = document.getElementById('login-password');
+  if (loginUser) loginUser.value = acc.username || uVal;
+  if (loginPass) loginPass.value = newPass;
+
+  setTimeout(() => {
+    closeForgotPasswordBox();
+    switchAuthMode('login');
+  }, 1200);
+}
         function toggleLoginPasswordVisibility() {
             const inp = document.getElementById('login-password');
             const icon = document.getElementById('login-eye-icon');
@@ -2872,12 +2985,16 @@ async function askSageRealData(customQuery) {
                 if (userInput) userInput.placeholder = 'Tạo tên đăng nhập mới (VD: nam11a1)...';
                 if (passInput) passInput.placeholder = 'Tạo mật khẩu (tối thiểu 4 ký tự)...';
                 if (submitBtn) submitBtn.innerHTML = '<span>HOÀN TẤT ĐĂNG KÝ</span> <i data-lucide="user-plus" class="w-4 h-4"></i>';
+                        const pinWrap = document.getElementById('register-pin-wrapper');
+        if (pinWrap) pinWrap.classList.remove('hidden');
             } else {
                 if (tabLogin) tabLogin.className = 'py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider bg-val-red text-white transition-all';
                 if (tabReg) tabReg.className = 'py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all';
                 if (userInput) userInput.placeholder = 'Nhập tên đăng nhập (VD: admin hoặc tên học sinh)...';
                 if (passInput) passInput.placeholder = 'Nhập mật khẩu...';
                 if (submitBtn) submitBtn.innerHTML = '<span>XÁC NHẬN ĐĂNG NHẬP</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>';
+                        const pinWrap = document.getElementById('register-pin-wrapper');
+        if (pinWrap) pinWrap.classList.add('hidden');
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -2908,6 +3025,13 @@ async function askSageRealData(customQuery) {
                 if (passErr) passErr.classList.remove('hidden');
                 isValid = false;
             }
+                const rawPin = (document.getElementById('register-recovery-pin')?.value || '').trim();
+    const pinErr = document.getElementById('register-pin-error');
+    if (pinErr) pinErr.classList.add('hidden');
+    if (currentAuthMode === 'register' && rawPin.length < 3) {
+        if (pinErr) pinErr.classList.remove('hidden');
+        isValid = false;
+    }
             if (!isValid) return;
 
             const normalizedKey = rawUsername.toLowerCase();
@@ -2932,6 +3056,7 @@ async function askSageRealData(customQuery) {
                 userData = createDefaultUserData();
                 userData.username = rawUsername;
                 userData.password = rawPassword;
+                 userData.recoveryPin = rawPin;
                 userData.role = 'student';
                                 userData.studentId = typeof generateStudentId === 'function' ? generateStudentId() : 'HV-' + Math.floor(100000 + Math.random() * 900000);
                 userData.loginTime = timeStr;
