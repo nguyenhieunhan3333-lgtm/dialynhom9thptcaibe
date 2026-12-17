@@ -4757,7 +4757,7 @@ if (classWrap) classWrap.classList.add('hidden');
                 const rawPin = (document.getElementById('register-recovery-pin')?.value || '').trim();
     const pinErr = document.getElementById('register-pin-error');
     if (pinErr) pinErr.classList.add('hidden');
-    // if (currentAuthMode === 'register' && rawPin.length < 3) {
+    if (currentAuthMode === 'register' && rawPin.length < 3) {
       //  if (pinErr) pinErr.classList.remove('hidden');
        // isValid = false;
     }
