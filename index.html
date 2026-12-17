@@ -4711,7 +4711,7 @@ function extractClassNumber(classText, usernameFallback) {
                 if (passInput) passInput.placeholder = 'Tạo mật khẩu (tối thiểu 4 ký tự)...';
                 if (submitBtn) submitBtn.innerHTML = '<span>HOÀN TẤT ĐĂNG KÝ</span> <i data-lucide="user-plus" class="w-4 h-4"></i>';
                         const pinWrap = document.getElementById('register-pin-wrapper');
-        if (pinWrap) pinWrap.classList.remove('hidden');
+       // if (pinWrap) pinWrap.classList.remove('hidden');
         const classWrap = document.getElementById('register-class-wrapper');
 if (classWrap) classWrap.classList.remove('hidden');
             } else {
@@ -4757,9 +4757,9 @@ if (classWrap) classWrap.classList.add('hidden');
                 const rawPin = (document.getElementById('register-recovery-pin')?.value || '').trim();
     const pinErr = document.getElementById('register-pin-error');
     if (pinErr) pinErr.classList.add('hidden');
-    if (currentAuthMode === 'register' && rawPin.length < 3) {
-        if (pinErr) pinErr.classList.remove('hidden');
-        isValid = false;
+    // if (currentAuthMode === 'register' && rawPin.length < 3) {
+      //  if (pinErr) pinErr.classList.remove('hidden');
+       // isValid = false;
     }
     const rawClass = (document.getElementById('register-class-input')?.value || '').trim();
     const classErr = document.getElementById('register-class-error');
