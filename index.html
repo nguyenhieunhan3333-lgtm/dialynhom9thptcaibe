@@ -1309,13 +1309,13 @@
         <!-- MODULE 02: MÁY TÍNH 13 CÔNG THỨC ĐỊA LÍ 11 (THAY SỐ TỪNG BƯỚC)        -->
         <!-- ===================================================================== -->
         <section id="view-calculator" class="hidden space-y-6">
-            <div class="bg-val-dark text-val-light p-6 val-cut border-l-4 border-val-red">
+            <div hidden class="bg-val-dark text-val-light p-6 val-cut border-l-4 border-val-red">
                 <div class="text-xs font-mono text-val-red uppercase tracking-widest mb-1">02 // CÔNG CỤ TÍNH TOÁN CHUYÊN DỤNG</div>
                 <h2 class="font-anton text-3xl sm:text-4xl uppercase tracking-wide text-white">MÁY TÍNH <span class="text-val-red">13 CÔNG THỨC ĐỊA LÍ 11</span></h2>
                 <p class="text-gray-300 text-sm mt-1">Hỗ trợ nhập cả dấu phẩy thập phân (<code class="text-val-cyan">228,3</code>) lẫn dấu chấm (<code class="text-val-cyan">228.3</code>), tự động hiển thị từng bước thay số, đơn vị chuẩn và quy tắc làm tròn.</p>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- Left: 13 Formulas List -->
                 <div class="lg:col-span-5 bg-white border border-val-dark/15 val-cut-sm overflow-hidden shadow-sm">
                     <div class="bg-val-dark text-white px-4 py-3 font-display font-bold uppercase tracking-wider text-base flex items-center justify-between">
@@ -1330,6 +1330,1715 @@
                     <!-- Rendered dynamically -->
                 </div>
             </div>
+            <!-- === BẮT ĐẦU CODE NÂNG CẤP MODULE 02 (DÁN TRỰC TIẾP TRONG <section id="view-calculator">) === -->
+<style>
+  #geo49-root, #geo49-root *, #geo49-root *::before, #geo49-root *::after {
+    box-sizing: border-box;
+  }
+  #geo49-root {
+    --g-dark: #0f1923;
+    --g-dark2: #172432;
+    --g-red: #ff4655;
+    --g-cyan: #0284c7;
+    --g-cyan-lt: #38bdf8;
+    --g-em: #059669;
+    --g-em-lt: #34d399;
+    --g-amb: #d97706;
+    --g-border: rgba(15, 25, 35, 0.16);
+    --g-muted: #52606d;
+    --g-soft: #f5f3ee;
+    color: #0f1923;
+    font-family: inherit;
+    line-height: 1.45;
+  }
+
+  /* Header đồng bộ phong cách Valorant của web */
+  #geo49-root .g-hero {
+    background: var(--g-dark);
+    color: #f8fafc;
+    padding: 20px 22px;
+    border-left: 4px solid var(--g-red);
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    margin-bottom: 16px;
+  }
+  #geo49-root .g-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--g-red);
+    margin-bottom: 4px;
+  }
+  #geo49-root .g-title {
+    margin: 0;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: 900;
+    line-height: 1.08;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+  }
+  #geo49-root .g-title span { color: var(--g-red); }
+  #geo49-root .g-sub {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: #cbd5e1;
+    max-width: 760px;
+  }
+  #geo49-root .g-sub code {
+    color: var(--g-cyan-lt);
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.12);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  #geo49-root .g-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  #geo49-root .g-badge {
+    font-family: ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: #f1f5f9;
+  }
+  #geo49-root .g-badge.cyan { border-color: rgba(56,189,248,0.45); color: #7dd3fc; background: rgba(56,189,248,0.12); }
+  #geo49-root .g-badge.em { border-color: rgba(52,211,153,0.45); color: #6ee7b7; background: rgba(52,211,153,0.12); }
+
+  /* Thanh chuyển 3 tab */
+  #geo49-root .g-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 560px) {
+    #geo49-root .g-tabs { grid-template-columns: 1fr; }
+  }
+  #geo49-root .g-tab {
+    cursor: pointer;
+    padding: 11px 12px;
+    background: #ffffff;
+    border: 1.5px solid var(--g-border);
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+    border-radius: 8px;
+  }
+  #geo49-root .g-tab:hover { border-color: var(--g-dark); color: var(--g-dark); }
+  #geo49-root .g-tab.active {
+    background: var(--g-dark);
+    border-color: var(--g-red);
+    border-bottom: 3px solid var(--g-red);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(15,25,35,0.16);
+  }
+  #geo49-root .g-pane { display: none; }
+  #geo49-root .g-pane.active { display: block; }
+
+  /* Layout Tab 1: Máy tính 2 cột */
+  #geo49-root .g-calc-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (min-width: 960px) {
+    #geo49-root .g-calc-layout { grid-template-columns: 5fr 7fr; }
+  }
+  #geo49-root .g-panel {
+    background: #ffffff;
+    border: 1px solid var(--g-border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(15,25,35,0.06);
+  }
+  #geo49-root .g-panel-head {
+    background: var(--g-dark);
+    color: #ffffff;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  #geo49-root .g-panel-head .right {
+    font-family: ui-monospace, monospace;
+    font-size: 10.5px;
+    color: var(--g-cyan-lt);
+  }
+  #geo49-root .g-search-wrap {
+    padding: 10px;
+    background: #f8fafc;
+    border-bottom: 1px solid rgba(15,25,35,0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #geo49-root .g-input, #geo49-root .g-select {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid rgba(15,25,35,0.2);
+    border-radius: 7px;
+    background: #ffffff;
+    color: #0f1923;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  #geo49-root .g-input:focus, #geo49-root .g-select:focus {
+    border-color: var(--g-red);
+    box-shadow: 0 0 0 2px rgba(255,70,85,0.15);
+  }
+  #geo49-root .g-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #geo49-root .g-chip {
+    cursor: pointer;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(15,25,35,0.18);
+    background: #ffffff;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    transition: all 0.14s ease;
+  }
+  #geo49-root .g-chip:hover { border-color: var(--g-red); color: var(--g-red); }
+  #geo49-root .g-chip.active {
+    background: var(--g-red);
+    border-color: var(--g-red);
+    color: #ffffff;
+  }
+  #geo49-root .g-chip.em.active {
+    background: var(--g-em);
+    border-color: var(--g-em);
+    color: #ffffff;
+  }
+  #geo49-root .g-calc-list {
+    max-height: 520px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #geo49-root .g-calc-item {
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    background: #ffffff;
+    border: none;
+    border-bottom: 1px solid #eceef2;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.12s ease;
+  }
+  #geo49-root .g-calc-item:hover { background: #f8fafc; }
+  #geo49-root .g-calc-item.active {
+    background: #ffe8eb;
+    color: #d92638;
+    font-weight: 800;
+    border-left: 3px solid var(--g-red);
+  }
+  #geo49-root .g-unit-pill {
+    font-family: ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--g-dark);
+    color: #ffffff;
+    padding: 3px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Solver bên phải */
+  #geo49-root .g-solver-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  #geo49-root .g-solver-title {
+    margin: 4px 0 0;
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--g-dark);
+    line-height: 1.25;
+  }
+  #geo49-root .g-formula-bar {
+    background: var(--g-dark);
+    color: #f8fafc;
+    border-left: 4px solid var(--g-red);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: ui-monospace, monospace;
+    font-size: 13.5px;
+    overflow-x: auto;
+  }
+  #geo49-root .g-field-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 560px) {
+    #geo49-root .g-field-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  }
+  #geo49-root .g-label {
+    display: block;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  #geo49-root .g-solver-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 4px;
+  }
+  #geo49-root .g-btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  #geo49-root .g-btn {
+    cursor: pointer;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1.5px solid var(--g-border);
+    background: #ffffff;
+    color: #0f1923;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    transition: all 0.14s ease;
+  }
+  #geo49-root .g-btn:hover { border-color: var(--g-dark); background: #f1f5f9; }
+  #geo49-root .g-btn.primary {
+    background: var(--g-red);
+    border-color: var(--g-red);
+    color: #ffffff;
+  }
+  #geo49-root .g-btn.primary:hover { background: #e13241; }
+
+  /* Hộp kết quả thay số từng bước */
+  #geo49-root .g-result-box {
+    background: #f0f9ff;
+    border: 1.5px solid #7dd3fc;
+    border-left: 4px solid var(--g-cyan);
+    border-radius: 8px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #geo49-root .g-result-box.warn {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    border-left-color: var(--g-amb);
+  }
+  #geo49-root .g-step {
+    font-size: 12.8px;
+    color: #1e293b;
+    line-height: 1.5;
+  }
+  #geo49-root .g-step strong { color: #0f1923; }
+  #geo49-root .g-final {
+    font-family: ui-monospace, monospace;
+    font-size: clamp(19px, 4vw, 24px);
+    font-weight: 900;
+    color: #0369a1;
+    word-break: break-word;
+  }
+  #geo49-root .g-result-box.warn .g-final { color: #b45309; font-size: 15px; }
+  #geo49-root .g-note {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 9px 11px;
+    border-radius: 7px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #78350f;
+  }
+  #geo49-root .g-note.fixed {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+  }
+
+  /* Phân số kiểu SGK & Căn bậc 2 */
+  #geo49-root .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.92em;
+    line-height: 1.15;
+  }
+  #geo49-root .frac .num {
+    padding: 0 5px 2px;
+    border-bottom: 1.5px solid currentColor;
+    text-align: center;
+  }
+  #geo49-root .frac .den {
+    padding: 2px 5px 0;
+    text-align: center;
+  }
+  #geo49-root .sqrt {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+  #geo49-root .sqrt .rad { font-size: 1.25em; line-height: 1; display: flex; align-items: center; padding-right: 1px; color: var(--g-cyan-lt); }
+  #geo49-root .sqrt .body { border-top: 1.5px solid var(--g-cyan-lt); padding: 2px 4px 0 2px; display: inline-flex; align-items: center; }
+
+  /* Tab 2: Lưới 49 thẻ công thức */
+  #geo49-root .g-card-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (min-width: 820px) {
+    #geo49-root .g-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #geo49-root .g-fcard.wide { grid-column: span 2; }
+  }
+  #geo49-root .g-fcard {
+    background: #ffffff;
+    border: 1px solid var(--g-border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 2px 8px rgba(15,25,35,0.05);
+  }
+  #geo49-root .g-fcard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #geo49-root .g-cat-tag {
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #e2e8f0;
+    color: #0f1923;
+  }
+  #geo49-root .t-kn { background: #e0f2fe; color: #0369a1; }
+  #geo49-root .t-kh { background: #fef3c7; color: #92400e; }
+  #geo49-root .t-tv { background: #ccfbf1; color: #0f766e; }
+  #geo49-root .t-dc { background: #fce7f3; color: #9d174d; }
+  #geo49-root .t-xh { background: #ede9fe; color: #5b21b6; }
+  #geo49-root .t-kt { background: #d1fae5; color: #065f46; }
+  #geo49-root .g-fcard-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--g-dark);
+    line-height: 1.3;
+  }
+  #geo49-root .g-fcard-title .num { color: var(--g-red); font-family: ui-monospace, monospace; margin-right: 4px; }
+  #geo49-root .g-f-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 0;
+    font-size: 12.8px;
+    color: #f8fafc;
+  }
+  #geo49-root .g-f-line + .g-f-line { border-top: 1px dashed rgba(255,255,255,0.16); }
+  #geo49-root .g-flab {
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(56,189,248,0.2);
+    color: #7dd3fc;
+  }
+  #geo49-root .g-uchip {
+    font-family: ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(251,191,36,0.2);
+    color: #fde68a;
+  }
+  #geo49-root .g-tbl-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid rgba(15,25,35,0.14);
+    border-radius: 7px;
+  }
+  #geo49-root .g-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.8px;
+    white-space: nowrap;
+  }
+  #geo49-root .g-tbl th {
+    background: var(--g-dark);
+    color: #38bdf8;
+    font-weight: 700;
+    text-align: left;
+    padding: 6px 8px;
+    border-right: 1px solid rgba(255,255,255,0.1);
+  }
+  #geo49-root .g-tbl td {
+    padding: 5px 8px;
+    color: #1e293b;
+    border-top: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    white-space: normal;
+    min-width: 64px;
+  }
+  #geo49-root .g-tbl tbody tr:nth-child(even) td { background: #f8fafc; }
+  #geo49-root .g-ex-toggle {
+    width: 100%;
+    cursor: pointer;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid #bae6fd;
+    background: #f0f9ff;
+    color: #0369a1;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #geo49-root .g-ex-body { display: none; flex-direction: column; gap: 8px; }
+  #geo49-root .g-ex-body.open { display: flex; }
+  #geo49-root .g-ex-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 9px 10px;
+    font-size: 12.3px;
+    color: #334155;
+  }
+  #geo49-root .g-ex-ans {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: #d1fae5;
+    color: #065f46;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  #geo49-root .g-legend {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 12px;
+    color: #334155;
+  }
+  #geo49-root .g-legend li + li { margin-top: 3px; }
+  #geo49-root .g-author {
+    font-family: ui-monospace, monospace;
+    font-size: 10.5px;
+    color: #64748b;
+    padding-top: 6px;
+    border-top: 1px solid #eceef2;
+  }
+
+  /* Tab 3: Đổi đơn vị & Bản đồ */
+  #geo49-root .g-conv-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+  @media (min-width: 720px) {
+    #geo49-root .g-conv-grid { grid-template-columns: 1.2fr 1fr auto 1fr; }
+  }
+  #geo49-root .g-swap-btn {
+    cursor: pointer;
+    padding: 9px 14px;
+    border-radius: 7px;
+    background: var(--g-dark);
+    color: var(--g-em-lt);
+    border: none;
+    font-weight: 900;
+    font-size: 15px;
+  }
+  #geo49-root .g-conv-out {
+    background: #ecfdf5;
+    border: 1.5px solid #6ee7b7;
+    border-left: 4px solid var(--g-em);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  #geo49-root .g-conv-main {
+    font-family: ui-monospace, monospace;
+    font-size: clamp(17px, 4vw, 22px);
+    font-weight: 900;
+    color: #065f46;
+    word-break: break-word;
+  }
+  #geo49-root .g-cheat-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 680px) {
+    #geo49-root .g-cheat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  #geo49-root .g-cheat-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 12.2px;
+  }
+  #geo49-root .g-cheat-box h4 {
+    margin: 0 0 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--g-red);
+    font-family: ui-monospace, monospace;
+  }
+  #geo49-root .g-cheat-box ul { margin: 0; padding-left: 16px; color: #334155; }
+  #geo49-root .g-cheat-box li + li { margin-top: 3px; }
+  #geo49-root .g-toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(18px);
+    opacity: 0;
+    pointer-events: none;
+    background: #0f1923;
+    color: #6ee7b7;
+    border: 1px solid #34d399;
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 9999;
+    transition: all 0.2s ease;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.28);
+  }
+  #geo49-root .g-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+
+<div id="geo49-root">
+  <!-- Header Module 02 -->
+  <div class="g-hero">
+    <div class="g-kicker">02 // CÔNG CỤ TÍNH TOÁN &amp; TRA CỨU CHUYÊN DỤNG</div>
+    <h2 class="g-title">MÁY TÍNH <span>49 CÔNG THỨC</span> ĐỊA LÍ &amp; ĐỔI ĐƠN VỊ</h2>
+    <p class="g-sub">
+      Hỗ trợ nhập cả dấu phẩy thập phân (<code>228,3</code>) lẫn dấu chấm (<code>228.3</code>), tự động hiển thị từng bước thay số, đơn vị chuẩn, quy tắc làm tròn — gộp trọn bộ 7 tài liệu nhóm 6 THPT Cái Bè (đã rà soát &amp; đính chính lỗi).
+    </p>
+    <div class="g-badges">
+      <span class="g-badge cyan">40 Máy tính tự thay số</span>
+      <span class="g-badge">49 Thẻ công thức &amp; VD</span>
+      <span class="g-badge em">7 Nhóm đổi đơn vị + Bản đồ</span>
+    </div>
+  </div>
+
+  <!-- Thanh 3 Tab -->
+  <div class="g-tabs">
+    <button type="button" class="g-tab active" data-tab="calc" onclick="window.geo49.switchTab('calc')">🧮 Máy tính (40)</button>
+    <button type="button" class="g-tab" data-tab="ref" onclick="window.geo49.switchTab('ref')">📚 Kho 49 công thức</button>
+    <button type="button" class="g-tab" data-tab="conv" onclick="window.geo49.switchTab('conv')">🔄 Đổi đơn vị &amp; Bản đồ</button>
+  </div>
+
+  <!-- TAB 1: MÁY TÍNH TỰ THAY SỐ TỪNG BƯỚC -->
+  <div class="g-pane active" id="geo49-pane-calc">
+    <div class="g-calc-layout">
+      <!-- Cột trái: Danh sách máy tính -->
+      <div class="g-panel">
+        <div class="g-panel-head">
+          <span id="geo49-calc-head-count">DANH SÁCH 40 MÁY TÍNH</span>
+          <span class="right">CHỌN ĐỂ TÍNH</span>
+        </div>
+        <div class="g-search-wrap">
+          <input id="geo49-calc-search" type="text" class="g-input" placeholder="Tìm nhanh (VD: mat do, xnk, nui, do am...)" oninput="window.geo49.renderCalcList()">
+          <div id="geo49-calc-cats" class="g-chips"></div>
+        </div>
+        <div id="geo49-calc-list" class="g-calc-list"></div>
+      </div>
+
+      <!-- Cột phải: Bộ giải từng bước -->
+      <div class="g-panel" id="geo49-solver-panel">
+        <div class="g-panel-head">
+          <span>BỘ GIẢI TỰ ĐỘNG TỪNG BƯỚC</span>
+          <span class="right" id="geo49-solver-code">#01</span>
+        </div>
+        <div class="g-solver-body" id="geo49-solver-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: KHO 49 CÔNG THỨC TRA CỨU & VÍ DỤ -->
+  <div class="g-pane" id="geo49-pane-ref">
+    <div class="g-panel" style="padding:12px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <input id="geo49-ref-search" type="text" class="g-input" style="flex:1;min-width:200px;" placeholder="Tìm công thức không dấu (VD: che phu, mua lu, mui gio, thuy san...)" oninput="window.geo49.renderRefGrid()">
+        <button type="button" id="geo49-expand-all" class="g-btn" onclick="window.geo49.toggleAllEx()">Mở hết VD</button>
+      </div>
+      <div id="geo49-ref-cats" class="g-chips"></div>
+      <div id="geo49-ref-count" style="margin-top:8px;font-family:ui-monospace,monospace;font-size:11px;color:#64748b;">Đang hiển thị 49 / 49 mục</div>
+    </div>
+    <div id="geo49-ref-grid" class="g-card-grid"></div>
+  </div>
+
+  <!-- TAB 3: ĐỔI ĐƠN VỊ + BẢN ĐỒ + MẸO NHỚ + ĐÍNH CHÍNH -->
+  <div class="g-pane" id="geo49-pane-conv">
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Bộ đổi đơn vị 7 nhóm -->
+      <div class="g-panel">
+        <div class="g-panel-head">
+          <span>🔄 CÔNG CỤ ĐỔI ĐƠN VỊ TRỰC TIẾP (7 NHÓM)</span>
+          <span class="right">TỰ ĐỘNG QUY ĐỔI</span>
+        </div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div id="geo49-conv-cats" class="g-chips"></div>
+          <div class="g-conv-grid">
+            <div>
+              <label class="g-label" for="geo49-conv-inp">Nhập giá trị</label>
+              <input id="geo49-conv-inp" type="text" inputmode="decimal" class="g-input" value="24,2" oninput="window.geo49.updateConv()">
+            </div>
+            <div>
+              <label class="g-label" for="geo49-conv-from">Từ đơn vị</label>
+              <select id="geo49-conv-from" class="g-select" onchange="window.geo49.updateConv()"></select>
+            </div>
+            <button type="button" class="g-swap-btn" onclick="window.geo49.swapConv()" title="Đảo chiều">⇄</button>
+            <div>
+              <label class="g-label" for="geo49-conv-to">Sang đơn vị</label>
+              <select id="geo49-conv-to" class="g-select" onchange="window.geo49.updateConv()"></select>
+            </div>
+          </div>
+          <div class="g-conv-out">
+            <div id="geo49-conv-main" class="g-conv-main">—</div>
+            <div id="geo49-conv-hint" style="font-size:12px;color:#047857;margin-top:3px;">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Máy tính tỉ lệ bản đồ -->
+      <div class="g-panel">
+        <div class="g-panel-head">
+          <span>🗺 TÍNH NHANH TỈ LỆ BẢN ĐỒ (1 : n)</span>
+          <span class="right">CM &harr; KM</span>
+        </div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div class="g-btn-row">
+            <button type="button" id="geo49-map-km" class="g-btn primary" onclick="window.geo49.setMapMode('toKm')">cm &rarr; km</button>
+            <button type="button" id="geo49-map-cm" class="g-btn" onclick="window.geo49.setMapMode('toCm')">km &rarr; cm</button>
+          </div>
+          <div class="g-field-grid cols-2">
+            <div>
+              <label class="g-label" for="geo49-map-scale">Mẫu số tỉ lệ bản đồ (n)</label>
+              <input id="geo49-map-scale" type="text" inputmode="numeric" class="g-input" value="2000000" oninput="window.geo49.updateMap()">
+            </div>
+            <div>
+              <label class="g-label" id="geo49-map-lbl" for="geo49-map-dist">Khoảng cách trên bản đồ (cm)</label>
+              <input id="geo49-map-dist" type="text" inputmode="decimal" class="g-input" value="4,5" oninput="window.geo49.updateMap()">
+            </div>
+          </div>
+          <div class="g-result-box">
+            <div class="g-final" id="geo49-map-res">—</div>
+            <div class="g-step" id="geo49-map-hint">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mẹo dễ nhớ -->
+      <div class="g-panel">
+        <div class="g-panel-head"><span>⚡ MẸO DỄ NHỚ &amp; BẢNG ĐỔI ĐƠN VỊ CHUẨN</span><span class="right">ÔN NHANH</span></div>
+        <div style="padding:14px;">
+          <div class="g-cheat-grid">
+            <div class="g-cheat-box">
+              <h4>Phân biệt đơn vị &amp; Từ khóa</h4>
+              <ul>
+                <li>Hỏi <strong>tỉ suất</strong> (sinh, tử, nhập/xuất cư): nhân <strong>1.000</strong> (‰).</li>
+                <li>Hỏi <strong>tỉ lệ / tỉ trọng / cơ cấu</strong>: nhân <strong>100</strong> (%).</li>
+                <li>Đổi <strong>‰ &rarr; %</strong>: chia <strong>10</strong>; không bấm phím % khi nhân 100.</li>
+                <li>Hỏi <em>ít/nhiều</em>: phép <strong>trừ</strong>; hỏi <em>nhanh/chậm/gấp</em>: phép <strong>chia</strong>.</li>
+              </ul>
+            </div>
+            <div class="g-cheat-box">
+              <h4>Quy đổi hay gặp nhất</h4>
+              <ul>
+                <li><strong>1 tấn</strong> = 10 tạ = 100 yến = 1.000 kg.</li>
+                <li><strong>1 ha</strong> = 10.000 m² = 0,01 km² &nbsp;|&nbsp; <strong>1 km²</strong> = 100 ha.</li>
+                <li><strong>1 triệu ha</strong> = 1.000 nghìn ha = 1.000.000 ha.</li>
+                <li><strong>1 tỉ</strong> = 1.000 triệu &nbsp;|&nbsp; <strong>1 hải lý</strong> = 1.852 m (LH 12 hl, ĐQKT 200 hl).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Đính chính lỗi file DOCX -->
+      <div class="g-panel">
+        <div class="g-panel-head"><span>🛠 ĐÍNH CHÍNH 10 LỖI IN ẤN TRONG TÀI LIỆU GỐC</span><span class="right">ĐÃ CHUẨN HÓA</span></div>
+        <div style="padding:14px;">
+          <div class="g-tbl-wrap">
+            <table class="g-tbl">
+              <thead><tr><th>Tài liệu</th><th>Lỗi bản gốc</th><th>Chuẩn hóa trên web</th></tr></thead>
+              <tbody>
+                <tr><td><strong>File A11</strong></td><td>Tổng sông Đà Rằng ghi 3.230 (thiếu T4 = 45); đơn vị m³.</td><td>Tổng = <strong>3.275</strong>, TB = <strong>272,9 m³/s</strong>; đơn vị m³/s.</td></tr>
+                <tr><td><strong>File A11</strong></td><td>Che phủ rừng chia rừng trồng / rừng tự nhiên (8,04%).</td><td><strong>Tổng DT rừng / Tổng DT đất TN &times; 100</strong> (&approx; 52,6%).</td></tr>
+                <tr><td><strong>File A11</strong></td><td>Mốc cuối năm VD dân số TB ghi 30/11/2026.</td><td>Chuẩn mốc cuối năm <strong>31/12/2026</strong>.</td></tr>
+                <tr><td><strong>Tấn Khang &amp; Tổng ôn</strong></td><td>1 triệu ha = 1.000 ha; gõ 150 thay 15°; "năm góc".</td><td><strong>1.000 nghìn ha</strong>; <strong>15°</strong>; <strong>năm gốc</strong>.</td></tr>
+                <tr><td><strong>Tổng ôn (3.2)</strong></td><td>Đơn vị lưu lượng nước sông ghi m/s.</td><td>Đơn vị chuẩn <strong>m³/s</strong>.</td></tr>
+                <tr><td><strong>Tổng ôn (3.3)</strong></td><td>GTDS tự nhiên &amp; cơ học quên chia 10 khi trừ hai tỉ suất ‰.</td><td>Bổ sung rõ <strong>&divide; 10</strong> (Cách 1) &amp; Cách 2 tuyệt đối.</td></tr>
+                <tr><td><strong>Tổng ôn (STT)</strong></td><td>Tỉ suất tử thiếu &times;1000; tỉ lệ XNK thiếu &times;100; R₂ thiếu &radic;; phụ thuộc ghi ‰.</td><td>Đã bổ sung đầy đủ <strong>&times;1000, &times;100, &radic;, %</strong>.</td></tr>
+                <tr><td><strong>Tổng ôn (STT #33)</strong></td><td>Tháng khô ghi &le; 100 mm (lệch file Tự nhiên &lt; 50 mm).</td><td>Ghi chú rõ cả 2 quy ước để hỏi lại GV.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="geo49-toast" class="g-toast">✓ Đã sao chép!</div>
+</div>
+
+<script>
+(function () {
+  const F = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+  const SQ = (x) => `<span class="sqrt"><span class="rad">&radic;</span><span class="body">${x}</span></span>`;
+  const U = (t) => `<span class="g-uchip">${t}</span>`;
+
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/<[^>]*>/g, ' ');
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function parseVn(raw) {
+    let s = String(raw || '').trim().replace(/\s+/g, '');
+    if (!s) return NaN;
+    if (s.includes(',') && s.includes('.')) {
+      s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    } else if ((s.match(/\./g) || []).length > 1) {
+      s = s.replace(/\./g, '');
+    } else if ((s.match(/,/g) || []).length > 1) {
+      s = s.replace(/,/g, '');
+    } else {
+      s = s.replace(',', '.');
+    }
+    return Number(s);
+  }
+
+  function roundHalfUp(val, dec) {
+    if (!Number.isFinite(val)) return NaN;
+    if (dec === 'auto') return val;
+    const d = Number(dec);
+    const f = Math.pow(10, d);
+    const r = Math.sign(val) * Math.floor(Math.abs(val) * f + 0.5 + 1e-12) / f;
+    return Object.is(r, -0) ? 0 : r;
+  }
+
+  function fmt(val, dec) {
+    if (!Number.isFinite(val)) return '—';
+    const r = dec !== undefined ? roundHalfUp(val, dec) : val;
+    if (r === 0) return '0';
+    if (dec !== undefined && dec !== 'auto') {
+      return r.toLocaleString('vi-VN', { minimumFractionDigits: Number(dec), maximumFractionDigits: Number(dec) });
+    }
+    return Number(r.toPrecision(10)).toLocaleString('vi-VN', { maximumFractionDigits: 6 });
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('geo49-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+  }
+
+  function copyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) return toast('✓ Đã sao chép!');
+    } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast('✓ Đã sao chép!')).catch(() => toast('Vui lòng bôi đen để chép.'));
+    } else {
+      toast('Vui lòng bôi đen để chép.');
+    }
+  }
+
+  const CATS = [
+    { id: 'all', name: 'Tất cả', cls: '' },
+    { id: 'ky-nang', name: 'Kĩ năng & Biểu đồ', cls: 't-kn' },
+    { id: 'khi-hau', name: 'Khí hậu & Địa hình', cls: 't-kh' },
+    { id: 'thuy-van', name: 'Thủy văn & Rừng', cls: 't-tv' },
+    { id: 'dan-cu', name: 'Dân cư', cls: 't-dc' },
+    { id: 'xa-hoi', name: 'Nông nghiệp & XH', cls: 't-xh' },
+    { id: 'kinh-te', name: 'Kinh tế & XNK', cls: 't-kt' }
+  ];
+  const catCls = (id) => (CATS.find(c => c.id === id) || {}).cls || '';
+
+  // =========================================================================
+  // 40 MÁY TÍNH TỰ THAY SỐ TỪNG BƯỚC (GIỮ 13 MỤC ĐẦU QUEN THUỘC + MỞ RỘNG ĐỦ)
+  // =========================================================================
+  const CALCS = [
+    {
+      id: 'c01', cat: 'ky-nang', name: 'Tốc độ tăng trưởng (%)', unit: '%', defRound: 1,
+      formula: `${F('Giá trị năm sau', 'Giá trị năm gốc')} &times; 100 (%)`,
+      note: 'Năm gốc luôn quy ước = 100%. Nhập hai số cùng đơn vị.',
+      fields: [{ k: 'a', l: 'Giá trị năm sau', d: '228,3' }, { k: 'b', l: 'Giá trị năm gốc', d: '215,4' }],
+      run: (v) => v.b === 0 ? { err: 'Giá trị năm gốc phải khác 0!' } : { val: (v.a / v.b) * 100, step: `(${fmt(v.a)} &divide; ${fmt(v.b)}) &times; 100`, extra: (r) => r >= 100 ? `So với năm gốc: tăng ${fmt(r - 100, 1)}%` : `So với năm gốc: giảm ${fmt(100 - r, 1)}%` }
+    },
+    {
+      id: 'c02', cat: 'ky-nang', name: 'Tỉ trọng / Cơ cấu thành phần (%)', unit: '%', defRound: 1,
+      formula: `${F('Giá trị thành phần', 'Tổng giá trị')} &times; 100 (%)`,
+      note: 'Không bấm phím % trên máy tính. Đổi hai số về cùng đơn vị trước khi tính.',
+      fields: [{ k: 'a', l: 'Giá trị thành phần', d: '114,3' }, { k: 'b', l: 'Tổng giá trị', d: '240,7' }],
+      run: (v) => v.b === 0 ? { err: 'Tổng giá trị phải khác 0!' } : { val: (v.a / v.b) * 100, step: `(${fmt(v.a)} &divide; ${fmt(v.b)}) &times; 100` }
+    },
+    {
+      id: 'c03', cat: 'ky-nang', name: 'Tìm giá trị đối tượng từ tỉ lệ (%)', unit: 'đơn vị', defRound: 1,
+      formula: `${F('Tỉ lệ % &times; Tổng giá trị', '100')}`,
+      note: 'Công thức ngược tính giá trị tuyệt đối khi biết cơ cấu % và tổng.',
+      fields: [{ k: 'p', l: 'Tỉ lệ (%)', d: '42,5' }, { k: 't', l: 'Tổng giá trị', d: '1400' }],
+      run: (v) => ({ val: (v.p * v.t) / 100, step: `(${fmt(v.p)} &times; ${fmt(v.t)}) &divide; 100` })
+    },
+    {
+      id: 'c04', cat: 'thuy-van', name: 'Mật độ dân số (người/km²)', unit: 'người/km²', defRound: 0,
+      formula: `${F('Số dân (người)', 'Diện tích (km²)')} (người/km²)`,
+      note: 'Nếu đề cho diện tích ha thì chia 100 để ra km²; dân số triệu thì nhân 1.000.000.',
+      fields: [{ k: 'a', l: 'Số dân (người)', d: '1600000' }, { k: 'b', l: 'Diện tích (km²)', d: '3383,8' }],
+      run: (v) => v.b === 0 ? { err: 'Diện tích phải lớn hơn 0!' } : { val: v.a / v.b, step: `${fmt(v.a)} &divide; ${fmt(v.b)}` }
+    },
+    {
+      id: 'c05', cat: 'dan-cu', name: 'Gia tăng dân số tự nhiên (từ S‰, T‰)', unit: '%', defRound: 1,
+      formula: `${F('Tỉ suất sinh (S‰) &minus; Tỉ suất tử (T‰)', '10')} (%)`,
+      note: 'Chỉ nhập giá trị số của S và T (không nhập ‰). Chia 10 để đổi từ ‰ sang %.',
+      fields: [{ k: 's', l: 'Tỉ suất sinh thô S (‰)', d: '10' }, { k: 't', l: 'Tỉ suất tử thô T (‰)', d: '8' }],
+      run: (v) => ({ val: (v.s - v.t) / 10, step: `(${fmt(v.s)} &minus; ${fmt(v.t)}) &divide; 10` })
+    },
+    {
+      id: 'c06', cat: 'dan-cu', name: 'Gia tăng dân số chung / thực tế (%)', unit: '%', defRound: 1,
+      formula: `TLGTDS tự nhiên (%) + TLGTDS cơ học (%)`,
+      note: 'Nếu gia tăng cơ học âm (xuất cư > nhập cư), nhớ nhập dấu trừ (−).',
+      fields: [{ k: 'a', l: 'GTDS tự nhiên (%)', d: '2,1' }, { k: 'b', l: 'GTDS cơ học (%)', d: '0,7' }],
+      run: (v) => ({ val: v.a + v.b, step: `${fmt(v.a)} + (${fmt(v.b)})` })
+    },
+    {
+      id: 'c07', cat: 'xa-hoi', name: 'GDP / GNI bình quân đầu người', unit: 'USD/người', defRound: 0,
+      formula: `${F('GDP (tỉ USD) &times; 1.000', 'Dân số (triệu người)')} (USD/người)`,
+      note: 'Đã tự nhân 1.000 để đổi tỉ USD sang triệu USD cùng bậc với triệu người.',
+      fields: [{ k: 'g', l: 'Quy mô GDP (tỉ USD)', d: '430' }, { k: 'p', l: 'Dân số (triệu người)', d: '100,3' }],
+      run: (v) => v.p === 0 ? { err: 'Dân số phải lớn hơn 0!' } : { val: (v.g * 1000) / v.p, step: `(${fmt(v.g)} &times; 1.000) &divide; ${fmt(v.p)} = ${fmt(v.g * 1000)} &divide; ${fmt(v.p)}` }
+    },
+    {
+      id: 'c08', cat: 'kinh-te', name: 'Cán cân xuất nhập khẩu', unit: 'tỉ USD', defRound: 1,
+      formula: `Xuất khẩu (XK) &minus; Nhập khẩu (NK)`,
+      note: 'Dương (+) là xuất siêu; âm (−) là nhập siêu. Đưa XK và NK về cùng đơn vị.',
+      fields: [{ k: 'x', l: 'Xuất khẩu XK (tỉ USD)', d: '370' }, { k: 'n', l: 'Nhập khẩu NK (tỉ USD)', d: '345' }],
+      run: (v) => ({ val: v.x - v.n, step: `${fmt(v.x)} &minus; ${fmt(v.n)}`, extra: (r) => r > 0 ? 'Trạng thái: Xuất siêu (+)' : r < 0 ? 'Trạng thái: Nhập siêu (−)' : 'Trạng thái: Cân bằng' })
+    },
+    {
+      id: 'c09', cat: 'kinh-te', name: 'Tổng kim ngạch xuất nhập khẩu', unit: 'tỉ USD', defRound: 1,
+      formula: `Xuất khẩu (XK) + Nhập khẩu (NK)`,
+      note: 'Đưa XK và NK về cùng đơn vị trước khi cộng.',
+      fields: [{ k: 'x', l: 'Xuất khẩu XK (tỉ USD)', d: '370' }, { k: 'n', l: 'Nhập khẩu NK (tỉ USD)', d: '345' }],
+      run: (v) => ({ val: v.x + v.n, step: `${fmt(v.x)} + ${fmt(v.n)}` })
+    },
+    {
+      id: 'c10', cat: 'kinh-te', name: 'Tỉ suất / Tỉ lệ xuất nhập khẩu (%)', unit: '%', defRound: 1,
+      formula: `${F('Xuất khẩu (XK)', 'Nhập khẩu (NK)')} &times; 100 (%)`,
+      note: 'Khác với Tỉ trọng XK (mẫu là Tổng XNK). Ở đây chia cho Nhập khẩu.',
+      fields: [{ k: 'x', l: 'Xuất khẩu (XK)', d: '370' }, { k: 'n', l: 'Nhập khẩu (NK)', d: '345' }],
+      run: (v) => v.n === 0 ? { err: 'Nhập khẩu phải khác 0!' } : { val: (v.x / v.n) * 100, step: `(${fmt(v.x)} &divide; ${fmt(v.n)}) &times; 100` }
+    },
+    {
+      id: 'c11', cat: 'xa-hoi', name: 'Năng suất cây trồng (tạ/ha)', unit: 'tạ/ha', defRound: 1,
+      formula: `${F('Sản lượng (tấn) &times; 10', 'Diện tích (ha)')} (tạ/ha)`,
+      note: 'Tự động đổi 1 tấn = 10 tạ. Nhập cùng bậc (VD: cả 2 đều triệu hoặc nghìn).',
+      fields: [{ k: 's', l: 'Sản lượng (tấn / triệu tấn)', d: '24,2' }, { k: 'd', l: 'Diện tích (ha / triệu ha)', d: '3,8' }],
+      run: (v) => v.d === 0 ? { err: 'Diện tích phải lớn hơn 0!' } : { val: (v.s * 10) / v.d, step: `(${fmt(v.s)} &times; 10) &divide; ${fmt(v.d)} = ${fmt(v.s * 10)} &divide; ${fmt(v.d)}` }
+    },
+    {
+      id: 'c12', cat: 'xa-hoi', name: 'Bình quân lương thực đầu người (kg/người)', unit: 'kg/người', defRound: 0,
+      formula: `${F('Sản lượng (tấn) &times; 1.000', 'Dân số (người)')} (kg/người)`,
+      note: 'Tự động đổi 1 tấn = 1.000 kg. Cả 2 ô nhập cùng bậc (VD: triệu tấn & triệu người).',
+      fields: [{ k: 's', l: 'Sản lượng lương thực (tấn / tr.tấn)', d: '48,3' }, { k: 'p', l: 'Số dân (người / tr.người)', d: '100,3' }],
+      run: (v) => v.p === 0 ? { err: 'Dân số phải lớn hơn 0!' } : { val: (v.s * 1000) / v.p, step: `(${fmt(v.s)} &times; 1.000) &divide; ${fmt(v.p)} = ${fmt(v.s * 1000)} &divide; ${fmt(v.p)}` }
+    },
+    {
+      id: 'c13', cat: 'dan-cu', name: 'Gia tăng tự nhiên (từ số tuyệt đối)', unit: '%', defRound: 2,
+      formula: `${F('Trẻ sinh còn sống &minus; Người chết', 'Dân số TB năm')} &times; 100 (%)`,
+      note: 'Dùng khi đề cho trực tiếp số người sinh/chết thay vì S‰, T‰.',
+      fields: [{ k: 'b', l: 'Số trẻ sinh còn sống', d: '1450000' }, { k: 'd', l: 'Số người chết', d: '650000' }, { k: 'p', l: 'Dân số TB năm', d: '100000000' }],
+      run: (v) => v.p === 0 ? { err: 'Dân số TB phải khác 0!' } : { val: ((v.b - v.d) / v.p) * 100, step: `(${fmt(v.b)} &minus; ${fmt(v.d)}) &divide; ${fmt(v.p)} &times; 100` }
+    },
+    {
+      id: 'c14', cat: 'dan-cu', name: 'Tỉ suất sinh thô (S‰)', unit: '‰', defRound: 1,
+      formula: `${F('Số trẻ em sinh ra còn sống', 'Dân số trung bình')} &times; 1.000 (‰)`,
+      note: 'Hai ô nhập cùng đơn vị (cùng người hoặc cùng triệu người).',
+      fields: [{ k: 'a', l: 'Số trẻ sinh ra còn sống', d: '30000' }, { k: 'b', l: 'Dân số trung bình', d: '2000000' }],
+      run: (v) => v.b === 0 ? { err: 'Dân số phải khác 0!' } : { val: (v.a / v.b) * 1000, step: `(${fmt(v.a)} &divide; ${fmt(v.b)}) &times; 1.000` }
+    },
+    {
+      id: 'c15', cat: 'dan-cu', name: 'Tỉ suất tử thô (T‰)', unit: '‰', defRound: 1,
+      formula: `${F('Số người chết trong năm', 'Dân số trung bình')} &times; 1.000 (‰)`,
+      note: 'Hai ô nhập cùng đơn vị (VD: 1,44 triệu người và 120 triệu người).',
+      fields: [{ k: 'a', l: 'Số người chết trong năm', d: '1,44' }, { k: 'b', l: 'Dân số trung bình', d: '120' }],
+      run: (v) => v.b === 0 ? { err: 'Dân số phải khác 0!' } : { val: (v.a / v.b) * 1000, step: `(${fmt(v.a)} &divide; ${fmt(v.b)}) &times; 1.000` }
+    },
+    {
+      id: 'c16', cat: 'dan-cu', name: 'Tỉ suất nhập cư / xuất cư (‰)', unit: '‰', defRound: 1,
+      formula: `${F('Số người nhập cư (hoặc xuất cư)', 'Dân số trung bình')} &times; 1.000 (‰)`,
+      note: 'Hai ô cùng bậc đơn vị.',
+      fields: [{ k: 'a', l: 'Số người NC (hoặc XC)', d: '1500000' }, { k: 'b', l: 'Dân số trung bình', d: '300000000' }],
+      run: (v) => v.b === 0 ? { err: 'Dân số phải khác 0!' } : { val: (v.a / v.b) * 1000, step: `(${fmt(v.a)} &divide; ${fmt(v.b)}) &times; 1.000` }
+    },
+    {
+      id: 'c17', cat: 'dan-cu', name: 'Gia tăng cơ học (từ NC‰, XC‰)', unit: '%', defRound: 1,
+      formula: `${F('Tỉ suất nhập cư &minus; Tỉ suất xuất cư', '10')} (%)`,
+      note: 'Bắt buộc chia 10 để đổi hiệu hai tỉ suất ‰ sang %.',
+      fields: [{ k: 'i', l: 'Tỉ suất nhập cư (‰)', d: '7' }, { k: 'o', l: 'Tỉ suất xuất cư (‰)', d: '2' }],
+      run: (v) => ({ val: (v.i - v.o) / 10, step: `(${fmt(v.i)} &minus; ${fmt(v.o)}) &divide; 10` })
+    },
+    {
+      id: 'c18', cat: 'dan-cu', name: 'Gia tăng cơ học (từ số tuyệt đối)', unit: '%', defRound: 2,
+      formula: `${F('Số người NC &minus; Số người XC', 'Dân số TB năm')} &times; 100 (%)`,
+      note: 'Nhập cả 3 số cùng đơn vị.',
+      fields: [{ k: 'i', l: 'Số người nhập cư', d: '24000' }, { k: 'o', l: 'Số người xuất cư', d: '10000' }, { k: 'p', l: 'Dân số TB năm', d: '2000000' }],
+      run: (v) => v.p === 0 ? { err: 'Dân số phải khác 0!' } : { val: ((v.i - v.o) / v.p) * 100, step: `(${fmt(v.i)} &minus; ${fmt(v.o)}) &divide; ${fmt(v.p)} &times; 100` }
+    },
+    {
+      id: 'c19', cat: 'thuy-van', name: 'Dân số trung bình năm', unit: 'người', defRound: 0,
+      formula: `${F('Dân số đầu năm (1/1) + cuối năm (31/12)', '2')}`,
+      note: 'Dân số cuối năm trước chính là dân số đầu năm sau.',
+      fields: [{ k: 'a', l: 'Dân số đầu năm', d: '1200000' }, { k: 'b', l: 'Dân số cuối năm', d: '1216000' }],
+      run: (v) => ({ val: (v.a + v.b) / 2, step: `(${fmt(v.a)} + ${fmt(v.b)}) &divide; 2` })
+    },
+    {
+      id: 'c20', cat: 'thuy-van', name: 'Dự đoán dân số năm sau / năm trước', unit: 'người', defRound: 0,
+      formula: `D<sub>n</sub> = D<sub>0</sub> &times; (1 + ${F('T<sub>g</sub>%', '100')})<sup>(năm tính &minus; năm gốc)</sup>`,
+      note: 'Nhập T<sub>g</sub> dạng % (VD: 1% nhập số 1). Muốn tính năm trước chỉ cần điền năm cần tính nhỏ hơn năm gốc!',
+      fields: [{ k: 'd0', l: 'Dân số năm gốc D₀', d: '1000000' }, { k: 'tg', l: 'Tỉ lệ gia tăng T₉ (%)', d: '1' }, { k: 'y0', l: 'Năm gốc', d: '2025' }, { k: 'y1', l: 'Năm cần tính', d: '2026' }],
+      run: (v) => {
+        const n = v.y1 - v.y0;
+        const base = 1 + v.tg / 100;
+        if (base <= 0) return { err: 'Tỉ lệ gia tăng không hợp lệ!' };
+        return { val: v.d0 * Math.pow(base, n), step: `${fmt(v.d0)} &times; (1 + ${fmt(v.tg / 100)})<sup>${fmt(n)}</sup>` };
+      }
+    },
+    {
+      id: 'c21', cat: 'ky-nang', name: 'Lượng tăng trung bình / năm', unit: '/năm', defRound: 1,
+      formula: `${F('Giá trị năm cuối &minus; Giá trị năm đầu', 'Năm cuối &minus; Năm đầu')}`,
+      note: 'Áp dụng cho dân số, sản lượng, GDP tăng trung bình mỗi năm.',
+      fields: [{ k: 'v1', l: 'Giá trị năm đầu', d: '92,2' }, { k: 'v2', l: 'Giá trị năm cuối', d: '101,1' }, { k: 'y1', l: 'Năm đầu', d: '2015' }, { k: 'y2', l: 'Năm cuối', d: '2024' }],
+      run: (v) => v.y2 === v.y1 ? { err: 'Hai năm phải khác nhau!' } : { val: (v.v2 - v.v1) / (v.y2 - v.y1), step: `(${fmt(v.v2)} &minus; ${fmt(v.v1)}) &divide; (${fmt(v.y2)} &minus; ${fmt(v.y1)})` }
+    },
+    {
+      id: 'c22', cat: 'ky-nang', name: 'Tốc độ tăng trưởng TB / năm (%)', unit: '%/năm', defRound: 2,
+      formula: `${F('Giá trị cuối &minus; Giá trị đầu', 'Giá trị đầu &times; Khoảng năm')} &times; 100`,
+      note: 'Dạng ít gặp trong file Tấn Khang & Tổng ôn.',
+      fields: [{ k: 'v1', l: 'Giá trị năm đầu', d: '92,2' }, { k: 'v2', l: 'Giá trị năm cuối', d: '101,1' }, { k: 'n', l: 'Khoảng cách số năm', d: '9' }],
+      run: (v) => (v.v1 === 0 || v.n === 0) ? { err: 'Giá trị đầu & số năm phải khác 0!' } : { val: ((v.v2 - v.v1) / (v.v1 * v.n)) * 100, step: `(${fmt(v.v2)} &minus; ${fmt(v.v1)}) &divide; (${fmt(v.v1)} &times; ${fmt(v.n)}) &times; 100` }
+    },
+    {
+      id: 'c23', cat: 'ky-nang', name: 'Bán kính biểu đồ tròn (R₂)', unit: 'cm', defRound: 1,
+      formula: `R<sub>2</sub> = R<sub>1</sub> &times; ${SQ(F('S<sub>2</sub>', 'S<sub>1</sub>'))} (cm)`,
+      note: 'S₁ và S₂ là tổng giá trị tuyệt đối cùng đơn vị của năm gốc và năm sau.',
+      fields: [{ k: 'r1', l: 'Bán kính năm đầu R₁ (cm)', d: '1,5' }, { k: 's1', l: 'Tổng giá trị năm đầu S₁', d: '5190' }, { k: 's2', l: 'Tổng giá trị năm sau S₂', d: '11500' }],
+      run: (v) => (v.s1 <= 0 || v.s2 < 0) ? { err: 'S₁ phải > 0 và S₂ ≥ 0!' } : { val: v.r1 * Math.sqrt(v.s2 / v.s1), step: `${fmt(v.r1)} &times; &radic;(${fmt(v.s2)} &divide; ${fmt(v.s1)})` }
+    },
+    {
+      id: 'c24', cat: 'dan-cu', name: 'Tỉ số giới tính (nam/100 nữ)', unit: 'nam/100 nữ', defRound: 0,
+      formula: `${F('Số dân nam', 'Số dân nữ')} &times; 100 (nam/100 nữ)`,
+      note: 'Cho biết cứ 100 nữ thì có bao nhiêu nam.',
+      fields: [{ k: 'm', l: 'Số dân nam', d: '60' }, { k: 'f', l: 'Số dân nữ', d: '65' }],
+      run: (v) => v.f === 0 ? { err: 'Số dân nữ phải khác 0!' } : { val: (v.m / v.f) * 100, step: `(${fmt(v.m)} &divide; ${fmt(v.f)}) &times; 100` }
+    },
+    {
+      id: 'c25', cat: 'dan-cu', name: 'Tỉ lệ giới tính nam / nữ (%)', unit: '%', defRound: 0,
+      formula: `${F('Số dân nam (hoặc nữ)', 'Số dân nam + nữ')} &times; 100 (%)`,
+      note: 'Kết quả là % của nhóm thứ nhất trên tổng dân số.',
+      fields: [{ k: 'a', l: 'Nhóm cần tính (nam hoặc nữ)', d: '720' }, { k: 'b', l: 'Nhóm còn lại', d: '680' }],
+      run: (v) => (v.a + v.b) === 0 ? { err: 'Tổng dân phải khác 0!' } : { val: (v.a / (v.a + v.b)) * 100, step: `${fmt(v.a)} &divide; (${fmt(v.a)} + ${fmt(v.b)}) &times; 100` }
+    },
+    {
+      id: 'c26', cat: 'dan-cu', name: 'Tỉ lệ dân thành thị / nông thôn (%)', unit: '%', defRound: 0,
+      formula: `${F('Dân thành thị (hoặc nông thôn)', 'Tổng số dân')} &times; 100 (%)`,
+      note: 'Tỉ lệ còn lại = 100% − kết quả vừa tính.',
+      fields: [{ k: 'u', l: 'Dân thành thị / nông thôn', d: '213' }, { k: 't', l: 'Tổng số dân', d: '280' }],
+      run: (v) => v.t === 0 ? { err: 'Tổng số dân phải khác 0!' } : { val: (v.u / v.t) * 100, step: `(${fmt(v.u)} &divide; ${fmt(v.t)}) &times; 100`, extra: (r) => `Tỉ lệ nhóm còn lại: ${fmt(100 - r, 1)}%` }
+    },
+    {
+      id: 'c27', cat: 'xa-hoi', name: 'Tỉ lệ phụ thuộc chung (%)', unit: '%', defRound: 1,
+      formula: `${F('DS (0–14) + DS (&ge;65)', 'DS lao động (15–64)')} &times; 100 (%)`,
+      note: 'Đưa cả 3 nhóm tuổi về cùng đơn vị (đơn vị chuẩn là %, không phải ‰).',
+      fields: [{ k: 'k', l: 'Nhóm 0–14 tuổi', d: '22,5' }, { k: 'o', l: 'Nhóm ≥ 65 tuổi', d: '9,5' }, { k: 'w', l: 'Nhóm 15–64 tuổi', d: '68' }],
+      run: (v) => v.w === 0 ? { err: 'Nhóm lao động phải khác 0!' } : { val: ((v.k + v.o) / v.w) * 100, step: `(${fmt(v.k)} + ${fmt(v.o)}) &divide; ${fmt(v.w)} &times; 100`, extra: () => `Trẻ em: ${fmt(v.k / v.w * 100, 1)}% • Người già: ${fmt(v.o / v.w * 100, 1)}%` }
+    },
+    {
+      id: 'c28', cat: 'xa-hoi', name: 'BQ bác sĩ / giường / GV / thiết bị trên 1.000 dân', unit: '/1.000 dân', defRound: 1,
+      formula: `${F('Số lượng', 'Tổng số dân')} &times; 1.000`,
+      note: 'Nhập 2 ô cùng đơn vị (VD: 1.250 bác sĩ và 1.500.000 dân). Muốn tính trên 100 dân thì chia 10.',
+      fields: [{ k: 'a', l: 'Số bác sĩ / giường / GV / TB', d: '1250' }, { k: 'p', l: 'Tổng số dân', d: '1500000' }],
+      run: (v) => v.p === 0 ? { err: 'Dân số phải khác 0!' } : { val: (v.a / v.p) * 1000, step: `(${fmt(v.a)} &divide; ${fmt(v.p)}) &times; 1.000`, extra: (r) => `Nếu tính trên 100 dân: ${fmt(r / 10, 2)} / 100 dân` }
+    },
+    {
+      id: 'c29', cat: 'xa-hoi', name: 'BQ đất nông nghiệp đầu người (m²/người)', unit: 'm²/người', defRound: 0,
+      formula: `${F('Diện tích đất NN (ha) &times; 10.000', 'Số dân')} (m²/người)`,
+      note: 'Tự đổi 1 ha = 10.000 m². Nhập cùng bậc (VD: triệu ha & triệu người).',
+      fields: [{ k: 'a', l: 'DT đất NN (ha / triệu ha)', d: '27,9' }, { k: 'p', l: 'Số dân (người / tr.người)', d: '100,3' }],
+      run: (v) => v.p === 0 ? { err: 'Số dân phải khác 0!' } : { val: (v.a * 10000) / v.p, step: `(${fmt(v.a)} &times; 10.000) &divide; ${fmt(v.p)}` }
+    },
+    {
+      id: 'c30', cat: 'xa-hoi', name: 'BQ điện năng đầu người (kWh/người)', unit: 'kWh/người', defRound: 0,
+      formula: `${F('Sản lượng điện (tỉ kWh) &times; 1.000', 'Số dân (triệu người)')}`,
+      note: 'Tự động đổi 1 tỉ kWh = 1.000 triệu kWh.',
+      fields: [{ k: 'e', l: 'Sản lượng điện (tỉ kWh)', d: '280,6' }, { k: 'p', l: 'Số dân (triệu người)', d: '100,3' }],
+      run: (v) => v.p === 0 ? { err: 'Số dân phải khác 0!' } : { val: (v.e * 1000) / v.p, step: `(${fmt(v.e)} &times; 1.000) &divide; ${fmt(v.p)}` }
+    },
+    {
+      id: 'c31', cat: 'kinh-te', name: 'Cự li vận chuyển trung bình (km)', unit: 'km', defRound: 0,
+      formula: `${F('Khối lượng luân chuyển', 'Khối lượng vận chuyển')} (km)`,
+      note: 'Nhập cùng bậc đơn vị (VD: 4,5 tỉ tấn.km = 4.500 triệu tấn.km chia 15 triệu tấn).',
+      fields: [{ k: 'lc', l: 'Luân chuyển (cùng bậc)', d: '4500' }, { k: 'vc', l: 'Vận chuyển (cùng bậc)', d: '15' }],
+      run: (v) => v.vc === 0 ? { err: 'Vận chuyển phải khác 0!' } : { val: v.lc / v.vc, step: `${fmt(v.lc)} &divide; ${fmt(v.vc)}` }
+    },
+    {
+      id: 'c32', cat: 'kinh-te', name: 'BQ chi tiêu khách du lịch (USD/lượt)', unit: 'USD/lượt', defRound: 0,
+      formula: `${F('Tổng doanh thu du lịch', 'Tổng số lượt khách')}`,
+      note: 'Nhập cùng bậc (VD: 720 triệu USD & 1,2 triệu lượt).',
+      fields: [{ k: 'r', l: 'Doanh thu du lịch', d: '720' }, { k: 'g', l: 'Tổng lượt khách', d: '1,2' }],
+      run: (v) => v.g === 0 ? { err: 'Số lượt khách phải khác 0!' } : { val: v.r / v.g, step: `${fmt(v.r)} &divide; ${fmt(v.g)}` }
+    },
+    {
+      id: 'c33', cat: 'kinh-te', name: 'Vốn FDI bình quân 1 dự án (triệu USD)', unit: 'tr.USD/dự án', defRound: 1,
+      formula: `${F('Tổng vốn (tỉ USD) &times; 1.000', 'Tổng số dự án')}`,
+      note: 'Tự đổi tỉ USD sang triệu USD.',
+      fields: [{ k: 'c', l: 'Tổng vốn đăng ký (tỉ USD)', d: '18,4' }, { k: 'n', l: 'Tổng số dự án', d: '4000' }],
+      run: (v) => v.n === 0 ? { err: 'Số dự án phải khác 0!' } : { val: (v.c * 1000) / v.n, step: `(${fmt(v.c)} &times; 1.000) &divide; ${fmt(v.n)}` }
+    },
+    {
+      id: 'c34', cat: 'kinh-te', name: 'Tìm XK & NK từ Tổng XNK và Cán cân', unit: 'tỉ USD', defRound: 1,
+      formula: `XK = ${F('Tổng XNK + Cán cân', '2')} &nbsp;|&nbsp; NK = Tổng XNK &minus; XK`,
+      note: 'Nhập siêu phải điền DẤU ÂM (−)! VD: nhập siêu 40 tỉ nhập -40.',
+      fields: [{ k: 'tot', l: 'Tổng kim ngạch XNK', d: '600' }, { k: 'bal', l: 'Cán cân XNK (nhập siêu: âm)', d: '-40' }],
+      run: (v) => {
+        const xk = (v.tot + v.bal) / 2;
+        const nk = v.tot - xk;
+        return { val: xk, customVal: `XK = ${fmt(xk, 1)} • NK = ${fmt(nk, 1)}`, step: `XK = (${fmt(v.tot)} + (${fmt(v.bal)})) &divide; 2 = ${fmt(xk)} | NK = ${fmt(v.tot)} &minus; ${fmt(xk)} = ${fmt(nk)}` };
+      }
+    },
+    {
+      id: 'c35', cat: 'thuy-van', name: 'Tỉ lệ (độ) che phủ rừng (%)', unit: '%', defRound: 1,
+      formula: `${F('Rừng tự nhiên + Rừng trồng', 'Tổng DT đất tự nhiên')} &times; 100 (%)`,
+      note: 'Đã chuẩn hóa: phải cộng cả rừng tự nhiên & rừng trồng rồi chia tổng đất tự nhiên.',
+      fields: [{ k: 'nat', l: 'DT rừng tự nhiên', d: '2653,9' }, { k: 'pl', l: 'DT rừng trồng', d: '220,5' }, { k: 'tot', l: 'Tổng DT đất tự nhiên', d: '5464,1' }],
+      run: (v) => v.tot === 0 ? { err: 'Tổng DT tự nhiên phải > 0!' } : { val: ((v.nat + v.pl) / v.tot) * 100, step: `(${fmt(v.nat)} + ${fmt(v.pl)}) &divide; ${fmt(v.tot)} &times; 100 = ${fmt(v.nat + v.pl)} &divide; ${fmt(v.tot)} &times; 100` }
+    },
+    {
+      id: 'c36', cat: 'thuy-van', name: 'Lưu lượng dòng chảy sông (Q = A × v)', unit: 'm³/s', defRound: 1,
+      formula: `Q = A &times; v (hoặc S &times; V) (m³/s)`,
+      note: 'A: diện tích mặt cắt ngang (m²); v: vận tốc dòng chảy (m/s).',
+      fields: [{ k: 'a', l: 'Diện tích mặt cắt A (m²)', d: '120' }, { k: 'v', l: 'Vận tốc dòng chảy v (m/s)', d: '1,5' }],
+      run: (v) => ({ val: v.a * v.v, step: `${fmt(v.a)} &times; ${fmt(v.v)}` })
+    },
+    {
+      id: 'c37', cat: 'khi-hau', name: 'Cân bằng ẩm (mm)', unit: 'mm', defRound: 0,
+      formula: `Lượng mưa &minus; Lượng bốc hơi (mm)`,
+      note: 'Giữ nguyên dấu âm nếu lượng bốc hơi lớn hơn lượng mưa.',
+      fields: [{ k: 'r', l: 'Lượng mưa (mm)', d: '1676' }, { k: 'e', l: 'Lượng bốc hơi (mm)', d: '989' }],
+      run: (v) => ({ val: v.r - v.e, step: `${fmt(v.r)} &minus; ${fmt(v.e)}` })
+    },
+    {
+      id: 'c38', cat: 'khi-hau', name: 'Độ ẩm tương đối (f%) & tuyệt đối (a)', unit: '%', defRound: 1,
+      formula: `f = ${F('a', 'A')} &times; 100 (%) &nbsp;|&nbsp; a = ${F('f &times; A', '100')} (g/m³)`,
+      note: 'Mẫu số là độ ẩm bão hòa A (luôn ≥ a). Nếu tính ra f > 100% là nhập ngược a và A!',
+      modeSelect: { k: 'm', l: 'Chọn đại lượng cần tính', opts: [['f', 'Tính độ ẩm tương đối f (%)'], ['a', 'Tính độ ẩm tuyệt đối a (g/m³)']] },
+      fields: [{ k: 'x', l: 'Nhập a (nếu tính f) hoặc f% (nếu tính a)', d: '21,53' }, { k: 'A', l: 'Độ ẩm bão hòa A (g/m³)', d: '30,29' }],
+      run: (v) => {
+        if (v.m === 'a') return { val: (v.x * v.A) / 100, unitOverride: 'g/m³', step: `(${fmt(v.x)} &times; ${fmt(v.A)}) &divide; 100` };
+        if (v.A === 0) return { err: 'A phải lớn hơn 0!' };
+        const res = (v.x / v.A) * 100;
+        return { val: res, unitOverride: '%', step: `(${fmt(v.x)} &divide; ${fmt(v.A)}) &times; 100`, extra: (r) => r > 100 ? '⚠ Cảnh báo: f > 100%, kiểm tra lại có chia ngược a và A không!' : 'Hợp lệ (f ≤ 100%)' };
+      }
+    },
+    {
+      id: 'c39', cat: 'khi-hau', name: 'Tính độ cao đỉnh núi (m)', unit: 'm', defRound: 0,
+      formula: `${F('T<sub>cao</sub> &minus; T<sub>thấp</sub>', 'Hệ số')} &times; 100 (m)`,
+      note: 'Sườn đón gió: 0,6 | Sườn khuất gió: 1 | Biết 2 chân núi: 0,4 (= 1 − 0,6).',
+      modeSelect: { k: 'coef', l: 'Chọn trường hợp sườn núi', opts: [['0.6', 'Sườn đón gió (0,6°C / 100m)'], ['1', 'Sườn khuất gió (1°C / 100m)'], ['0.4', 'Biết 2 chân núi (0,4°C / 100m)']] },
+      fields: [{ k: 'hi', l: 'Nhiệt độ cao hơn (°C)', d: '25' }, { k: 'lo', l: 'Nhiệt độ thấp hơn (°C)', d: '7' }],
+      run: (v) => {
+        const k = Number(v.coef);
+        if (v.hi < v.lo) return { err: 'Hãy nhập nhiệt độ cao hơn ở ô đầu!' };
+        return { val: ((v.hi - v.lo) / k) * 100, step: `(${fmt(v.hi)} &minus; ${fmt(v.lo)}) &divide; ${fmt(k)} &times; 100` };
+      }
+    },
+    {
+      id: 'c40', cat: 'khi-hau', name: 'Tính nhiệt độ đỉnh núi / chân núi (°C)', unit: '°C', defRound: 1,
+      formula: `Đỉnh = T<sub>chân</sub> &minus; ${F('h &times; hệ số', '100')} &nbsp;|&nbsp; Chân = T<sub>đỉnh</sub> + ${F('h &times; hệ số', '100')}`,
+      note: 'Đổi độ cao núi sang mét (m) trước khi nhập (1 km = 1.000 m).',
+      modeSelect: { k: 'mode', l: 'Chọn dạng bài', opts: [['top_06', 'Tìm ĐỈNH — đón gió (0,6)'], ['top_1', 'Tìm ĐỈNH — khuất gió (1)'], ['bot_06', 'Tìm CHÂN — đón gió (0,6)'], ['bot_1', 'Tìm CHÂN — khuất gió (1)']] },
+      fields: [{ k: 't', l: 'Nhiệt độ đã biết (°C)', d: '30' }, { k: 'h', l: 'Độ cao của núi (m)', d: '3150' }],
+      run: (v) => {
+        const isTop = v.mode.startsWith('top');
+        const k = v.mode.endsWith('06') ? 0.6 : 1;
+        const delta = (v.h * k) / 100;
+        return { val: isTop ? v.t - delta : v.t + delta, step: `${fmt(v.t)} ${isTop ? '&minus;' : '+'} (${fmt(v.h)} &times; ${fmt(k)}) &divide; 100 = ${fmt(v.t)} ${isTop ? '&minus;' : '+'} ${fmt(delta)}` };
+      }
+    }
+  ];
+
+  // =========================================================================
+  // KHO 49 THẺ CÔNG THỨC (6 FILE NHÓM + FILE TỔNG ÔN, ĐÃ ĐÍNH CHÍNH ĐẦY ĐỦ)
+  // =========================================================================
+  const REFS = [
+    // Kĩ năng & Biểu đồ (8)
+    { id: 'kn1', cat: 'ky-nang', lbl: 'Kĩ năng & Biểu đồ', title: 'Các bước làm bài &amp; Từ khóa tính toán', auth: 'Tấn Khang &amp; Tổng ôn', fix: 'Đã sửa lỗi 1 triệu ha = 1.000 ha → đúng là 1.000 nghìn ha = 1.000.000 ha.',
+      f: [`<div class="g-f-line"><span class="g-flab">B1</span> Đọc kĩ yêu cầu, đơn vị, mức làm tròn &nbsp;<span class="g-flab">B2</span> Đổi cùng đơn vị &nbsp;<span class="g-flab">B3</span> Chỉ làm tròn ở bước cuối (&ge;5 lên).</div>`],
+      leg: ['<strong>Ít hay nhiều</strong> → phép trừ; <strong>nhanh hay chậm / gấp mấy lần</strong> → phép chia.', '1 hải lý = 1.852 m (lãnh hải 12 hl, ĐQKT 200 hl).'],
+      ex: [{ q: 'Đồng Tháp: S = 3.383,8 km², D = 1.600.000 người → MĐDS.', s: `1.600.000 ÷ 3.383,8 = 472,841`, a: '473 người/km²' }] },
+    { id: 'kn2', cat: 'ky-nang', lbl: 'Kĩ năng & Biểu đồ', title: 'Tính %, cơ cấu, tỉ trọng &amp; công thức ngược', auth: 'Tấn Khang &amp; Tổng ôn',
+      f: [`<div class="g-f-line"><span class="g-flab">Tìm %</span> ${F('Thành phần', 'Tổng')} &times; 100 ${U('%')} &nbsp;|&nbsp; <span class="g-flab">Ngược</span> ${F('% &times; Tổng', '100')}</div>`],
+      note: 'Không bấm phím % trên máy tính khi nhân 100.',
+      ex: [{ q: 'Dầu mỏ TG 240,7 tỉ tấn, châu Á 114,3 tỉ tấn → tỉ trọng.', s: `114,3 ÷ 240,7 × 100 = 47,48%`, a: '47,5%' }, { q: 'Ngược: Tổng 1.400 tỉ, Dịch vụ 42,5%.', s: `42,5 × 1.400 ÷ 100 = 595`, a: '595 tỉ đồng' }] },
+    { id: 'kn3', cat: 'ky-nang', lbl: 'Kĩ năng & Biểu đồ', title: 'Tốc độ tăng trưởng từng năm &amp; TB/năm', auth: 'Tấn Khang &amp; Tổng ôn', fix: 'Đã sửa "năm góc" → "năm gốc".',
+      f: [`<div class="g-f-line"><span class="g-flab">Từng năm</span> ${F('Năm sau', 'Năm gốc')} &times; 100 ${U('%')} &nbsp;|&nbsp; <span class="g-flab">TB/năm</span> ${F('Cuối &minus; Đầu', 'Đầu &times; số năm')} &times; 100</div>`],
+      ex: [{ tbl: { t: 'Lúa ĐBSCL (triệu tấn)', h: ['Năm', '2015', '2018', '2021', '2024'], r: [['SL', '25,6', '24,5', '24,3', '25,0']] }, q: 'Tính tốc độ tăng trưởng (2015 = 100%).', s: '2015: 100% • 2018: 95,7% • 2021: 94,9% • 2024: 97,7% (giảm 2,3%).', a: '97,7% (giảm 2,3%)' }] },
+    { id: 'kn4', cat: 'ky-nang', lbl: 'Kĩ năng & Biểu đồ', title: 'Bán kính biểu đồ tròn quy mô', auth: 'Tấn Khang &amp; Tổng ôn', fix: 'Đã bổ sung dấu √ bị thiếu ở STT #4 Tổng ôn.',
+      f: [`<div class="g-f-line">R<sub>2</sub> = R<sub>1</sub> &times; ${SQ(F('S<sub>2</sub>', 'S<sub>1</sub>'))} ${U('cm')}</div>`],
+      ex: [{ q: 'GDP 2015 = 5.190; 2024 = 11.500 (nghìn tỉ đồng), R₁ = 1,5 cm.', s: `1,5 × √(11.500 ÷ 5.190) = 2,23`, a: '2,2 cm' }] },
+    { id: 'kn5', cat: 'ky-nang', lbl: 'Kĩ năng & Biểu đồ', title: 'Tỉ lệ bản đồ &amp; Khoảng cách thực tế', auth: 'Tấn Khang &amp; Tổng ôn',
+      f: [`<div class="g-f-line">1 cm = n &times; 10<sup>&minus;5</sup> ${U('km')} &nbsp;|&nbsp; Thực tế = BĐ &times; n &nbsp;|&nbsp; BĐ = ${F('Thực tế (cm)', 'n')}</div>`],
+      ex: [{ q: 'Tỉ lệ 1 : 2.000.000, bản đồ 4,5 cm → thực tế.', s: '4,5 × 2.000.000 = 9.000.000 cm', a: '90 km' }] },
+    { id: 'kn6', cat: 'ky-nang', lbl: 'Kĩ năng & Biểu đồ', title: 'Tính múi giờ (biết GMT &amp; chưa biết GMT)', auth: 'Tấn Khang &amp; Tổng ôn', fix: 'Đã sửa "150" → "15°" và "gì" → "thì".',
+      f: [`<div class="g-f-line">T<sub>m</sub> = T<sub>0</sub> + m &nbsp;|&nbsp; Đông: +${F('KĐ', '15°')} &nbsp;|&nbsp; Tây: &minus;${F('KĐ', '15°')} (hoặc ${F('360° &minus; KĐ', '15°')})</div>`],
+      note: 'Múi lớn hơn có giờ sớm hơn (số giờ lớn hơn).',
+      ex: [{ q: 'Tokyo (+9) lúc 22h30 ngày 10/12 → London (0) và San Francisco (−8).', s: 'GMT = 22h30 − 9 = 13h30; lệch 9−(−8)=17h → 22h30−17=05h30.', a: 'London 13h30 • SF 05h30 (10/12)' }] },
+    { id: 'kn7', cat: 'ky-nang', lbl: 'Kĩ năng & Biểu đồ', title: 'Lượng tăng TB/năm &amp; Số người tăng thêm', auth: 'Tấn Khang &amp; Tổng ôn',
+      f: [`<div class="g-f-line"><span class="g-flab">TB/năm</span> ${F('Cuối &minus; Đầu', 'Năm cuối &minus; Năm đầu')} &nbsp;|&nbsp; <span class="g-flab">Tăng thêm</span> Dân số &times; T<sub>g</sub>%</div>`],
+      ex: [{ q: '2015: 92,2 tr; 2024: 101,1 tr → tăng TB/năm.', s: '(101,1 − 92,2) ÷ 9 ≈ 0,99', a: '≈ 1,0 tr người/năm' }] },
+    { id: 'kn8', cat: 'ky-nang', lbl: 'Kĩ năng & Biểu đồ', title: 'Bảng tổng hợp đổi đơn vị chuẩn Địa lí', auth: 'Tổng ôn', wide: true,
+      f: [`<div class="g-f-line">Luôn quy đổi về <strong>cùng bậc</strong> (tỉ / triệu / nghìn / đơn vị) và đúng đơn vị đề yêu cầu trước khi bấm máy!</div>`],
+      tbl: { t: '7 nhóm quy đổi đơn vị trọng tâm', h: ['Nhóm', 'Quy đổi chuẩn', 'Mẹo nhanh'], r: [
+        ['Khối lượng', '1 tấn = 10 tạ = 100 yến = 1.000 kg', 'Năng suất tạ/ha: tấn × 10; Lương thực kg/người: tấn × 1.000'],
+        ['Diện tích', '1 km² = 100 ha = 1.000.000 m² | 1 ha = 10.000 m²', '1 triệu ha = 1.000 nghìn ha = 1.000.000 ha'],
+        ['Bậc số & Tiền', '1 tỉ = 1.000 triệu = 1.000.000 nghìn', 'GDP tỉ USD ÷ triệu dân: × 1.000 ra USD/người'],
+        ['Điện năng', '1 tỉ kWh = 1.000 triệu kWh', 'Điện tỉ kWh ÷ triệu dân: × 1.000 ra kWh/người'],
+        ['% ↔ ‰', '1% = 10‰ | 1‰ = 0,1% | 1% = 0,01', 'Đổi ‰ → % chia 10'],
+        ['Chiều dài & Biển', '1 km = 1.000 m = 100.000 cm | 1 hl = 1.852 m', 'Lãnh hải 12 hl; ĐQKT 200 hl']
+      ] },
+      ex: [{ q: 'Đổi: 3,8 triệu ha ra km²; 15‰ ra %.', s: '3,8 tr ha = 3.800.000 ha ÷ 100 = 38.000 km²; 15 ÷ 10 = 1,5%.', a: '38.000 km² • 1,5%' }] },
+    // Khí hậu & Địa hình (11)
+    { id: 'kh1', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Nhiệt độ trung bình năm', auth: 'Tài liệu Tự nhiên',
+      f: [`<div class="g-f-line">T<sub>tb năm</sub> = ${F('Tổng nhiệt độ 12 tháng', '12')} ${U('°C')}</div>`],
+      ex: [{ tbl: { t: 'Nhiệt độ TB Huế (°C)', h: ['T', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], r: [['°C', '19,7', '20,9', '23,2', '26', '28', '29,2', '29,4', '28,8', '27', '25,1', '23,2', '20,8']] }, q: 'Tính nhiệt độ TB năm.', s: '301,3 ÷ 12 = 25,108', a: '25,1 °C' }] },
+    { id: 'kh2', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Biên độ nhiệt (năm &amp; ngày)', auth: 'Tài liệu Tự nhiên',
+      f: [`<div class="g-f-line">Biên độ = Nhiệt độ cao nhất &minus; Nhiệt độ thấp nhất ${U('°C')}</div>`],
+      ex: [{ q: 'TP.HCM: cao nhất T4 (28,9°C), thấp nhất T12 (25,7°C).', s: '28,9 − 25,7 = 3,2', a: '3,2 °C' }] },
+    { id: 'kh3', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Tổng lượng mưa năm &amp; Mưa TB năm', auth: 'Tài liệu Tự nhiên',
+      f: [`<div class="g-f-line">Tổng = Cộng 12 tháng ${U('mm')} &nbsp;|&nbsp; TB = ${F('Tổng 12 tháng', '12')} ${U('mm')}</div>`],
+      ex: [{ q: 'Hà Nội: tổng 12 tháng = 1.676,2 mm.', s: 'TB = 1.676,2 ÷ 12 = 139,68', a: '1.676,2 mm • 139,7 mm' }] },
+    { id: 'kh4', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Tháng mưa, tháng khô &amp; mùa mưa (*)', auth: 'Tự nhiên &amp; Tổng ôn',
+      f: [`<div class="g-f-line">P' = ${F('Tổng mưa năm', '12')} &nbsp;|&nbsp; Mưa: &ge;100 mm &nbsp;|&nbsp; Mùa mưa: &ge;3 tháng liên tiếp</div>`],
+      note: 'Ngưỡng tháng khô SGK: < 50 mm (50–100 mm chuyển tiếp). Lưu ý STT #33 Tổng ôn ghi ≤ 100 mm — hỏi lại GV!',
+      ex: [{ q: 'TP.HCM: T5–T11 ≥100 mm; T1,2,3,12 <50 mm; T4 = 50,4 mm.', s: '7 tháng mưa liên tiếp (T5–T11), 4 tháng khô.', a: 'Mùa mưa T5–T11, 4 tháng khô' }] },
+    { id: 'kh5', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Cân bằng ẩm', auth: 'Tài liệu Tự nhiên',
+      f: [`<div class="g-f-line">Cân bằng ẩm = Lượng mưa &minus; Lượng bốc hơi ${U('mm')}</div>`],
+      ex: [{ q: 'Hà Nội: mưa 1.676, bốc hơi 989; Huế: 2.868 / 1.000; TP.HCM: 1.931 / 1.686.', s: 'HN 687 • Huế 1.868 • HCM 245.', a: '687 • 1.868 • 245 mm' }] },
+    { id: 'kh6', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Độ ẩm tương đối (f), tuyệt đối (a) &amp; bão hòa (A)', auth: 'Tự nhiên &amp; Tổng ôn',
+      f: [`<div class="g-f-line">f = ${F('a', 'A')} &times; 100 ${U('%')} &nbsp;|&nbsp; a = ${F('f &times; A', '100')} &nbsp;|&nbsp; A = ${F('a &times; 100', 'f')} ${U('g/m³')}</div>`],
+      ex: [{ q: '30°C (A = 30,29), a = 21,53 → f. 25°C (A = 23), f = 70% → a.', s: 'f = 21,53÷30,29×100; a = 70×23÷100.', a: '71,1% • 16,1 g/m³' }] },
+    { id: 'kh7', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Độ cao đỉnh núi', auth: 'Tài liệu Tự nhiên',
+      f: [`<div class="g-f-line">Đón: ${F('T<sub>chân</sub>&minus;T<sub>đỉnh</sub>', '0,6')}&times;100 | Khuất: ${F('T<sub>chân</sub>&minus;T<sub>đỉnh</sub>', '1')}&times;100 | 2 chân: ${F('T<sub>khuất</sub>&minus;T<sub>đón</sub>', '0,4')}&times;100 ${U('m')}</div>`],
+      ex: [{ q: 'Sườn đón chân 25°C, đỉnh 7°C → độ cao.', s: '(25 − 7) ÷ 0,6 × 100 = 3.000', a: '3.000 m' }] },
+    { id: 'kh8', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Nhiệt độ đỉnh núi &amp; chân núi', auth: 'Tài liệu Tự nhiên',
+      f: [`<div class="g-f-line">Đỉnh = T<sub>chân</sub> &minus; ${F('h&times;k', '100')} | Chân = T<sub>đỉnh</sub> + ${F('h&times;k', '100')} (đón k=0,6; khuất k=1)</div>`],
+      ex: [{ q: 'Đón gió cao 3.150 m, chân 30°C → đỉnh.', s: '30 − (3.150 × 0,6) ÷ 100 = 11,1', a: '11,1 °C' }] },
+    { id: 'kh9', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Nhiệt độ trung bình ngày', auth: 'Tổng ôn (STT #26)',
+      f: [`<div class="g-f-line">3 lần: ${F('T<sub>5h</sub>+T<sub>13h</sub>+T<sub>21h</sub>', '3')} &nbsp;|&nbsp; 4 lần: ${F('T<sub>1h</sub>+T<sub>7h</sub>+T<sub>13h</sub>+T<sub>19h</sub>', '4')} ${U('°C')}</div>`],
+      ex: [{ q: '5h: 22,5°C; 13h: 31,5°C; 21h: 25,5°C.', s: '79,5 ÷ 3 = 26,5', a: '26,5 °C' }] },
+    { id: 'kh10', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Nhiệt độ trung bình tháng', auth: 'Tổng ôn (STT #27)',
+      f: [`<div class="g-f-line">T<sub>tb tháng</sub> = ${F('Tổng T<sub>tb</sub> các ngày trong tháng', 'Số ngày (n)')} ${U('°C')}</div>`],
+      note: 'T4,6,9,11: 30 ngày; T2: 28/29 ngày; còn lại 31 ngày.',
+      ex: [{ q: 'Tháng 4 tổng T<sub>tb</sub> các ngày = 846°C.', s: '846 ÷ 30 = 28,2', a: '28,2 °C' }] },
+    { id: 'kh11', cat: 'khi-hau', lbl: 'Khí hậu & Địa hình', title: 'Tổng lượng mưa 1 tháng', auth: 'Tổng ôn (STT #30)',
+      f: [`<div class="g-f-line">Tổng mưa tháng = Cộng lượng mưa tất cả các ngày trong tháng ${U('mm')}</div>`],
+      ex: [{ q: '5 ngày mưa: 12,5; 30; 8,4; 45,6; 15,5 mm.', s: 'Cộng đủ 5 số = 112,0', a: '112,0 mm' }] },
+    // Thủy văn & Rừng (7)
+    { id: 'tv1', cat: 'thuy-van', lbl: 'Thủy văn & Rừng', title: 'Tổng &amp; Lưu lượng nước sông TB năm', auth: 'A11 &amp; Tổng ôn', fix: 'Đã sửa Đà Rằng: 3.275 (không phải 3.230), TB 272,9 m³/s.',
+      f: [`<div class="g-f-line">Tổng = T1+…+T12 &nbsp;|&nbsp; Q<sub>tb</sub> = ${F('Tổng 12 tháng', '12')} ${U('m³/s')}</div>`],
+      ex: [{ tbl: { t: 'Đà Rằng (m³/s)', h: ['T', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], r: [['Q', '129', '77', '47', '45', '85', '170', '155', '250', '368', '682', '935', '332']] }, q: 'Tổng và TB năm.', s: '3.275 ÷ 12 = 272,916', a: '3.275 • ≈ 272,9 m³/s' }] },
+    { id: 'tv2', cat: 'thuy-van', lbl: 'Thủy văn & Rừng', title: 'Lưu lượng dòng chảy (Q = A × v)', auth: 'A11 &amp; Tổng ôn',
+      f: [`<div class="g-f-line">Q = A &times; v (hoặc S &times; V) ${U('m³/s')}</div>`],
+      ex: [{ q: 'A = 120 m², v = 1,5 m/s.', s: '120 × 1,5 = 180', a: '180 m³/s' }] },
+    { id: 'tv3', cat: 'thuy-van', lbl: 'Thủy văn & Rừng', title: 'Xác định mùa lũ và mùa cạn', auth: 'A11 &amp; Tổng ôn',
+      f: [`<div class="g-f-line">&ge; 3 tháng liên tục Q &gt; Q<sub>tb</sub> là <strong>mùa lũ</strong>; còn lại là <strong>mùa cạn</strong>.</div>`],
+      ex: [{ q: 'Tổng 630 → Q<sub>tb</sub> = 52,5. Tháng &gt; 52,5: T6–T10.', s: '5 tháng liên tục cao hơn TB.', a: 'Lũ: T6–T10 • Cạn: T1–T5, T11–T12' }] },
+    { id: 'tv4', cat: 'thuy-van', lbl: 'Thủy văn & Rừng', title: 'Độ (tỉ lệ) che phủ rừng', auth: 'A11 &amp; Tổng ôn', fix: 'Đã sửa lỗi chia rừng trồng / rừng tự nhiên.',
+      f: [`<div class="g-f-line">${F('Rừng tự nhiên + Rừng trồng', 'Tổng DT đất tự nhiên')} &times; 100 ${U('%')}</div>`],
+      ex: [{ q: 'Tây Nguyên: 2.653,9 + 220,5 nghìn ha trên 5.464,1 nghìn ha.', s: '2.874,4 ÷ 5.464,1 × 100 ≈ 52,61', a: '≈ 52,6%' }] },
+    { id: 'tv5', cat: 'thuy-van', lbl: 'Thủy văn & Rừng', title: 'Mật độ dân số (MĐDS)', auth: 'A11 &amp; Tổng ôn',
+      f: [`<div class="g-f-line">MĐDS = ${F('Số dân', 'Diện tích đất tự nhiên')} ${U('người/km²')}</div>`],
+      ex: [{ q: '1.600.000 dân, 3.383 km².', s: '1.600.000 ÷ 3.383 ≈ 472,95', a: '473 người/km²' }] },
+    { id: 'tv6', cat: 'thuy-van', lbl: 'Thủy văn & Rừng', title: 'Dân số trung bình năm (D<sub>tb</sub>)', auth: 'A11 &amp; Tổng ôn', fix: 'Đã sửa 30/11 → 31/12.',
+      f: [`<div class="g-f-line">D<sub>tb</sub> = ${F('DS đầu năm + DS cuối năm', '2')} ${U('người')}</div>`],
+      ex: [{ q: '1/1: 1.200.000; 31/12: 1.216.000.', s: '2.416.000 ÷ 2', a: '1.208.000 người' }] },
+    { id: 'tv7', cat: 'thuy-van', lbl: 'Thủy văn & Rừng', title: 'Dự đoán dân số năm sau / năm trước', auth: 'A11 &amp; Tổng ôn',
+      f: [`<div class="g-f-line">D<sub>n</sub> = D<sub>0</sub> &times; (1 + T<sub>g</sub>)<sup>n</sup> &nbsp;(n = năm tính &minus; năm gốc; T<sub>g</sub> thập phân)</div>`],
+      ex: [{ q: '2025: 1 tr, T₉ = 1% → 2026; 2026: 1,036 tr → 2023.', s: '1tr×1,01¹ ; 1,036tr×1,01⁻³.', a: '1.010.000 • ≈ 1.005.531 người' }] },
+    // Dân cư (8)
+    { id: 'dc1', cat: 'dan-cu', lbl: 'Dân cư', title: 'Tỉ suất sinh thô (S‰)', auth: 'Tường Vy &amp; Tổng ôn',
+      f: [`<div class="g-f-line">S = ${F('Số trẻ sinh ra còn sống', 'D<sub>tb</sub>')} &times; 1.000 ${U('‰')}</div>`],
+      ex: [{ q: '30.000 trẻ sinh / 2.000.000 dân.', s: '30.000 ÷ 2.000.000 × 1.000', a: '15‰' }] },
+    { id: 'dc2', cat: 'dan-cu', lbl: 'Dân cư', title: 'Tỉ suất tử thô (T‰)', auth: 'Tường Vy &amp; Tổng ôn', fix: 'Đã thêm ×1.000 thiếu ở STT #6 Tổng ôn.',
+      f: [`<div class="g-f-line">T = ${F('Số người chết', 'D<sub>tb</sub>')} &times; 1.000 ${U('‰')}</div>`],
+      ex: [{ q: '1,44 tr người chết / 120 tr dân.', s: '1,44 ÷ 120 × 1.000', a: '12‰' }] },
+    { id: 'dc3', cat: 'dan-cu', lbl: 'Dân cư', title: 'Tỉ lệ GTDS tự nhiên (T<sub>g</sub>%)', auth: 'Tường Vy &amp; Tổng ôn',
+      f: [`<div class="g-f-line">C1: ${F('S &minus; T', '10')} ${U('%')} &nbsp;|&nbsp; C2: ${F('Sinh &minus; Chết', 'D<sub>tb</sub>')} &times; 100 ${U('%')}</div>`],
+      ex: [{ q: 'S = 10‰, T = 8‰.', s: '(10 − 8) ÷ 10', a: '0,2%' }] },
+    { id: 'dc4', cat: 'dan-cu', lbl: 'Dân cư', title: 'Tỉ suất nhập cư &amp; xuất cư', auth: 'Tường Vy &amp; Tổng ôn',
+      f: [`<div class="g-f-line">NC = ${F('Người NC', 'D<sub>tb</sub>')}&times;1.000 | XC = ${F('Người XC', 'D<sub>tb</sub>')}&times;1.000 ${U('‰')}</div>`],
+      ex: [{ q: '300 tr dân; 1,5 tr NC; 0,6 tr XC.', s: 'NC 5‰; XC 2‰.', a: 'NC: 5‰ • XC: 2‰' }] },
+    { id: 'dc5', cat: 'dan-cu', lbl: 'Dân cư', title: 'Tỉ lệ GTDS cơ học', auth: 'Tường Vy &amp; Tổng ôn',
+      f: [`<div class="g-f-line">C1: ${F('NC‰ &minus; XC‰', '10')} ${U('%')} &nbsp;|&nbsp; C2: ${F('Người NC &minus; XC', 'D<sub>tb</sub>')} &times; 100 ${U('%')}</div>`],
+      ex: [{ q: 'NC 7‰, XC 2‰.', s: '(7 − 2) ÷ 10', a: '0,5%' }] },
+    { id: 'dc6', cat: 'dan-cu', lbl: 'Dân cư', title: 'Tỉ lệ GTDS chung (TLGTDSC)', auth: 'Tường Vy &amp; Tổng ôn',
+      f: [`<div class="g-f-line">TLGTDSC = GTDS<sub>tự nhiên</sub> + GTDS<sub>cơ học</sub> ${U('%')}</div>`],
+      ex: [{ q: 'Tự nhiên 2,1%, cơ học 0,7%.', s: '2,1 + 0,7', a: '2,8%' }] },
+    { id: 'dc7', cat: 'dan-cu', lbl: 'Dân cư', title: 'Tỉ số giới tính &amp; Tỉ lệ giới tính', auth: 'Tường Vy &amp; Tổng ôn',
+      f: [`<div class="g-f-line">Tỉ số: ${F('Nam', 'Nữ')}&times;100 ${U('nam/100 nữ')} | Tỉ lệ: ${F('Nam/Nữ', 'Tổng')}&times;100 ${U('%')}</div>`],
+      ex: [{ q: '60 tr nam, 65 tr nữ → tỉ số; 720 tr nam, 680 tr nữ → tỉ lệ nam.', s: '92,3 ≈ 92; 720÷1.400×100 = 51,4%.', a: '92 nam/100 nữ • 51%' }] },
+    { id: 'dc8', cat: 'dan-cu', lbl: 'Dân cư', title: 'Tỉ lệ dân thành thị &amp; nông thôn', auth: 'Tường Vy &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('Dân thành thị (hoặc nông thôn)', 'Tổng dân')} &times; 100 ${U('%')}</div>`],
+      ex: [{ q: '213 tr thành thị / 280 tr dân.', s: '213 ÷ 280 × 100 = 76,1%', a: '76%' }] },
+    // Nông nghiệp & Xã hội (8)
+    { id: 'xh1', cat: 'xa-hoi', lbl: 'Nông nghiệp & XH', title: 'Tỉ lệ phụ thuộc (chung, trẻ em, người già)', auth: 'Minh Long &amp; Tổng ôn', fix: 'Đã sửa đơn vị chuẩn là (%).',
+      f: [`<div class="g-f-line">Chung: ${F('DS(0–14)+DS(&ge;65)', 'DS(15–64)')} &times; 100 ${U('%')}</div>`],
+      ex: [{ q: '0–14: 22,5; 15–64: 68; ≥65: 9,5 tr.', s: '(22,5+9,5) ÷ 68 × 100 = 47,06%', a: '47,1%' }] },
+    { id: 'xh2', cat: 'xa-hoi', lbl: 'Nông nghiệp & XH', title: 'BQ bác sĩ / giường bệnh / GV trên 1.000 dân', auth: 'Minh Long &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('Số bác sĩ / giường / GV', 'Tổng số dân')} &times; 1.000 ${U('/1.000 dân')}</div>`],
+      ex: [{ q: '1.250 bác sĩ / 1.500.000 dân.', s: '1.250 ÷ 1.500.000 × 1.000 = 0,83', a: '0,8 bác sĩ/1.000 dân' }] },
+    { id: 'xh3', cat: 'xa-hoi', lbl: 'Nông nghiệp & XH', title: 'Năng suất cây trồng', auth: 'Minh Long &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('Sản lượng cây trồng', 'Diện tích gieo trồng')} ${U('tạ/ha')} (1 tấn = 10 tạ)</div>`],
+      ex: [{ q: '24,2 tr tấn / 3,8 tr ha.', s: '242 ÷ 3,8 = 63,68', a: '63,7 tạ/ha' }] },
+    { id: 'xh4', cat: 'xa-hoi', lbl: 'Nông nghiệp & XH', title: 'BQ sản lượng lương thực đầu người', auth: 'Minh Long &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('SL lương thực (kg)', 'Tổng dân (người)')} ${U('kg/người')} (1 tấn = 1.000 kg)</div>`],
+      ex: [{ q: '48,3 tr tấn / 100,3 tr dân.', s: '48.300 ÷ 100,3 = 481,55', a: '482 kg/người' }] },
+    { id: 'xh5', cat: 'xa-hoi', lbl: 'Nông nghiệp & XH', title: 'BQ đất nông nghiệp đầu người', auth: 'Minh Long &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('DT đất NN (m²)', 'Tổng dân')} ${U('m²/người')} (1 ha = 10.000 m²)</div>`],
+      ex: [{ q: '27,9 tr ha / 100,3 tr dân.', s: '279.000 ÷ 100,3 = 2.781,65', a: '2.782 m²/người' }] },
+    { id: 'xh6', cat: 'xa-hoi', lbl: 'Nông nghiệp & XH', title: 'Tổng sản lượng thủy sản', auth: 'Minh Long &amp; Tổng ôn',
+      f: [`<div class="g-f-line">Tổng SL = Nuôi trồng + Khai thác</div>`],
+      ex: [{ q: 'Khai thác 3.860, nuôi trồng 5.450 nghìn tấn.', s: '9.310 nghìn tấn = 9,31 tr tấn', a: '9,3 triệu tấn' }] },
+    { id: 'xh7', cat: 'xa-hoi', lbl: 'Nông nghiệp & XH', title: 'GDP bình quân đầu người', auth: 'Minh Long &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('Tổng GDP', 'Tổng dân')} ${U('USD/người')} (1 tỉ = 1.000 triệu)</div>`],
+      ex: [{ q: '430 tỉ USD / 100,3 tr dân.', s: '430.000 ÷ 100,3 = 4.287,13', a: '4.287 USD/người' }] },
+    { id: 'xh8', cat: 'xa-hoi', lbl: 'Nông nghiệp & XH', title: 'BQ điện năng đầu người', auth: 'Minh Long &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('Tổng SL điện', 'Tổng dân')} ${U('kWh/người')} (1 tỉ = 1.000 triệu)</div>`],
+      ex: [{ q: '280,6 tỉ kWh / 100,3 tr dân.', s: '280.600 ÷ 100,3 = 2.797,6', a: '2.798 kWh/người' }] },
+    // Kinh tế & XNK (7)
+    { id: 'kt1', cat: 'kinh-te', lbl: 'Kinh tế & XNK', title: 'Cự li vận chuyển trung bình', auth: 'Minh Phúc &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('Khối lượng luân chuyển', 'Khối lượng vận chuyển')} ${U('km')}</div>`],
+      ex: [{ q: '4,5 tỉ tấn.km / 15 tr tấn.', s: '4.500 ÷ 15', a: '300 km' }] },
+    { id: 'kt2', cat: 'kinh-te', lbl: 'Kinh tế & XNK', title: 'BQ chi tiêu khách du lịch', auth: 'Minh Phúc &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('Tổng doanh thu du lịch', 'Tổng số lượt khách')} ${U('USD/lượt')}</div>`],
+      ex: [{ q: '720 tr USD / 1,2 tr lượt.', s: '720 ÷ 1,2', a: '600 USD/lượt' }] },
+    { id: 'kt3', cat: 'kinh-te', lbl: 'Kinh tế & XNK', title: 'Vốn FDI bình quân 1 dự án', auth: 'Minh Phúc &amp; Tổng ôn',
+      f: [`<div class="g-f-line">${F('Tổng vốn đăng ký', 'Tổng số dự án')} ${U('tr.USD/dự án')}</div>`],
+      ex: [{ q: '18,4 tỉ USD / 4.000 dự án.', s: '18.400 ÷ 4.000', a: '4,6 triệu USD/dự án' }] },
+    { id: 'kt4', cat: 'kinh-te', lbl: 'Kinh tế & XNK', title: 'BQ điện thoại / ô tô trên 1.000 hoặc 100 dân', auth: 'Minh Phúc &amp; Tổng ôn',
+      f: [`<div class="g-f-line">1.000 dân: ${F('Thiết bị', 'Dân')}&times;1.000 &nbsp;|&nbsp; 100 dân: ${F('Thiết bị', 'Dân')}&times;100</div>`],
+      ex: [{ q: '127,4 tr thuê bao / 98 tr dân.', s: '1.300 / 1.000 dân • 130 / 100 dân.', a: '1.300 • 130' }] },
+    { id: 'kt5', cat: 'kinh-te', lbl: 'Kinh tế & XNK', title: 'Tổng kim ngạch XNK', auth: 'Minh Phúc &amp; Tổng ôn',
+      f: [`<div class="g-f-line">Tổng XNK = XK + NK</div>`],
+      ex: [{ q: 'XK 370, NK 345 tỉ USD.', s: '370 + 345', a: '715 tỉ USD' }] },
+    { id: 'kt6', cat: 'kinh-te', lbl: 'Kinh tế & XNK', title: 'Cán cân XNK &amp; Giải tìm XK, NK', auth: 'Minh Phúc &amp; Tổng ôn',
+      f: [`<div class="g-f-line">Cán cân = XK &minus; NK | XK = ${F('Tổng + Cán cân', '2')} | NK = Tổng &minus; XK</div>`],
+      ex: [{ q: 'Tổng 600 tỉ, nhập siêu 40 tỉ (cán cân = −40).', s: 'XK = (600 − 40) ÷ 2 = 280; NK = 320.', a: 'XK 280 • NK 320 tỉ USD' }] },
+    { id: 'kt7', cat: 'kinh-te', lbl: 'Kinh tế & XNK', title: 'Tỉ lệ XNK, Tỉ trọng &amp; Tìm Tổng XNK', auth: 'Minh Phúc &amp; Tổng ôn', fix: 'Đã thêm ×100 cho Tỉ lệ XNK bị thiếu ở STT #27.',
+      f: [`<div class="g-f-line">Tỉ lệ: ${F('XK', 'NK')}&times;100 | Tỉ trọng XK: ${F('XK', 'Tổng')}&times;100 | Tổng: ${F('XK', '%XK')}&times;100 ${U('%')}</div>`],
+      ex: [{ q: 'XK 370, NK 345, Tổng 715.', s: 'Tỉ lệ 107,2%; Tỉ trọng XK 51,7%, NK 48,3%.', a: '107,2% • 51,7% / 48,3%' }] }
+  ];
+
+  // =========================================================================
+  // TRẠNG THÁI & HÀM ĐIỀU KHIỂN
+  // =========================================================================
+  let calcCat = 'all';
+  let activeCalcId = CALCS[0].id;
+  let calcRound = CALCS[0].defRound;
+  let calcState = {};
+
+  let refCat = 'all';
+  let allExOpen = false;
+  const openRefIds = new Set();
+
+  const CONV_GROUPS = {
+    mass: { n: 'Khối lượng', df: 'tan', dt: 'ta', dv: '24,2', u: [['tan', 'tấn', 1000], ['ta', 'tạ', 100], ['yen', 'yến', 10], ['kg', 'kg', 1]] },
+    area: { n: 'Diện tích', df: 'trha', dt: 'km2', dv: '3,8', u: [['trha', 'triệu ha', 1e10], ['nha', 'nghìn ha', 1e7], ['km2', 'km²', 1e6], ['ha', 'ha', 1e4], ['m2', 'm²', 1]] },
+    scale: { n: 'Tỉ/Triệu/Nghìn', df: 'ty', dt: 'tr', dv: '430', u: [['ty', 'tỉ', 1e9], ['tr', 'triệu', 1e6], ['nh', 'nghìn', 1e3], ['dv', 'đơn vị', 1]] },
+    pwr: { n: 'Điện năng', df: 'tk', dt: 'trk', dv: '280,6', u: [['tk', 'tỉ kWh', 1e9], ['trk', 'triệu kWh', 1e6], ['nk', 'nghìn kWh', 1e3], ['kwh', 'kWh', 1]] },
+    rate: { n: '% ↔ ‰', df: 'pm', dt: 'pc', dv: '15', u: [['pc', '%', 0.01], ['pm', '‰', 0.001], ['dec', 'thập phân', 1]] },
+    len: { n: 'Độ dài & HL', df: 'cm', dt: 'km', dv: '9000000', u: [['hl', 'hải lý', 1852], ['km', 'km', 1000], ['m', 'm', 1], ['cm', 'cm', 0.01]] },
+    yld: { n: 'Năng suất', df: 'tanha', dt: 'taha', dv: '6,37', u: [['tanha', 'tấn/ha', 1000], ['taha', 'tạ/ha', 100], ['kgha', 'kg/ha', 1]] }
+  };
+  let convGroup = 'mass';
+  let mapMode = 'toKm';
+
+  function switchTab(name) {
+    document.querySelectorAll('#geo49-root .g-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('#geo49-root .g-pane').forEach(p => p.classList.toggle('active', p.id === `geo49-pane-${name}`));
+  }
+
+  function renderCalcCats() {
+    const el = document.getElementById('geo49-calc-cats');
+    if (!el) return;
+    el.innerHTML = CATS.map(c => `<button type="button" class="g-chip ${calcCat === c.id ? 'active' : ''}" onclick="window.geo49.setCalcCat('${c.id}')">${c.name}</button>`).join('');
+  }
+
+  function renderCalcList() {
+    const q = norm(document.getElementById('geo49-calc-search')?.value || '');
+    const list = CALCS.filter(c => (calcCat === 'all' || c.cat === calcCat) && (!q || norm(c.name + ' ' + c.unit).includes(q)));
+    const head = document.getElementById('geo49-calc-head-count');
+    if (head) head.textContent = `DANH SÁCH ${list.length} / ${CALCS.length} MÁY TÍNH`;
+    const el = document.getElementById('geo49-calc-list');
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = '<div style="padding:18px;text-align:center;font-size:12.5px;color:#64748b;">Không tìm thấy máy tính phù hợp.</div>';
+      return;
+    }
+    el.innerHTML = list.map((c) => {
+      const idx = String(CALCS.indexOf(c) + 1).padStart(2, '0');
+      return `<button type="button" class="g-calc-item ${c.id === activeCalcId ? 'active' : ''}" onclick="window.geo49.selectCalc('${c.id}')">
+        <span>${idx}. ${c.name}</span>
+        <span class="g-unit-pill">${c.unit}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function selectCalc(id, noScroll) {
+    const c = CALCS.find(x => x.id === id);
+    if (!c) return;
+    activeCalcId = id;
+    calcRound = c.defRound;
+    calcState = {};
+    if (c.modeSelect) calcState[c.modeSelect.k] = c.modeSelect.opts[0][0];
+    c.fields.forEach(f => { calcState[f.k] = f.d; });
+    renderCalcList();
+    renderSolver();
+    if (!noScroll && window.innerWidth < 960) {
+      const p = document.getElementById('geo49-solver-panel');
+      if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function updateSolverResult() {
+    const c = CALCS.find(x => x.id === activeCalcId);
+    const out = document.getElementById('geo49-solver-out');
+    if (!c || !out) return;
+    const vals = {};
+    if (c.modeSelect) vals[c.modeSelect.k] = calcState[c.modeSelect.k];
+    for (const f of c.fields) {
+      const n = parseVn(calcState[f.k]);
+      if (!Number.isFinite(n)) {
+        out.className = 'g-result-box warn';
+        out.innerHTML = `<div class="g-step">Vui lòng nhập đầy đủ số hợp lệ vào tất cả các ô (VD: <strong>228,3</strong> hoặc <strong>1500</strong>).</div>`;
+        return;
+      }
+      vals[f.k] = n;
+    }
+    const r = c.run(vals);
+    if (r.err) {
+      out.className = 'g-result-box warn';
+      out.innerHTML = `<div class="g-final">⚠ ${esc(r.err)}</div>`;
+      return;
+    }
+    const rounded = roundHalfUp(r.val, calcRound);
+    const unit = r.unitOverride || c.unit;
+    const mainTxt = r.customVal ? r.customVal : `${fmt(r.val, calcRound)} ${unit}`;
+    const extraTxt = r.extra ? r.extra(rounded) : '';
+    out.className = 'g-result-box';
+    out.innerHTML = `
+      <div class="g-step"><strong>Bước 1 — Thay số:</strong> ${r.step}</div>
+      <div class="g-step"><strong>Bước 2 — Kết quả thô:</strong> ${r.customVal ? r.customVal : fmt(r.val, 'auto') + ' ' + unit}</div>
+      <div class="g-final">${mainTxt}</div>
+      ${extraTxt ? `<div class="g-step" style="color:#0369a1;font-weight:700;">${extraTxt}</div>` : ''}
+    `;
+  }
+
+  function renderSolver() {
+    const c = CALCS.find(x => x.id === activeCalcId);
+    const body = document.getElementById('geo49-solver-body');
+    const code = document.getElementById('geo49-solver-code');
+    if (!c || !body) return;
+    if (code) code.textContent = `#${String(CALCS.indexOf(c) + 1).padStart(2, '0')}`;
+    const modeHtml = c.modeSelect ? `
+      <div>
+        <label class="g-label" for="g49-mode">${c.modeSelect.l}</label>
+        <select id="g49-mode" class="g-select" onchange="window.geo49.setField('${c.modeSelect.k}', this.value)">
+          ${c.modeSelect.opts.map(([val, lab]) => `<option value="${val}" ${calcState[c.modeSelect.k] === val ? 'selected' : ''}>${lab}</option>`).join('')}
+        </select>
+      </div>` : '';
+    const fieldsHtml = c.fields.map(f => `
+      <div>
+        <label class="g-label" for="g49-f-${f.k}">${f.l}</label>
+        <input id="g49-f-${f.k}" type="text" inputmode="decimal" class="g-input" value="${esc(calcState[f.k])}" oninput="window.geo49.setField('${f.k}', this.value)">
+      </div>`).join('');
+    body.innerHTML = `
+      <div>
+        <span class="g-cat-tag ${catCls(c.cat)}">${(CATS.find(x => x.id === c.cat) || {}).name || ''}</span>
+        <h3 class="g-solver-title">${c.name}</h3>
+      </div>
+      <div class="g-formula-bar">${c.formula}</div>
+      ${modeHtml}
+      <div class="g-field-grid ${c.fields.length >= 2 ? 'cols-2' : ''}">${fieldsHtml}</div>
+      <div class="g-solver-tools">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="g-label" style="margin:0;">Làm tròn:</span>
+          <select class="g-select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="window.geo49.setRound(this.value)">
+            <option value="0" ${calcRound == 0 ? 'selected' : ''}>Hàng đơn vị (0)</option>
+            <option value="1" ${calcRound == 1 ? 'selected' : ''}>1 chữ số</option>
+            <option value="2" ${calcRound == 2 ? 'selected' : ''}>2 chữ số</option>
+            <option value="auto" ${calcRound === 'auto' ? 'selected' : ''}>Giữ nguyên</option>
+          </select>
+        </div>
+        <div class="g-btn-row">
+          <button type="button" class="g-btn" onclick="window.geo49.resetCalc()">Mẫu gốc</button>
+          <button type="button" class="g-btn primary" onclick="window.geo49.copySolver()">Chép bài giải</button>
+        </div>
+      </div>
+      <div id="geo49-solver-out" class="g-result-box"></div>
+      <div class="g-note">💡 <strong>Lưu ý:</strong> ${c.note}</div>
+    `;
+    updateSolverResult();
+  }
+
+  function renderRefCats() {
+    const el = document.getElementById('geo49-ref-cats');
+    if (!el) return;
+    el.innerHTML = CATS.map(c => {
+      const cnt = c.id === 'all' ? REFS.length : REFS.filter(r => r.cat === c.id).length;
+      return `<button type="button" class="g-chip ${refCat === c.id ? 'active' : ''}" onclick="window.geo49.setRefCat('${c.id}')">${c.name} (${cnt})</button>`;
+    }).join('');
+  }
+
+  function makeTbl(t) {
+    if (!t) return '';
+    return `<div style="font-size:11.5px;font-weight:700;color:#475569;margin:2px 0;">${t.t}</div>
+      <div class="g-tbl-wrap"><table class="g-tbl"><thead><tr>${t.h.map(x => `<th>${x}</th>`).join('')}</tr></thead>
+      <tbody>${t.r.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+
+  function renderRefGrid() {
+    const q = norm(document.getElementById('geo49-ref-search')?.value || '');
+    const list = REFS.filter(r => (refCat === 'all' || r.cat === refCat) && (!q || norm([r.title, r.lbl, r.auth, r.note || '', r.fix || '', r.f.join(' '), (r.ex || []).map(e => e.q + ' ' + e.s + ' ' + e.a).join(' ')].join(' ')).includes(q)));
+    const cnt = document.getElementById('geo49-ref-count');
+    if (cnt) cnt.textContent = `Đang hiển thị ${list.length} / ${REFS.length} mục công thức`;
+    const grid = document.getElementById('geo49-ref-grid');
+    if (!grid) return;
+    if (!list.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;background:#fff;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b;">Không tìm thấy công thức khớp từ khóa.</div>';
+      return;
+    }
+    grid.innerHTML = list.map((r, i) => {
+      const open = allExOpen || openRefIds.has(r.id);
+      return `<div class="g-fcard ${r.wide ? 'wide' : ''}">
+        <div class="g-fcard-top">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+            <span class="g-cat-tag ${catCls(r.cat)}">${r.lbl}</span>
+            ${r.fix ? '<span class="g-cat-tag" style="background:#d1fae5;color:#065f46;">✓ Chuẩn hóa</span>' : ''}
+          </div>
+          <button type="button" class="g-btn" style="padding:3px 7px;font-size:10px;" onclick="window.geo49.copyRef('${r.id}')">Chép</button>
+        </div>
+        <h3 class="g-fcard-title"><span class="num">${String(i + 1).padStart(2, '0')}.</span>${r.title}</h3>
+        <div class="g-formula-bar" style="padding:8px 11px;">${r.f.join('')}</div>
+        ${makeTbl(r.tbl)}
+        ${r.leg ? `<ul class="g-legend">${r.leg.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+        ${r.note ? `<div class="g-note">💡 ${r.note}</div>` : ''}
+        ${r.fix ? `<div class="g-note fixed">✓ ${r.fix}</div>` : ''}
+        <button type="button" class="g-ex-toggle" onclick="window.geo49.toggleEx('${r.id}')">
+          <span>Ví dụ giải chi tiết (${r.ex.length})</span><span>${open ? 'Thu gọn ▲' : 'Xem ngay ▼'}</span>
+        </button>
+        <div class="g-ex-body ${open ? 'open' : ''}">
+          ${r.ex.map(e => `<div class="g-ex-item">${makeTbl(e.tbl)}<strong>VD:</strong> ${e.q}<br><div style="margin-top:4px;">${e.s}</div><span class="g-ex-ans">Đáp án: ${e.a}</span></div>`).join('')}
+        </div>
+        <div class="g-author">Nguồn gốc: ${r.auth}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderConvCats() {
+    const el = document.getElementById('geo49-conv-cats');
+    if (!el) return;
+    el.innerHTML = Object.entries(CONV_GROUPS).map(([k, g]) => `<button type="button" class="g-chip em ${convGroup === k ? 'active' : ''}" onclick="window.geo49.setConvGroup('${k}')">${g.n}</button>`).join('');
+  }
+
+  function setConvGroup(k) {
+    convGroup = k;
+    const g = CONV_GROUPS[k];
+    const sf = document.getElementById('geo49-conv-from');
+    const st = document.getElementById('geo49-conv-to');
+    const inp = document.getElementById('geo49-conv-inp');
+    if (!g || !sf || !st || !inp) return;
+    sf.innerHTML = g.u.map(([id, lab]) => `<option value="${id}">${lab}</option>`).join('');
+    st.innerHTML = g.u.map(([id, lab]) => `<option value="${id}">${lab}</option>`).join('');
+    sf.value = g.df;
+    st.value = g.dt;
+    inp.value = g.dv;
+    renderConvCats();
+    updateConv();
+  }
+
+  function updateConv() {
+    const g = CONV_GROUPS[convGroup];
+    const v = parseVn(document.getElementById('geo49-conv-inp')?.value);
+    const fu = g.u.find(x => x[0] === document.getElementById('geo49-conv-from')?.value);
+    const tu = g.u.find(x => x[0] === document.getElementById('geo49-conv-to')?.value);
+    const m = document.getElementById('geo49-conv-main');
+    const h = document.getElementById('geo49-conv-hint');
+    if (!m || !h) return;
+    if (!Number.isFinite(v) || !fu || !tu) { m.textContent = 'Nhập số hợp lệ'; h.textContent = 'VD: 24,2 hoặc 1500'; return; }
+    const ratio = fu[2] / tu[2];
+    m.textContent = `${fmt(v, 'auto')} ${fu[1]} = ${fmt(v * ratio, 'auto')} ${tu[1]}`;
+    h.textContent = ratio === 1 ? 'Cùng đơn vị.' : ratio > 1 ? `Cách đổi nhanh: × ${fmt(ratio, 'auto')}` : `Cách đổi nhanh: ÷ ${fmt(tu[2] / fu[2], 'auto')}`;
+  }
+
+  function setMapMode(m) {
+    mapMode = m;
+    document.getElementById('geo49-map-km')?.classList.toggle('primary', m === 'toKm');
+    document.getElementById('geo49-map-cm')?.classList.toggle('primary', m === 'toCm');
+    const lbl = document.getElementById('geo49-map-lbl');
+    const inp = document.getElementById('geo49-map-dist');
+    if (lbl) lbl.textContent = m === 'toKm' ? 'Khoảng cách trên bản đồ (cm)' : 'Khoảng cách thực tế (km)';
+    if (inp) inp.value = m === 'toKm' ? '4,5' : '90';
+    updateMap();
+  }
+
+  function updateMap() {
+    const n = Number(String(document.getElementById('geo49-map-scale')?.value || '').replace(/[.\s,]/g, ''));
+    const d = parseVn(document.getElementById('geo49-map-dist')?.value);
+    const r = document.getElementById('geo49-map-res');
+    const h = document.getElementById('geo49-map-hint');
+    if (!r || !h) return;
+    if (!Number.isFinite(n) || n <= 0 || !Number.isFinite(d) || d < 0) { r.textContent = '—'; h.textContent = 'Nhập mẫu số n > 0 và khoảng cách hợp lệ.'; return; }
+    const oneCmKm = n * 1e-5;
+    if (mapMode === 'toKm') {
+      r.textContent = `${fmt(d * oneCmKm, 'auto')} km`;
+      h.textContent = `1 cm = ${fmt(oneCmKm, 'auto')} km → ${fmt(d, 'auto')} × ${fmt(oneCmKm, 'auto')} = ${fmt(d * oneCmKm, 'auto')} km`;
+    } else {
+      r.textContent = `${fmt((d * 100000) / n, 'auto')} cm`;
+      h.textContent = `${fmt(d, 'auto')} km = ${fmt(d * 100000, 'auto')} cm → ÷ ${fmt(n, 'auto')} = ${fmt((d * 100000) / n, 'auto')} cm`;
+    }
+  }
+
+  window.geo49 = {
+    switchTab,
+    renderCalcList,
+    selectCalc,
+    setCalcCat: (id) => { calcCat = id; renderCalcCats(); renderCalcList(); },
+    setField: (k, v) => { calcState[k] = v; updateSolverResult(); },
+    setRound: (v) => { calcRound = v === 'auto' ? 'auto' : Number(v); updateSolverResult(); },
+    resetCalc: () => selectCalc(activeCalcId, true),
+    copySolver: () => {
+      const c = CALCS.find(x => x.id === activeCalcId);
+      const out = document.getElementById('geo49-solver-out');
+      if (!c || !out) return;
+      copyText(`${c.name}\n${out.innerText.trim()}`);
+    },
+    renderRefGrid,
+    setRefCat: (id) => { refCat = id; renderRefCats(); renderRefGrid(); },
+    toggleEx: (id) => {
+      if (allExOpen) { allExOpen = false; REFS.forEach(r => { if (r.id !== id) openRefIds.add(r.id); }); document.getElementById('geo49-expand-all').textContent = 'Mở hết VD'; }
+      else if (openRefIds.has(id)) openRefIds.delete(id); else openRefIds.add(id);
+      renderRefGrid();
+    },
+    toggleAllEx: () => {
+      allExOpen = !allExOpen;
+      if (!allExOpen) openRefIds.clear();
+      const b = document.getElementById('geo49-expand-all');
+      if (b) b.textContent = allExOpen ? 'Thu gọn VD' : 'Mở hết VD';
+      renderRefGrid();
+    },
+    copyRef: (id) => {
+      const r = REFS.find(x => x.id === id);
+      if (!r) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = r.f.join('\n');
+      copyText(`${r.title.replace(/&amp;/g, '&').replace(/<[^>]*>/g, '')}\n${(tmp.textContent || '').replace(/\s+/g, ' ').trim()}`);
+    },
+    setConvGroup,
+    swapConv: () => {
+      const sf = document.getElementById('geo49-conv-from');
+      const st = document.getElementById('geo49-conv-to');
+      if (!sf || !st) return;
+      const t = sf.value; sf.value = st.value; st.value = t;
+      updateConv();
+    },
+    updateConv,
+    setMapMode,
+    updateMap
+  };
+
+  function init() {
+    renderCalcCats();
+    selectCalc(CALCS[0].id, true);
+    renderRefCats();
+    renderRefGrid();
+    setConvGroup('mass');
+    updateMap();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+<!-- === KẾT THÚC CODE NÂNG CẤP MODULE 02 === -->
         </section>
 
         <!-- ===================================================================== -->
