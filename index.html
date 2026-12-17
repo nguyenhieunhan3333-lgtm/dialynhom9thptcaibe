@@ -306,6 +306,11 @@
                         <span id="login-password-error-text">Vui lòng nhập mật khẩu (tối thiểu 3 ký tự).</span>
                     </p>
                 </div>
+                <div id="register-class-wrapper" class="hidden space-y-1.5">
+    <label for="register-class-input" class="block text-xs font-mono uppercase tracking-wider text-gray-300">Lớp (Tạo ID — VD: 11A11 → 11)</label>
+    <input id="register-class-input" type="text" placeholder="Nhập lớp (VD: 11A11, 11A1...)" class="w-full bg-[#1B2734] border border-white/15 focus:border-[#0d9488] rounded-lg px-3.5 py-2.5 text-white text-sm outline-none" />
+    <p id="register-class-error" class="hidden text-xs text-red-400 font-mono">Vui lòng nhập lớp hợp lệ (VD: 11A11)!</p>
+</div>
      <div id="register-pin-wrapper" class="hidden">
        <label for="register-recovery-pin" class="block text-xs font-mono font-bold uppercase tracking-wider text-gray-300 mb-1.5">
          Mã PIN khôi phục mật khẩu <span class="text-[#38bdf8]">*</span>
@@ -2926,6 +2931,17 @@ function submitForgotPassword() {
     switchAuthMode('login');
   }, 1200);
 }
+function extractClassNumber(classText, usernameFallback) {
+    const sources = [classText || '', usernameFallback || ''];
+    for (const src of sources) {
+        const s = String(src).trim();
+        if (!s) continue;
+        const match = s.match(/(?:10|11|12|[1-9])\s*[a-zA-Z]\s*(\d{1,2})(?!\d)/i);
+        if (match && match[1]) return String(parseInt(match[1], 10));
+    }
+    const onlyNum = String(classText || '').trim().match(/^(\d{1,2})$/);
+    return onlyNum ? String(parseInt(onlyNum[1], 10)) : '';
+}
         function toggleLoginPasswordVisibility() {
             const inp = document.getElementById('login-password');
             const icon = document.getElementById('login-eye-icon');
@@ -2987,6 +3003,8 @@ function submitForgotPassword() {
                 if (submitBtn) submitBtn.innerHTML = '<span>HOÀN TẤT ĐĂNG KÝ</span> <i data-lucide="user-plus" class="w-4 h-4"></i>';
                         const pinWrap = document.getElementById('register-pin-wrapper');
         if (pinWrap) pinWrap.classList.remove('hidden');
+        const classWrap = document.getElementById('register-class-wrapper');
+if (classWrap) classWrap.classList.remove('hidden');
             } else {
                 if (tabLogin) tabLogin.className = 'py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider bg-val-red text-white transition-all';
                 if (tabReg) tabReg.className = 'py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all';
@@ -2995,6 +3013,8 @@ function submitForgotPassword() {
                 if (submitBtn) submitBtn.innerHTML = '<span>XÁC NHẬN ĐĂNG NHẬP</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>';
                         const pinWrap = document.getElementById('register-pin-wrapper');
         if (pinWrap) pinWrap.classList.add('hidden');
+        const classWrap = document.getElementById('register-class-wrapper');
+if (classWrap) classWrap.classList.add('hidden');
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -3032,8 +3052,15 @@ function submitForgotPassword() {
         if (pinErr) pinErr.classList.remove('hidden');
         isValid = false;
     }
-            if (!isValid) return;
-
+    const rawClass = (document.getElementById('register-class-input')?.value || '').trim();
+    const classErr = document.getElementById('register-class-error');
+    if (classErr) classErr.classList.add('hidden');
+    const parsedClassId = extractClassNumber(rawClass, rawUsername);
+    if (currentAuthMode === 'register' && !parsedClassId) {
+        if (classErr) classErr.classList.remove('hidden');
+        isValid = false;
+    }
+        if (!isValid) return;
             const normalizedKey = rawUsername.toLowerCase();
             const now = new Date();
             const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -3058,8 +3085,9 @@ function submitForgotPassword() {
                 userData.password = rawPassword;
                  userData.recoveryPin = rawPin;
                 userData.role = 'student';
-                                userData.studentId = typeof generateStudentId === 'function' ? generateStudentId() : 'HV-' + Math.floor(100000 + Math.random() * 900000);
-                userData.loginTime = timeStr;
+                                userData.studentId = parsedClassId || '0';
+if (rawClass) userData.className = rawClass.toUpperCase();
+userData.loginTime = timeStr;
 
                 db[normalizedKey] = { ...userData };
                 localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db));
