@@ -5940,10 +5940,11 @@ if (!isSpike) clearInterval(timerInterval);
             if (currentQuiz.mode === 'ranked') {
   const timerEl = document.getElementById('quiz-timer-val');
   if (isSpike) {
-    if (typeof currentQuiz.timeLeft !== 'number' || currentQuiz.timeLeft <= 0) {
-      const qCount = currentQuiz.questions.length;
-      currentQuiz.timeLeft = qCount <= 5 ? 7 * 60 : (qCount <= 20 ? 30 * 60 : 45 * 60);
-    }
+    if (!currentQuiz._spikeTimerInit) {
+  const qCount = currentQuiz.questions.length;
+  currentQuiz.timeLeft = qCount <= 5 ? 7 * 60 : (qCount <= 20 ? 30 * 60 : 45 * 60);
+  currentQuiz._spikeTimerInit = true;
+}
     const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     timerEl.textContent = fmtTime(currentQuiz.timeLeft);
     if (!timerInterval) {
