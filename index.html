@@ -5939,15 +5939,13 @@ if (!isSpike) clearInterval(timerInterval);
 
             if (currentQuiz.mode === 'ranked') {
   const timerEl = document.getElementById('quiz-timer-val');
-  if (isSpike) {
-    if (!currentQuiz._spikeTimerInit) {
-  const qCount = currentQuiz.questions.length;
-  currentQuiz.timeLeft = qCount <= 5 ? 7 * 60 : (qCount <= 20 ? 30 * 60 : 45 * 60);
-  currentQuiz._spikeTimerInit = true;
-}
+    if (isSpike) {
     const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    timerEl.textContent = fmtTime(currentQuiz.timeLeft);
-    if (!timerInterval) {
+    if (!currentQuiz._spikeTimerInit) {
+      const qCount = currentQuiz.questions.length;
+      currentQuiz.timeLeft = qCount <= 5 ? 7 * 60 : (qCount <= 20 ? 30 * 60 : 45 * 60);
+      currentQuiz._spikeTimerInit = true;
+      clearInterval(timerInterval);
       timerInterval = setInterval(() => {
         currentQuiz.timeLeft--;
         timerEl.textContent = fmtTime(Math.max(0, currentQuiz.timeLeft));
@@ -5958,6 +5956,8 @@ if (!isSpike) clearInterval(timerInterval);
         }
       }, 1000);
     }
+    timerEl.textContent = fmtTime(currentQuiz.timeLeft);
+  
   } else {
     currentQuiz.timeLeft = 25;
     timerEl.textContent = `${currentQuiz.timeLeft}s`;
