@@ -7703,5 +7703,48 @@ if (rankTitleEl) {
 }
 });
    </script>
+  <script>
+(function () {
+  const MODE_PRESETS = {
+    mcq: [
+      { len: 15, title: 'TỐC CHIẾN (15 CÂU)', sub: '~6 phút • Khởi động' },
+      { len: 25, title: 'TIÊU CHUẨN (25 CÂU)', sub: '~10 phút • Chuẩn Rank' },
+      { len: 40, title: 'SINH TỬ (40 CÂU)', sub: '~16 phút • Cày RR cực đại' }
+    ],
+    spike: [
+      { len: 5,  title: 'TỐC CHIẾN (5 CÂU)',  sub: '~2 phút • Khởi động' },
+      { len: 20, title: 'TIÊU CHUẨN (20 CÂU)', sub: '~8 phút • Chuẩn Rank' },
+      { len: 40, title: 'SINH TỬ (40 CÂU)',  sub: '~16 phút • Cày RR cực đại' }
+    ]
+  };
+
+  function applyRankedPresets(isSpike) {
+    const preset = isSpike ? MODE_PRESETS.spike : MODE_PRESETS.mcq;
+    const btns = document.querySelectorAll('.ranked-len-btn');
+    if (btns.length !== 3) return;
+
+    btns.forEach((btn, i) => {
+      const p = preset[i];
+      btn.setAttribute('data-len', String(p.len));
+      btn.setAttribute('onclick', `setRankedLength(${p.len})`);
+      const divs = btn.querySelectorAll('div');
+      if (divs[0]) divs[0].textContent = p.title;
+      if (divs[1]) divs[1].textContent = p.sub;
+
+      // Nếu nút đang active thì cập nhật lại luôn biến độ dài trận
+      if (btn.classList.contains('active') && typeof window.setRankedLength === 'function') {
+        window.setRankedLength(p.len);
+      }
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const modeBtn = e.target.closest('.rank-mode-btn');
+    if (!modeBtn) return;
+    const isSpike = modeBtn.textContent.toUpperCase().includes('SPIKE');
+    setTimeout(() => applyRankedPresets(isSpike), 0);
+  });
+})();
+</script>
 </body>
 </html>
