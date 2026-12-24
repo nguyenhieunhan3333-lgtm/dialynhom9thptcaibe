@@ -1094,7 +1094,7 @@
 
                                 <div class="mt-5 flex items-center gap-4">
                                     <div class="w-20 h-20 bg-val-panel border-2 border-val-gold flex items-center justify-center val-cut-sm shadow-lg shrink-0">
-                                        <i data-lucide="award" class="w-10 h-10 text-val-gold"></i>
+                                        <div id="season-rank-logo" class="w-full h-full flex items-center justify-center p-1"></div>
                                     </div>
                                     <div>
                                         <div class="text-xs font-mono text-gray-400 uppercase">Bậc Rank Hiện Tại</div>
@@ -7353,6 +7353,49 @@ async function renderOverallLeaderboard(forceFetch = true) {
 // Tự tải BXH Tổng Điểm ngay khi mở trang
 document.addEventListener("DOMContentLoaded", () => {
   renderOverallLeaderboard(true);
+  const updateSeasonRankLogo = () => {
+  const titleEl = document.getElementById("arena-rank-title");
+  const logoBox = document.getElementById("season-rank-logo");
+  if (!titleEl || !logoBox || !window.RANK_SVGS) return;
+
+  const text = (titleEl.textContent || "").toUpperCase();
+  const map = [
+    ["RADIANT", "RADIANT"],
+    ["IMMORTAL", "IMMORTAL"],
+    ["BẤT TỬ", "IMMORTAL"],
+    ["ASCENDANT", "ASCENDANT"],
+    ["THƯỢNG NHÂN", "ASCENDANT"],
+    ["DIAMOND", "DIAMOND"],
+    ["KIM CƯƠNG", "DIAMOND"],
+    ["PLATINUM", "PLATINUM"],
+    ["BẠCH KIM", "PLATINUM"],
+    ["GOLD", "GOLD"],
+    ["VÀNG", "GOLD"],
+    ["SILVER", "SILVER"],
+    ["BẠC", "SILVER"],
+    ["BRONZE", "BRONZE"],
+    ["ĐỒNG", "BRONZE"],
+    ["IRON", "IRON"],
+    ["SẮT", "IRON"]
+  ];
+  const found = map.find(([k]) => text.includes(k));
+  const key = found ? found[1] : "IRON";
+
+  logoBox.innerHTML = window.RANK_SVGS[key]
+    .replace("w-6 h-6", "w-14 h-14")
+    .replace("bg-slate-900/60", "bg-transparent");
+};
+
+// Tự chạy khi mở trang và tự đổi logo mỗi khi chữ rank thay đổi
+const rankTitleEl = document.getElementById("arena-rank-title");
+if (rankTitleEl) {
+  updateSeasonRankLogo();
+  new MutationObserver(updateSeasonRankLogo).observe(rankTitleEl, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+}
 });
    </script>
 </body>
