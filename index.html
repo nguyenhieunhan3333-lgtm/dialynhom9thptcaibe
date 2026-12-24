@@ -5901,7 +5901,8 @@ if (String(sessionTitle || '').toUpperCase().includes('SPIKE')) {
         }
 
         function renderCurrentQuestion() {
-            clearInterval(timerInterval);
+            const isSpike = String(currentQuiz.title || '').toUpperCase().includes('SPIKE');
+if (!isSpike) clearInterval(timerInterval);
             const qObj = currentQuiz.questions[currentQuiz.currentIndex];
             currentQuiz.answeredCurrent = false;
 
@@ -5937,17 +5938,42 @@ if (String(sessionTitle || '').toUpperCase().includes('SPIKE')) {
             `).join('');
 
             if (currentQuiz.mode === 'ranked') {
-                currentQuiz.timeLeft = 25;
-                document.getElementById('quiz-timer-val').textContent = '25s';
-                timerInterval = setInterval(() => {
-                    currentQuiz.timeLeft--;
-                    document.getElementById('quiz-timer-val').textContent = `${currentQuiz.timeLeft}s`;
-                    if (currentQuiz.timeLeft <= 0) {
-                        clearInterval(timerInterval);
-                        handleAnswerSelect(-1);
-                    }
-                }, 1000);
-            }
+  const timerEl = document.getElementById('quiz-timer-val');
+  if (isSpike) {
+    if (typeof currentQuiz.timeLeft !== 'number' || currentQuiz.timeLeft <= 0) {
+      const qCount = currentQuiz.questions.length;
+      currentQuiz.timeLeft = qCount <= 5 ? 7 * 60 : (qCount <= 20 ? 30 * 60 : 45 * 60);
+    }
+    const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    timerEl.textContent = fmtTime(currentQuiz.timeLeft);
+    if (!timerInterval) {
+      timerInterval = setInterval(() => {
+        currentQuiz.timeLeft--;
+        timerEl.textContent = fmtTime(Math.max(0, currentQuiz.timeLeft));
+        if (currentQuiz.timeLeft <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          finishQuizSession();
+        }
+      }, 1000);
+    }
+  } else {
+    currentQuiz.timeLeft = 25;
+    timerEl.textContent = `${currentQuiz.timeLeft}s`;
+    timerInterval = setInterval(() => {
+      currentQuiz.timeLeft--;
+      timerEl.textContent = `${currentQuiz.timeLeft}s`;
+      if (currentQuiz.timeLeft <= 0) {
+        if (!String(currentQuiz.title || '').toUpperCase().includes('SPIKE')) {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+        timerInterval = null;
+        handleAnswerSelect(-1);
+      }
+    }, 1000);
+  }
+}
             lucide.createIcons();
         }
 
