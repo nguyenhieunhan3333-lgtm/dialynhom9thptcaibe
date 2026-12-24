@@ -7284,25 +7284,39 @@ async function renderOverallLeaderboard(forceFetch = true) {
     .filter(p => active === "ALL" || p.className === active)
     .sort((a, b) => b.totalScore - a.totalScore);
 
-  el.innerHTML = list.map((p, i) => {
+    // Hàm rút gọn số siêu to (tránh vỡ giao diện trên điện thoại)
+  const formatScore = (n) => {
+    const num = Number(n) || 0;
+    if (num >= 1e12) return num.toExponential(2).replace("+", "");
+    if (num >= 1e9) return (num / 1e9).toFixed(1) + "B";
+    if (num >= 1e6) return (num / 1e6).toFixed(1) + "M";
+    if (num >= 1e4) return (num / 1e3).toFixed(1) + "K";
+    return num.toLocaleString("vi-VN");
+  };
+
+  // Nếu muốn ẩn luôn tài khoản admin khỏi BXH thì thêm dòng này:
+  // const displayList = list.filter(p => p.username.toLowerCase() !== "admin");
+  const displayList = list;
+
+  el.innerHTML = displayList.map((p, i) => {
     const rankIcon = i === 0 ? "👑" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
     return `
-      <div class="flex items-center justify-between px-3 py-3 border-b border-slate-800 bg-[#0F1923]">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-8 text-center font-black ${i < 3 ? 'text-amber-300' : 'text-slate-400'}">${rankIcon}</span>
-          <div class="min-w-0">
-            <div class="font-bold text-white truncate">
-              ${p.username}
-              <span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 text-[#00F5D4] border border-slate-700">${p.className}</span>
+      <div class="flex items-center justify-between gap-2 px-3 py-3 border-b border-slate-800 bg-[#0F1923] overflow-hidden">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <span class="w-7 text-center font-black shrink-0 ${i < 3 ? 'text-amber-300' : 'text-slate-400'}">${rankIcon}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-bold text-white truncate">${p.username}</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-mono bg-slate-800 text-[#00F5D4] border border-slate-700 shrink-0 whitespace-nowrap">${p.className}</span>
             </div>
-            <div class="text-[11px] text-slate-400">
-              <span class="text-emerald-400 font-bold">${p.rr.toLocaleString("vi-VN")} RR</span> • <span class="text-[#FF4655] font-bold">${p.spikeCorrect} câu Spike</span>
+            <div class="text-[11px] text-slate-400 truncate mt-0.5">
+              <span class="text-emerald-400 font-bold">${formatScore(p.rr)} RR</span> • <span class="text-[#FF4655] font-bold">${p.spikeCorrect} Spike</span>
             </div>
           </div>
         </div>
-        <div class="text-right shrink-0 pl-2">
-          <div class="text-xs font-black text-amber-300">${p.totalScore.toLocaleString("vi-VN")}</div>
-          <div class="text-[9px] text-slate-400 uppercase tracking-wider">TỔNG ĐIỂM</div>
+        <div class="text-right shrink-0 pl-1">
+          <div class="text-xs font-black text-amber-300 whitespace-nowrap">${formatScore(p.totalScore)}</div>
+          <div class="text-[9px] text-slate-400 uppercase tracking-wider whitespace-nowrap">TỔNG ĐIỂM</div>
         </div>
       </div>
     `;
