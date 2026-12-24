@@ -5875,7 +5875,13 @@ if (mode === 'ranked' && !userData.username) {
                 timerBox.classList.add('hidden');
                 rrBox.classList.add('hidden');
             }
-
+if (String(sessionTitle || '').toUpperCase().includes('SPIKE')) {
+  const activeBtn = document.querySelector('.ranked-len-btn.active');
+  const limit = activeBtn ? Number(activeBtn.getAttribute('data-len')) : 20;
+  if (limit > 0 && currentQuiz.questions.length > limit) {
+    currentQuiz.questions = currentQuiz.questions.slice(0, limit);
+  }
+}
             document.getElementById('quiz-topic-title').textContent = sessionTitle;
             document.getElementById('quiz-q-total').textContent = currentQuiz.questions.length;
             renderCurrentQuestion();
