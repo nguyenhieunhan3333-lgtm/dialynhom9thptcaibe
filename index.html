@@ -4823,6 +4823,10 @@ async function askSageRealData(customQuery) {
         };
 
         function navigateToView(viewName) {
+            if (viewName === 'textbook') {
+    window.location.href = 'sgk.html';
+    return;
+  }
             if (viewName === 'admin' && userData.role !== 'admin') {
                 openLoginModal();
                 return;
