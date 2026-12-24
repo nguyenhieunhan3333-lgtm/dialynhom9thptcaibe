@@ -1049,24 +1049,15 @@
     RANK SPIKE (SỐ CÂU ĐÚNG)
   </button>
 </div>
-<div id="lb-mode-rr">
-  <div class="overflow-x-auto">
-    <table class="w-full text-left border-collapse">
-      <thead>
-        <tr class="border-b border-white/10 text-[11px] font-mono text-gray-400 uppercase">
-          <th class="py-3 px-4">Hạng</th>
-          <th class="py-3 px-4">Đặc vụ (Học sinh)</th>
-          <th class="py-3 px-4">Bậc Rank</th>
-          <th class="py-3 px-4 text-right">Điểm RR</th>
-          <th class="py-3 px-4 text-right">Đã làm</th>
-        </tr>
-      </thead>
-      <tbody id="global-rr-leaderboard" class="divide-y divide-white/5 text-sm font-mono">
-        <tr><td colspan="5" class="py-6 text-center text-gray-400">Đang đồng bộ dữ liệu đặc vụ...</td></tr>
-      </tbody>
-    </table>
+  <div id="lb-mode-rr" class="bg-[#0F1923] border border-slate-700">
+  <div class="flex items-center justify-between gap-2 p-3 border-b border-slate-800 bg-[#16212C]">
+    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Lọc theo lớp:</span>
+    <select id="overall-class-select" onchange="filterOverallByClass(this.value)" class="bg-[#0F1923] text-white text-xs font-bold uppercase border border-slate-600 px-2.5 py-1.5 outline-none">
+      <option value="ALL">TẤT CẢ LỚP</option>
+    </select>
   </div>
-  </div>
+  <div id="overall-lb-list"></div>
+</div>
 <div id="lb-mode-spike" class="hidden bg-[#0F1923] border border-slate-700">
   <div id="spike-lb-list"></div>
 </div>
@@ -7183,41 +7174,139 @@ function switchLeaderboardMode(mode) {
 }
 
 // 4. Hiển thị BXH Spike Calculation (xếp theo Số câu đúng giảm dần -> Điểm hệ 10 cao nhất)
-async function renderSpikeRankLeaderboard() {
-  const el = document.getElementById("spike-lb-list");
-  if (!el) return;
-  el.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 uppercase">Đang tải BXH Spike Calculation...</div>`;
+window.__OVERALL_SELECTED_CLASS__ = "ALL";
+window.__OVERALL_CACHE__ = null;
 
-  const res = await fetch("https://hnhan-7e095-default-rtdb.firebaseio.com/spike_rank_lb.json");
-  const data = await res.json();
-  if (!data) {
-    el.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Chưa có ai xếp hạng Spike Calculation!</div>`;
+function switchLeaderboardMode(mode) {
+  const rrBox = document.getElementById("lb-mode-rr");
+  const spikeBox = document.getElementById("lb-mode-spike");
+  const btnRR = document.getElementById("btn-lb-rr");
+  const btnSpike = document.getElementById("btn-lb-spike");
+  if (!rrBox || !spikeBox) return;
+
+  if (mode === "spike") {
+    rrBox.classList.add("hidden");
+    spikeBox.classList.remove("hidden");
+    if (btnSpike) btnSpike.className = "flex-1 py-2.5 font-black text-xs uppercase bg-[#FF4655] text-white border border-[#FF4655]";
+    if (btnRR) btnRR.className = "flex-1 py-2.5 font-black text-xs uppercase bg-[#16212C] text-slate-300 border border-slate-700";
+    renderSpikeRankLeaderboard(true);
+  } else {
+    spikeBox.classList.add("hidden");
+    rrBox.classList.remove("hidden");
+    if (btnRR) btnRR.className = "flex-1 py-2.5 font-black text-xs uppercase bg-[#00F5D4] text-[#0F1923] border border-[#00F5D4]";
+    if (btnSpike) btnSpike.className = "flex-1 py-2.5 font-black text-xs uppercase bg-[#16212C] text-slate-300 border border-slate-700";
+    renderOverallLeaderboard(true);
+  }
+}
+
+function filterOverallByClass(cls) {
+  window.__OVERALL_SELECTED_CLASS__ = cls;
+  renderOverallLeaderboard(false);
+}
+
+async function renderOverallLeaderboard(forceFetch = true) {
+  const el = document.getElementById("overall-lb-list");
+  const selectEl = document.getElementById("overall-class-select");
+  if (!el) return;
+
+  if (forceFetch || !window.__OVERALL_CACHE__) {
+    el.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 uppercase">Đang tải BXH Tổng Điểm...</div>`;
+
+    const [rrRes, spikeRes] = await Promise.all([
+      fetch("https://hnhan-7e095-default-rtdb.firebaseio.com/accounts.json").catch(() => null),
+      fetch("https://hnhan-7e095-default-rtdb.firebaseio.com/spike_rank_lb.json").catch(() => null)
+    ]);
+
+    const rrData = (rrRes && rrRes.ok ? await rrRes.json() : null) || {};
+    const spikeData = (spikeRes && spikeRes.ok ? await spikeRes.json() : null) || {};
+    const merged = {};
+    const normKey = (name) => String(name || "").trim().toLowerCase().replace(/[.#$/[\]]/g, "_");
+
+    Object.entries(rrData).forEach(([k, u]) => {
+      if (!u || typeof u !== "object") return;
+      const username = String(u.username || u.name || k).trim();
+      const key = normKey(username);
+      if (!key) return;
+      merged[key] = {
+        username,
+        className: String(u.className || u.classTag || u.class || "KHÁC").trim().toUpperCase() || "KHÁC",
+        rr: Number(u.rr || u.points || 0),
+        spikeCorrect: 0
+      };
+    });
+
+    Object.values(spikeData).forEach((s) => {
+      if (!s || typeof s !== "object") return;
+      const username = String(s.username || "").trim();
+      const key = normKey(username);
+      if (!key) return;
+      const cls = String(s.className || "KHÁC").trim().toUpperCase() || "KHÁC";
+
+      if (!merged[key]) {
+        merged[key] = { username, className: cls, rr: 0, spikeCorrect: Number(s.totalCorrect || 0) };
+      } else {
+        if (merged[key].className === "KHÁC" && cls !== "KHÁC") merged[key].className = cls;
+        merged[key].spikeCorrect = Number(s.totalCorrect || 0);
+      }
+    });
+
+    window.__OVERALL_CACHE__ = Object.values(merged).map(p => ({
+      ...p,
+      totalScore: Math.round(p.rr + p.spikeCorrect * 15)
+    }));
+  }
+
+  const allList = window.__OVERALL_CACHE__ || [];
+  if (allList.length === 0) {
+    el.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Chưa có dữ liệu học sinh!</div>`;
     return;
   }
 
-  const list = Object.values(data).sort((a, b) =>
-    (b.totalCorrect - a.totalCorrect) || (b.bestScore10 - a.bestScore10)
-  );
+  const classCounts = {};
+  allList.forEach(p => { classCounts[p.className] = (classCounts[p.className] || 0) + 1; });
+  const classNames = Object.keys(classCounts).sort();
+  const active = window.__OVERALL_SELECTED_CLASS__ || "ALL";
+
+  if (selectEl) {
+    selectEl.innerHTML = `
+      <option value="ALL" ${active === 'ALL' ? 'selected' : ''}>TẤT CẢ LỚP (${allList.length})</option>
+      ${classNames.map(c => `<option value="${c}" ${active === c ? 'selected' : ''}>${c} (${classCounts[c]})</option>`).join("")}
+    `;
+  }
+
+  const list = allList
+    .filter(p => active === "ALL" || p.className === active)
+    .sort((a, b) => b.totalScore - a.totalScore);
 
   el.innerHTML = list.map((p, i) => {
-    const tier = getSpikeTierByScore(p.bestScore10 || 0);
     const rankIcon = i === 0 ? "👑" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
     return `
       <div class="flex items-center justify-between px-3 py-3 border-b border-slate-800 bg-[#0F1923]">
         <div class="flex items-center gap-3 min-w-0">
-          <span class="w-8 text-center font-black ${i < 3 ? 'text-yellow-300' : 'text-slate-400'}">${rankIcon}</span>
+          <span class="w-8 text-center font-black ${i < 3 ? 'text-amber-300' : 'text-slate-400'}">${rankIcon}</span>
           <div class="min-w-0">
-            <div class="font-bold text-white truncate">${p.username}</div>
-            <div class="text-[11px] text-slate-400">Lớp ${p.className || "?"} • <span class="text-[#00F5D4] font-bold">${p.totalCorrect} câu đúng</span> • Cao nhất: <span class="text-white font-bold">${p.bestScore10}/10đ</span></div>
+            <div class="font-bold text-white truncate">
+              ${p.username}
+              <span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 text-[#00F5D4] border border-slate-700">${p.className}</span>
+            </div>
+            <div class="text-[11px] text-slate-400">
+              <span class="text-emerald-400 font-bold">${p.rr.toLocaleString("vi-VN")} RR</span> • <span class="text-[#FF4655] font-bold">${p.spikeCorrect} câu Spike</span>
+            </div>
           </div>
         </div>
-        <div class="px-2.5 py-1 border text-[10px] font-black tracking-wider uppercase shrink-0 ${tier.cls}">
-          ${tier.name}
+        <div class="text-right shrink-0 pl-2">
+          <div class="text-xs font-black text-amber-300">${p.totalScore.toLocaleString("vi-VN")}</div>
+          <div class="text-[9px] text-slate-400 uppercase tracking-wider">TỔNG ĐIỂM</div>
         </div>
       </div>
     `;
   }).join("");
 }
+
+// Tự tải BXH Tổng Điểm ngay khi mở trang
+document.addEventListener("DOMContentLoaded", () => {
+  renderOverallLeaderboard(true);
+});
    </script>
 </body>
 </html>
