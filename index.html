@@ -1154,7 +1154,19 @@
                                         <div class="text-[11px] text-gray-600">Trả lời nhanh thưởng thêm</div>
                                     </div>
                                 </div>
-
+<div class="mb-5">
+  <label class="block text-xs font-mono font-bold uppercase text-val-dark mb-2">Chọn chế độ đấu Rank:</label>
+  <div class="grid grid-cols-2 gap-2.5">
+    <button type="button" id="rankModeMCQ" onclick="selectRankMode('mcq')" class="rank-mode-btn active p-3 border-2 border-val-red bg-red-50/40 text-left">
+      <div class="font-display font-bold text-base text-val-red">TRẮC NGHIỆM</div>
+      <div class="text-[11px] font-mono text-gray-600">25 giây/câu • A/B/C/D</div>
+    </button>
+    <button type="button" id="rankModeSpike" onclick="selectRankMode('spike')" class="rank-mode-btn p-3 border-2 border-gray-300 bg-white text-left">
+      <div class="font-display font-bold text-base text-val-dark">SPIKE CALCULATION</div>
+      <div class="text-[11px] font-mono text-gray-500">45 giây/câu • Defuse số liệu</div>
+    </button>
+  </div>
+</div>
                                 <div class="mb-5">
                                     <label class="block text-xs font-mono font-bold uppercase text-val-dark mb-2">Chọn quy mô trận đấu xếp hạng:</label>
                                     <div class="grid grid-cols-3 gap-2.5">
@@ -1174,7 +1186,7 @@
                                 </div>
                             </div>
 
-                            <button onclick="startQuizSession('ranked', 'ranked_mix')" class="val-btn w-full bg-val-red hover:bg-val-redHover text-white py-4 font-display font-extrabold text-xl uppercase tracking-wider val-cut-sm flex items-center justify-center gap-3 shadow-lg cursor-pointer">
+                            <button onclick="startSelectedRankMatch()" class="val-btn w-full bg-val-red hover:bg-val-redHover text-white py-4 font-display font-extrabold text-xl uppercase tracking-wider val-cut-sm flex items-center justify-center gap-3 shadow-lg cursor-pointer">
                                 <i data-lucide="swords" class="w-6 h-6"></i>
                                 TÌM TRẬN ĐẤU RANK NGAY
                             </button>
@@ -6938,6 +6950,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   } catch (e) {}
 })();
+let currentRankMode = 'mcq'; // 'mcq' | 'spike'
+
+function selectRankMode(mode) {
+  currentRankMode = mode;
+  const mcqBtn = document.getElementById('rankModeMCQ');
+  const spikeBtn = document.getElementById('rankModeSpike');
+
+  if (mode === 'mcq') {
+    mcqBtn.className = 'rank-mode-btn active p-3 border-2 border-val-red bg-red-50/40 text-left';
+    mcqBtn.querySelector('div').className = 'font-display font-bold text-base text-val-red';
+    spikeBtn.className = 'rank-mode-btn p-3 border-2 border-gray-300 bg-white text-left';
+    spikeBtn.querySelector('div').className = 'font-display font-bold text-base text-val-dark';
+  } else {
+    spikeBtn.className = 'rank-mode-btn active p-3 border-2 border-val-red bg-red-50/40 text-left';
+    spikeBtn.querySelector('div').className = 'font-display font-bold text-base text-val-red';
+    mcqBtn.className = 'rank-mode-btn p-3 border-2 border-gray-300 bg-white text-left';
+    mcqBtn.querySelector('div').className = 'font-display font-bold text-base text-val-dark';
+  }
+}
+
+function startSelectedRankMatch() {
+  if (currentRankMode === 'spike') {
+    startQuizSession('ranked', 'spike'); // đổi 'spike' nếu mã topic Dạng 6 của bạn đặt tên khác
+  } else {
+    startQuizSession('ranked', 'ranked_mix');
+  }
+}
    </script>
 </body>
 </html>
