@@ -1041,6 +1041,15 @@
       ↻ Làm mới BXH
     </button>
   </div>
+  <div class="flex gap-2 mb-4">
+  <button id="btn-lb-rr" onclick="switchLeaderboardMode('rr')" class="flex-1 py-2.5 font-black text-xs uppercase bg-[#00F5D4] text-[#0F1923] border border-[#00F5D4]">
+    RANK RR (TRẮC NGHIỆM)
+  </button>
+  <button id="btn-lb-spike" onclick="switchLeaderboardMode('spike')" class="flex-1 py-2.5 font-black text-xs uppercase bg-[#16212C] text-slate-300 border border-slate-700">
+    RANK SPIKE (SỐ CÂU ĐÚNG)
+  </button>
+</div>
+<div id="lb-mode-rr">
   <div class="overflow-x-auto">
     <table class="w-full text-left border-collapse">
       <thead>
@@ -1057,6 +1066,10 @@
       </tbody>
     </table>
   </div>
+  </div>
+<div id="lb-mode-spike" class="hidden bg-[#0F1923] border border-slate-700">
+  <div id="spike-lb-list"></div>
+</div>
 </div>
                 <!-- PHẦN 1: ÔN TẬP KIẾN THỨC -->
                 <div id="submode-practice-panel" class="space-y-6">
@@ -5758,6 +5771,18 @@ userData.answered = (userData.answered || 0) + 1;
                 });
                 if (userData.history.length > 50) userData.history.pop();
                 saveUserData();
+                // Lưu kết quả lên BXH Spike Calculation riêng
+if (
+  typeof saveSpikeRankResult === 'function' &&
+  (currentQuiz.mode === 'spike' || String(currentQuiz.title || '').toUpperCase().includes('SPIKE'))
+) {
+  saveSpikeRankResult(
+    (typeof userData !== 'undefined' && (userData.username || userData.name)) || 'Agent',
+    (typeof userData !== 'undefined' && (userData.className || userData.class)) || '11A11',
+    currentQuiz.correctCount || 0,
+    (currentQuiz.questions && currentQuiz.questions.length) || 0
+  );
+}
             }
 
             document.getElementById('quiz-active-stage').classList.add('hidden');
@@ -7085,6 +7110,113 @@ function startSelectedRankMatch() {
   } else {
     startQuizSession('ranked', 'ranked_mix');
   }
+}
+// 1. Quy đổi điểm 1-10 -> Bậc Rank Spike Calculation
+function getSpikeTierByScore(score10) {
+  const s = Number(score10) || 0;
+  if (s >= 10) return { name: "RADIANT", score: 10, color: "#FDE047", cls: "text-yellow-300 border-yellow-400 bg-yellow-950/40" };
+  if (s >= 9)  return { name: "BẤT TỬ", score: 9, color: "#FB7185", cls: "text-rose-400 border-rose-500 bg-rose-950/40" };
+  if (s >= 8)  return { name: "THƯỢNG NHÂN", score: 8, color: "#34D399", cls: "text-emerald-400 border-emerald-500 bg-emerald-950/40" };
+  if (s >= 7)  return { name: "KIM CƯƠNG", score: 7, color: "#C084FC", cls: "text-purple-400 border-purple-500 bg-purple-950/40" };
+  if (s >= 6)  return { name: "BẠCH KIM", score: 6, color: "#38BDF8", cls: "text-sky-400 border-sky-500 bg-sky-950/40" };
+  if (s >= 5)  return { name: "VÀNG", score: 5, color: "#FACC15", cls: "text-yellow-400 border-yellow-500 bg-yellow-950/30" };
+  if (s >= 3)  return { name: "BẠC", score: s, color: "#CBD5E1", cls: "text-slate-200 border-slate-400 bg-slate-800/60" };
+  if (s >= 2)  return { name: "ĐỒNG", score: 2, color: "#D97706", cls: "text-amber-500 border-amber-600 bg-amber-950/40" };
+  return { name: "SẮT", score: Math.max(0, s), color: "#94A3B8", cls: "text-slate-400 border-slate-600 bg-slate-900" };
+}
+
+// 2. Lưu kết quả trận Rank Spike Calculation lên Firebase (đơn vị: số câu đúng + điểm hệ 10)
+function saveSpikeRankResult(username, className, correct, total) {
+  if (!username || total <= 0) return;
+  const safeKey = username.trim().replace(/[.#$/[\]]/g, "_");
+  const url = `https://hnhan-7e095-default-rtdb.firebaseio.com/spike_rank_lb/${safeKey}.json`;
+  const score10 = Math.round(((correct / total) * 10) * 10) / 10; // làm tròn 1 chữ số thập phân
+
+  fetch(url)
+    .then(r => r.json())
+    .then(old => {
+      const prevCorrect = old ? Number(old.totalCorrect || 0) : 0;
+      const prevTotal = old ? Number(old.totalQuestions || 0) : 0;
+      const bestScore = old ? Math.max(Number(old.bestScore10 || 0), score10) : score10;
+
+      const payload = {
+        username: username.trim(),
+        className: className || "11A11",
+        totalCorrect: prevCorrect + Number(correct),
+        totalQuestions: prevTotal + Number(total),
+        lastCorrect: Number(correct),
+        lastTotal: Number(total),
+        lastScore10: score10,
+        bestScore10: bestScore,
+        tier: getSpikeTierByScore(bestScore).name,
+        updatedAt: Date.now()
+      };
+
+      return fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    });
+}
+
+// 3. Chuyển tab BXH giữa Rank RR (BR) và Rank Spike Calculation (CS)
+function switchLeaderboardMode(mode) {
+  const rrBox = document.getElementById("lb-mode-rr");
+  const spikeBox = document.getElementById("lb-mode-spike");
+  const btnRR = document.getElementById("btn-lb-rr");
+  const btnSpike = document.getElementById("btn-lb-spike");
+  if (!rrBox || !spikeBox) return;
+
+  if (mode === "spike") {
+    rrBox.classList.add("hidden");
+    spikeBox.classList.remove("hidden");
+    if (btnSpike) btnSpike.className = "flex-1 py-2.5 font-black text-xs uppercase bg-[#FF4655] text-white border border-[#FF4655]";
+    if (btnRR) btnRR.className = "flex-1 py-2.5 font-black text-xs uppercase bg-[#16212C] text-slate-300 border border-slate-700";
+    renderSpikeRankLeaderboard();
+  } else {
+    spikeBox.classList.add("hidden");
+    rrBox.classList.remove("hidden");
+    if (btnRR) btnRR.className = "flex-1 py-2.5 font-black text-xs uppercase bg-[#00F5D4] text-[#0F1923] border border-[#00F5D4]";
+    if (btnSpike) btnSpike.className = "flex-1 py-2.5 font-black text-xs uppercase bg-[#16212C] text-slate-300 border border-slate-700";
+  }
+}
+
+// 4. Hiển thị BXH Spike Calculation (xếp theo Số câu đúng giảm dần -> Điểm hệ 10 cao nhất)
+async function renderSpikeRankLeaderboard() {
+  const el = document.getElementById("spike-lb-list");
+  if (!el) return;
+  el.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 uppercase">Đang tải BXH Spike Calculation...</div>`;
+
+  const res = await fetch("https://hnhan-7e095-default-rtdb.firebaseio.com/spike_rank_lb.json");
+  const data = await res.json();
+  if (!data) {
+    el.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Chưa có ai xếp hạng Spike Calculation!</div>`;
+    return;
+  }
+
+  const list = Object.values(data).sort((a, b) =>
+    (b.totalCorrect - a.totalCorrect) || (b.bestScore10 - a.bestScore10)
+  );
+
+  el.innerHTML = list.map((p, i) => {
+    const tier = getSpikeTierByScore(p.bestScore10 || 0);
+    const rankIcon = i === 0 ? "👑" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+    return `
+      <div class="flex items-center justify-between px-3 py-3 border-b border-slate-800 bg-[#0F1923]">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-8 text-center font-black ${i < 3 ? 'text-yellow-300' : 'text-slate-400'}">${rankIcon}</span>
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">${p.username}</div>
+            <div class="text-[11px] text-slate-400">Lớp ${p.className || "?"} • <span class="text-[#00F5D4] font-bold">${p.totalCorrect} câu đúng</span> • Cao nhất: <span class="text-white font-bold">${p.bestScore10}/10đ</span></div>
+          </div>
+        </div>
+        <div class="px-2.5 py-1 border text-[10px] font-black tracking-wider uppercase shrink-0 ${tier.cls}">
+          ${tier.name}
+        </div>
+      </div>
+    `;
+  }).join("");
 }
    </script>
 </body>
