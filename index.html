@@ -6978,7 +6978,7 @@ if (optionsTarget) containerEl = optionsTarget;
     if (!raw) return alert("Đặc vụ chưa nhập mã số liệu!");
     const val = Number(raw.replace(/,/g, ".").replace(/\s+/g, ""));
     if (Number.isNaN(val)) return alert("Chỉ nhập giá trị số (VD: 24,7 hoặc -0,4 hoặc 6042)!");
-    const ok = Math.abs(val - Number(questionObj.shortAnswer)) < 0.001;
+    const ok = Math.abs(val - Number(String(questionObj.shortAnswer).replace(/,/g, "."))) < 0.05;
     input.disabled = true;
     btn.disabled = true;
     fb.classList.remove("hidden");
